@@ -90,19 +90,19 @@
     }
     .banner.warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
 
-    /* الجمع الرأسي المضبوط 100% */
+    /* الجمع الرأسي المضبوط RTL: عشرات، آحاد، ثم علامة + */
     .vertical-box {
       background: #f8fafc;
       border: 3px solid #cbd5e1;
       border-radius: 20px;
       padding: 20px;
       margin: 0 auto 18px;
-      max-width: 300px;
-      direction: ltr;
+      max-width: 310px;
+      direction: rtl;
     }
     .v-grid {
       display: grid;
-      grid-template-columns: 46px 76px 76px;
+      grid-template-columns: 76px 76px 46px;
       align-items: center;
       justify-items: center;
       row-gap: 8px;
@@ -118,7 +118,7 @@
       border-radius: 3px;
       margin: 6px 0;
     }
-    .v-answer { grid-column: 2 / -1; font-size: 42px; font-weight: 900; color: var(--primary); }
+    .v-answer { grid-column: 1 / 3; font-size: 42px; font-weight: 900; color: var(--primary); }
 
     .choices-grid {
       display: grid;
@@ -139,6 +139,40 @@
     }
     .choice-btn.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
     .choice-btn.no { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* نمط القيمة المنزلية */
+    .pv-target {
+      text-align: center;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 18px;
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+    .pv-number {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .pv-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      direction: rtl;
+    }
+    .pv-slot {
+      border: 3px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+    }
+    .pv-slot.active { border-style: solid; border-color: var(--primary); background: #e0f2fe; }
+    .pv-slot.done { border-style: solid; border-color: #16a34a; background: #dcfce7; }
+    .pv-slot-title { font-size: 16px; font-weight: 800; color: var(--muted); }
+    .pv-slot-val { font-size: 32px; font-weight: 900; color: var(--text); margin-top: 4px; }
 
     /* نمط العمودان */
     .columns-wrap {
@@ -206,12 +240,14 @@
 
     <div class="modes">
       <button class="btn active" id="mode-vertical" type="button">الجمع الرأسي</button>
+      <button class="btn" id="mode-placevalue" type="button">القيمة المنزلية (آحاد وعشرات)</button>
       <button class="btn" id="mode-columns" type="button">العمودان (توصيل الناتج)</button>
     </div>
 
     <div class="banner" id="banner">أهلاً يا فارس! الشركة ترحب بك وتنتظر إبداعاتك.</div>
 
     <section id="vertical-section"></section>
+    <section id="placevalue-section" style="display:none;"></section>
     <section id="columns-section" style="display:none;"></section>
 
     <footer>أرقام عربية (٠–٩) — بدون اشتراك أو تسجيل دخول</footer>
@@ -269,6 +305,7 @@
     const starsEl = document.getElementById('stars-pill');
     const qPillEl = document.getElementById('q-pill');
     const vSection = document.getElementById('vertical-section');
+    const pvSection = document.getElementById('placevalue-section');
     const cSection = document.getElementById('columns-section');
 
     function updateHeader() {
@@ -308,18 +345,18 @@
       vSection.innerHTML = `
         <div class="vertical-box">
           <div class="v-grid">
-            <div></div>
             <div class="v-label">عشرات</div>
             <div class="v-label">آحاد</div>
             <div></div>
             <div class="v-num">${n1T > 0 ? toAr(n1T) : ''}</div>
             <div class="v-num">${toAr(n1O)}</div>
-            <div class="v-plus">+</div>
+            <div></div>
             <div class="v-num">${n2T > 0 ? toAr(n2T) : ''}</div>
             <div class="v-num">${toAr(n2O)}</div>
+            <div class="v-plus">+</div>
             <div class="v-line"></div>
-            <div></div>
             <div class="v-answer" id="v-ans">؟</div>
+            <div></div>
           </div>
         </div>
         <div class="choices-grid" id="v-choices"></div>
@@ -351,6 +388,93 @@
           }
         };
         choicesEl.appendChild(btn);
+      });
+    }
+
+    let pvTensVal = 0;
+    let pvOnesVal = 0;
+
+    function renderPlaceValue() {
+      locked = false;
+      const tens = Math.floor(Math.random() * 8) + 1;
+      const ones = Math.floor(Math.random() * 9) + 1;
+      const num = tens * 10 + ones;
+      pvTensVal = tens * 10;
+      pvOnesVal = ones;
+
+      bannerEl.classList.remove('warn');
+      bannerEl.textContent = `اختر قيمة العشرات في العدد ${toAr(num)}`;
+
+      const tensOpts = new Set([pvTensVal]);
+      while (tensOpts.size < 4) {
+        const cand = (Math.floor(Math.random() * 9) + 1) * 10;
+        if (cand !== pvTensVal) tensOpts.add(cand);
+      }
+      const onesOpts = new Set([pvOnesVal]);
+      while (onesOpts.size < 4) {
+        const cand = Math.floor(Math.random() * 9) + 1;
+        if (cand !== pvOnesVal) onesOpts.add(cand);
+      }
+
+      pvSection.innerHTML = `
+        <div class="pv-target">
+          <div class="pv-number">${toAr(num)}</div>
+          <div class="pv-slots">
+            <div class="pv-slot active" id="slot-tens">
+              <div class="pv-slot-title">العشرات</div>
+              <div class="pv-slot-val" id="val-tens">؟</div>
+            </div>
+            <div class="pv-slot" id="slot-ones">
+              <div class="pv-slot-title">الآحاد</div>
+              <div class="pv-slot-val" id="val-ones">؟</div>
+            </div>
+          </div>
+        </div>
+        <div class="choices-grid" id="pv-choices"></div>
+      `;
+
+      function drawChoices(list, expected, onSuccess) {
+        const choicesEl = document.getElementById('pv-choices');
+        choicesEl.innerHTML = '';
+        Array.from(list).sort(() => Math.random() - 0.5).forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = toAr(val);
+          btn.onclick = () => {
+            if (locked) return;
+            if (val === expected) {
+              btn.classList.add('ok');
+              playTone('ok');
+              onSuccess(val);
+            } else {
+              btn.classList.add('no');
+              playTone('no');
+              bannerEl.classList.add('warn');
+              bannerEl.textContent = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+            }
+          };
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      drawChoices(tensOpts, pvTensVal, (val) => {
+        document.getElementById('val-tens').textContent = toAr(val);
+        document.getElementById('slot-tens').classList.remove('active');
+        document.getElementById('slot-tens').classList.add('done');
+        document.getElementById('slot-ones').classList.add('active');
+        bannerEl.classList.remove('warn');
+        bannerEl.textContent = `ممتاز! الآن اختر قيمة الآحاد في العدد ${toAr(num)}`;
+        drawChoices(onesOpts, pvOnesVal, (oVal) => {
+          locked = true;
+          document.getElementById('val-ones').textContent = toAr(oVal);
+          document.getElementById('slot-ones').classList.remove('active');
+          document.getElementById('slot-ones').classList.add('done');
+          stars++;
+          updateHeader();
+          bannerEl.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+          setTimeout(nextStep, 950);
+        });
       });
     }
 
@@ -438,10 +562,11 @@
     function nextStep() {
       if (questionNumber >= totalQuestions) {
         vSection.style.display = 'none';
+        pvSection.style.display = 'none';
         cSection.style.display = 'none';
         bannerEl.classList.remove('warn');
         bannerEl.textContent = 'مبروك يا فارس! أتممت الجولة بنجاح.';
-        const target = mode === 'vertical' ? vSection : cSection;
+        const target = mode === 'vertical' ? vSection : (mode === 'placevalue' ? pvSection : cSection);
         target.style.display = 'block';
         target.innerHTML = `
           <div class="end-card">
@@ -464,36 +589,26 @@
     }
 
     function startMode() {
+      vSection.style.display = 'none';
+      pvSection.style.display = 'none';
+      cSection.style.display = 'none';
       if (mode === 'vertical') {
         vSection.style.display = 'block';
-        cSection.style.display = 'none';
         renderVertical();
+      } else if (mode === 'placevalue') {
+        pvSection.style.display = 'block';
+        renderPlaceValue();
       } else {
-        vSection.style.display = 'none';
         cSection.style.display = 'block';
         renderColumns();
       }
     }
 
-    document.getElementById('mode-vertical').onclick = () => {
-      mode = 'vertical';
-      document.getElementById('mode-vertical').classList.add('active');
-      document.getElementById('mode-columns').classList.remove('active');
-      startMode();
-    };
-    document.getElementById('mode-columns').onclick = () => {
-      mode = 'columns';
-      document.getElementById('mode-columns').classList.add('active');
-      document.getElementById('mode-vertical').classList.remove('active');
-      startMode();
-    };
-    document.getElementById('sound-btn').onclick = (e) => {
-      soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: متوقف';
-    };
+    function setModeBtn(activeId) {
+      ['mode-vertical', 'mode-placevalue', 'mode-columns'].forEach(id => {
+        document.getElementById(id).classList.toggle('active', id === activeId);
+      });
+    }
 
-    updateHeader();
-    startMode();
-  </script>
-</body>
-</html>
+    document.getElementById('mode-vertical').onclick = () => { mode = 'vertical'; setModeBtn('mode-vertical'); startMode(); };
+    document.getElementById('mode-placevalue').onclick = () => { mode = 'place
