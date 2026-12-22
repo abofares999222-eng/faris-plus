@@ -166,3 +166,52 @@ function render() {
           if (v===target) { btn.classList.add('ok'); beep(true); done(v); }
           else { btn.classList.add('no'); beep(false); banner.className='banner warn'; banner.textContent='قريب جداً! ركّز في المنزلة.'; }
         };
+        box.appendChild(btn);
+      });
+    };
+    const tOpts=new Set([tVal]); while(tOpts.size<4){const c=(Math.floor(Math.random()*9)+1)*10; if(c!==tVal)tOpts.add(c);}
+    const oOpts=new Set([oVal]); while(oOpts.size<4){const c=Math.floor(Math.random()*9)+1; if(c!==oVal)oOpts.add(c);}
+    draw(tOpts,tVal,(v)=>{
+      document.getElementById('vT').textContent=ar(v);
+      document.getElementById('sT').className='pv-slot done';
+      document.getElementById('sO').className='pv-slot active';
+      banner.textContent=`ممتاز! الآن اختر قيمة الآحاد في العدد ${ar(num)}`;
+      draw(oOpts,oVal,(ov)=>{
+        locked=true; document.getElementById('vO').textContent=ar(ov);
+        document.getElementById('sO').className='pv-slot done';
+        stars++; hdr(); banner.textContent='أحسنت يا فارس، زادك الله علماً!';
+        setTimeout(nextQ, 900);
+      });
+    });
+  } else {
+    selLeft=null; matched=0;
+    const items=[]; const used=new Set();
+    while(items.length<4){const [a,b]=pair(), s=a+b; if(!used.has(s)){used.add(s); items.push({id:items.length,lbl:`${ar(a)} + ${ar(b)}`,s});}}
+    const right=[...items].sort(()=>Math.random()-0.5);
+    stage.innerHTML=`<div class="cols"><div class="col"><h3>عمليات الجمع</h3><div id="L"></div></div><div class="col"><h3>النواتج</h3><div id="R"></div></div></div>`;
+    items.forEach(p=>{
+      const b=document.createElement('button'); b.className='item'; b.type='button'; b.textContent=p.lbl;
+      b.onclick=()=>{ if(b.classList.contains('ok'))return; document.querySelectorAll('#L .item').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); selLeft={id:p.id,b}; };
+      document.getElementById('L').appendChild(b);
+    });
+    right.forEach(r=>{
+      const b=document.createElement('button'); b.className='item'; b.type='button'; b.textContent=ar(r.s);
+      b.onclick=()=>{
+        if(!selLeft||b.classList.contains('ok'))return;
+        if(selLeft.id===r.id){ selLeft.b.className='item ok'; b.className='item ok'; selLeft=null; matched++; stars++; hdr(); beep(true); banner.textContent='ممتاز جداً، خطوة رائعة نحو التاج!'; if(matched===4)setTimeout(nextQ,900); }
+        else { b.classList.add('no'); beep(false); banner.className='banner warn'; banner.textContent='جرّب مرة أخرى يا بطل!'; setTimeout(()=>b.classList.remove('no'),450); }
+      };
+      document.getElementById('R').appendChild(b);
+    });
+  }
+}
+
+function setMode(m,id){ mode=m; ['mVert','mPv','mCols'].forEach(x=>document.getElementById(x).classList.toggle('active',x===id)); render(); }
+document.getElementById('mVert').onclick=()=>setMode('vert','mVert');
+document.getElementById('mPv').onclick=()=>setMode('pv','mPv');
+document.getElementById('mCols').onclick=()=>setMode('cols','mCols');
+document.getElementById('sndBtn').onclick=e=>{ sound=!sound; e.target.textContent=sound?'🔊 الصوت: يعمل':'🔇 الصوت: متوقف'; };
+hdr(); render();
+</script>
+</body>
+</html>
