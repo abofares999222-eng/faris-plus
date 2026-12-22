@@ -1,171 +1,135 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مغامرة رياضيات فارس عيسى</title>
-  <style>
-    body{margin:0;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif;background:#f0f9ff;color:#0f172a;padding:16px}
-    .app{max-width:780px;margin:0 auto;background:#fff;border:2px solid #cbd5e1;border-radius:22px;padding:20px}
-    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px}
-    h1{margin:0;font-size:22px;color:#0369a1}
-    .sub{font-size:13px;color:#334155;font-weight:700}
-    .pill{background:#fef3c7;border:2px solid #d97706;color:#78350f;padding:6px 12px;border-radius:999px;font-weight:800}
-    .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    .btn{border:2px solid #94a3b8;background:#fff;color:#0f172a;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer}
-    .btn.active{background:#0369a1;color:#fff;border-color:#0c4a6e}
-    .btn.grade{background:#0f766e;color:#fff;border-color:#115e59}
-    .banner{background:#ecfdf5;border:2px solid #059669;color:#064e3b;border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-bottom:16px}
-    .banner.warn{background:#fffbeb;border-color:#d97706;color:#78350f}
-    .v-box{max-width:300px;margin:0 auto 16px;background:#f8fafc;border:3px solid #94a3b8;border-radius:18px;padding:18px;direction:rtl}
-    .v-row{display:flex;align-items:center;justify-content:flex-end;gap:18px;min-height:54px}
-    .v-sign{width:36px;text-align:center;font-size:38px;font-weight:900;color:#047857;margin-right:auto}
-    .v-cell{width:68px;text-align:center;font-size:44px;font-weight:900;color:#0f172a}
-    .v-lbl{width:68px;text-align:center;font-size:14px;font-weight:800;color:#334155}
-    .v-line{height:4px;background:#0f172a;margin:8px 0}
-    .v-ans{text-align:center;font-size:40px;font-weight:900;color:#0369a1;padding-right:36px}
-    .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:0 auto}
-    .choice{padding:16px;font-size:28px;font-weight:900;border:3px solid #0284c7;border-radius:14px;background:#fff;color:#0f172a;cursor:pointer}
-    .choice.ok{background:#dcfce7;border-color:#15803d}
-    .choice.no{background:#fee2e2;border-color:#b91c1c}
-    .pv-box{max-width:420px;margin:0 auto 16px;background:#f8fafc;border:3px solid #94a3b8;border-radius:18px;padding:16px;text-align:center}
-    .pv-num{font-size:52px;font-weight:900;color:#0369a1;margin-bottom:10px}
-    .pv-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}
-    .pv-slot{background:#fff;border:3px dashed #64748b;border-radius:12px;padding:10px;font-weight:800;direction:rtl;color:#0f172a}
-    .pv-slot.active{border-style:solid;border-color:#0369a1;background:#e0f2fe}
-    .pv-slot.done{border-style:solid;border-color:#15803d;background:#dcfce7}
-    .cols-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-    .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .col{background:#f8fafc;border:2px solid #94a3b8;border-radius:14px;padding:12px}
-    .col h3{margin:0 0 8px;text-align:center;color:#fff;padding:8px;border-radius:10px;font-size:16px}
-    .col.left h3{background:#1d4ed8}
-    .col.right h3{background:#be185d}
-    .item{width:100%;margin-bottom:8px;padding:12px 14px;font-size:20px;font-weight:900;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box}
-    .item.right-item{background:#fef3c7;color:#0f172a;border-color:#94a3b8}
-    .item.moved{background:#e2e8f0;color:#334155;border:2px dashed #64748b}
-    .item.sel{outline:4px solid #0f172a}
-    .moved-q{padding:4px 10px;border-radius:10px;color:#fff;font-size:16px;font-weight:900}
-    .tag{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.24);font-weight:800;white-space:nowrap}
-    .right-item .tag{background:#e2e8f0;color:#0f172a}
-    .moved .tag{background:#cbd5e1;color:#0f172a}
-    .mark{font-size:17px;font-weight:900;padding:2px 9px;border-radius:999px}
-    .mark.ok{background:#15803d;color:#fff}
-    .mark.no{background:#b91c1c;color:#fff}
-    .pal-0{background:#15803d;border-color:#14532d}
-    .pal-1{background:#be123c;border-color:#881337}
-    .pal-2{background:#1d4ed8;border-color:#1e3a8a}
-    .pal-3{background:#6d28d9;border-color:#4c1d95}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>مغامرة رياضيات فارس عيسى</title>
+<style>
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f0f9ff;color:#0f172a;padding:14px}
+.box{max-width:760px;margin:0 auto;background:#fff;border:2px solid #94a3b8;border-radius:18px;padding:16px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px}
+.pill{background:#fef3c7;border:2px solid #d97706;padding:5px 10px;border-radius:999px;font-weight:700}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.btn{border:2px solid #64748b;background:#fff;color:#0f172a;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn.on{background:#0369a1;color:#fff;border-color:#0369a1}
+.msg{background:#ecfdf5;border:2px solid #059669;color:#064e3b;padding:10px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:10px auto}
+.opt{padding:14px;font-size:26px;font-weight:700;border:2px solid #0284c7;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer}
+.ok{background:#dcfce7;border-color:#15803d}
+.no{background:#fee2e2;border-color:#b91c1c}
+.vtable{max-width:260px;margin:0 auto;background:#f8fafc;border:2px solid #94a3b8;border-radius:14px;padding:14px;font-size:36px;font-weight:700;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{background:#f8fafc;border:2px solid #94a3b8;border-radius:12px;padding:10px}
+.card{width:100%;margin-bottom:8px;padding:11px;border-radius:10px;border:2px solid transparent;color:#fff;font-size:19px;font-weight:700;text-align:right;cursor:pointer}
+.card.right{background:#fef3c7;color:#0f172a;border-color:#94a3b8}
+.card.sel{outline:3px solid #0f172a}
+.c0{background:#15803d}.c1{background:#be123c}.c2{background:#1d4ed8}.c3{background:#6d28d9}
+</style>
 </head>
 <body>
-<div class="app">
-  <header>
+<div class="box">
+  <div class="top">
+    <div><strong>مغامرة رياضيات فارس عيسى</strong><div>الصف الأول الابتدائي</div></div>
     <div>
-      <h1>مغامرة رياضيات فارس عيسى</h1>
-      <div class="sub">شركة التحدي التعليمي — الصف الأول الابتدائي</div>
+      <span class="pill" id="st">⭐ ٠</span>
+      <span class="pill" id="qn">سؤال ١ / ١٠</span>
+      <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span class="pill" id="stars">⭐ ٠</span>
-      <span class="pill" id="qnum">سؤال ١ / ١٠</span>
-      <button class="btn" id="sndBtn" type="button">🔊 الصوت: يعمل</button>
-    </div>
-  </header>
-  <div class="modes">
-    <button class="btn active" id="mVert" type="button">الجمع الرأسي</button>
-    <button class="btn" id="mPv" type="button">القيمة المنزلية (آحاد وعشرات)</button>
-    <button class="btn" id="mCols" type="button">العمودان (توصيل الناتج)</button>
   </div>
-  <div class="banner" id="banner">أهلاً يا فارس! الشركة ترحب بك وتنتظر إبداعاتك.</div>
+  <div class="modes">
+    <button class="btn on" id="b1" type="button">الجمع الرأسي</button>
+    <button class="btn" id="b2" type="button">القيمة المنزلية</button>
+    <button class="btn" id="b3" type="button">العمودان</button>
+  </div>
+  <div class="msg" id="msg">أهلاً يا فارس!</div>
   <div id="stage"></div>
 </div>
 <script>
 (function(){
-  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-  function ar(n){return String(n).replace(/\d/g,function(x){return D[Number(x)];});}
-  var mode='vert',stars=0,q=1,total=10,sound=true,locked=false;
-
-  window.onerror=function(msg){
-    var b=document.getElementById('banner');
-    if(b){b.className='banner warn';b.textContent='تنبيه برمجي: '+msg;}
-    return false;
+var D="٠١٢٣٤٥٦٧٨٩";
+function ar(n){return String(n).replace(/\d/g,function(d){return D[d];});}
+var mode="v",stars=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
+function beep(ok){if(!snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;g.gain.value=0.07;o.start();o.stop(c.currentTime+0.15);}catch(e){}}
+function top(){document.getElementById("st").textContent="⭐ "+ar(stars);document.getElementById("qn").textContent="سؤال "+ar(q)+" / "+ar(total);}
+function pair(){if(q<=4){var a=Math.floor(Math.random()*8)+1,b=Math.floor(Math.random()*(9-a))+1;return[a,b];}var t1=Math.floor(Math.random()*6)+1,t2=Math.floor(Math.random()*(8-t1))+1,o1=Math.floor(Math.random()*8)+1,o2=Math.floor(Math.random()*(9-o1))+1;return[t1*10+o1,t2*10+o2];}
+function nextQ(){if(q>=total){document.getElementById("stage").innerHTML="<div class='msg'>👑 أحسنت يا فارس! نجومك: "+ar(stars)+"</div>";return;}q++;top();draw();}
+function draw(){
+var st=document.getElementById("stage"),msg=document.getElementById("msg");
+grading=false;
+if(mode==="v"){
+  var p=pair(),a=p[0],b=p[1],ans=a+b,opts=[ans];
+  while(opts.length<4){var x=ans+Math.floor(Math.random()*7)-3;if(x>0&&opts.indexOf(x)<0)opts.push(x);}
+  opts.sort(function(){return Math.random()-0.5;});
+  msg.textContent="اجمع الآحاد ثم العشرات.";
+  st.innerHTML="<div class='vtable'><div>آحاد | عشرات</div><div>"+ar(a%10)+" | "+ar(Math.floor(a/10))+"</div><div>+ "+ar(b%10)+" | "+ar(Math.floor(b/10))+"</div><hr><div id='va'>؟</div></div><div class='grid' id='g'></div>";
+  for(var i=0;i<opts.length;i++){(function(v){var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";beep(false);}};document.getElementById("g").appendChild(el);})(opts[i]);}
+}else if(mode==="pv"){
+  var t=Math.floor(Math.random()*8)+1,o=Math.floor(Math.random()*9)+1,num=t*10+o,oVal=o,tVal=t*10;
+  msg.textContent="اختر قيمة الآحاد في العدد "+ar(num);
+  st.innerHTML="<div class='vtable'><div style='font-size:48px'>"+ar(num)+"</div><div style='font-size:20px'>العشرات: <span id='vt'>؟</span> | الآحاد: <span id='vo'>؟</span></div></div><div class='grid' id='g'></div>";
+  function pick(vals,target,after){
+    var g=document.getElementById("g");g.innerHTML="";vals.sort(function(){return Math.random()-0.5;});
+    for(var i=0;i<vals.length;i++){(function(v){var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";beep(false);}};g.appendChild(el);})(vals[i]);}
+  }
+  var oOpts=[oVal];while(oOpts.length<4){var oc=Math.floor(Math.random()*9)+1;if(oOpts.indexOf(oc)<0)oOpts.push(oc);}
+  var tOpts=[tVal];while(tOpts.length<4){var tc=(Math.floor(Math.random()*9)+1)*10;if(tOpts.indexOf(tc)<0)tOpts.push(tc);}
+  pick(oOpts,oVal,function(ov){document.getElementById("vo").textContent=ar(ov);msg.textContent="الآن اختر قيمة العشرات في العدد "+ar(num);pick(tOpts,tVal,function(tv){document.getElementById("vt").textContent=ar(tv);stars++;top();setTimeout(nextQ,800);});});
+}else{
+  links={};marks={};sel=null;items=[];
+  var used={};
+  while(items.length<4){var p=pair(),s=p[0]+p[1];if(!used[s]){used[s]=1;items.push({id:items.length,c:"c"+items.length,lbl:ar(p[0])+" + "+ar(p[1]),s:s});}}
+  right=items.slice().sort(function(){return Math.random()-0.5;});
+  msg.textContent="اختر عملية ثم الناتج لينتقل السؤال بكامله، ثم اضغط فرز الإجابات.";
+  st.innerHTML="<div style='margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap'><button class='btn on' id='gr' type='button'>فرز الإجابات</button><button class='btn' id='rs' type='button'>مجموعة جديدة</button></div><div class='cols'><div class='col' id='L'></div><div class='col' id='R'></div></div>";
+  document.getElementById("gr").onclick=gradeCols;
+  document.getElementById("rs").onclick=draw;
+  paintCols();
+}
+}
+function paintCols(){
+var L=document.getElementById("L"),R=document.getElementById("R");if(!L||!R)return;
+L.innerHTML="";R.innerHTML="";
+for(var i=0;i<items.length;i++){(function(p){
+  var moved=false;for(var k in links)if(links[k]===p.id)moved=true;
+  var b=document.createElement("button");b.type="button";
+  b.className="card "+(moved?"right":p.c)+(sel===p.id?" sel":"");
+  b.textContent=moved?"انتقل إلى الناتج":p.lbl;
+  b.onclick=function(){if(grading)return;if(!moved){sel=(sel===p.id?null:p.id);paintCols();}};
+  L.appendChild(b);
+})(items[i]);}
+for(var j=0;j<right.length;j++){(function(r){
+  var lid=links[r.id],lo=(lid!==undefined)?items[lid]:null;
+  var b=document.createElement("button");b.type="button";
+  b.className="card "+(lo?lo.c:"right");
+  var mk=marks[r.id]?(marks[r.id]==="ok"?" ✓":" ✗"):"";
+  b.textContent=(lo?lo.lbl+" = ":"")+ar(r.s)+mk;
+  b.onclick=function(){
+    if(grading)return;
+    if(sel!==null){for(var k in links)if(links[k]===sel)delete links[k];links[r.id]=sel;sel=null;beep(true);paintCols();}
+    else if(links[r.id]!==undefined){delete links[r.id];paintCols();}
   };
-
-  function beep(ok){
-    if(!sound)return;
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC)return;
-      var ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();
-      o.connect(g);g.connect(ctx.destination);
-      o.frequency.value=ok?660:220;g.gain.value=0.08;
-      o.start();o.stop(ctx.currentTime+0.18);
-    }catch(e){}
-  }
-
-  function hdr(){
-    var s=document.getElementById('stars'),qn=document.getElementById('qnum');
-    if(s)s.textContent='⭐ '+ar(stars);
-    if(qn)qn.textContent='سؤال '+ar(Math.min(q,total))+' / '+ar(total);
-  }
-
-  function pair(){
-    if(q<=4){var a=Math.floor(Math.random()*8)+1;var b=Math.floor(Math.random()*(9-a))+1;return[a,b];}
-    var t1=Math.floor(Math.random()*7)+1,t2=Math.floor(Math.random()*(9-t1))+1;
-    var o1=Math.floor(Math.random()*9),o2=Math.floor(Math.random()*(9-o1))+1;
-    return[t1*10+o1,t2*10+o2];
-  }
-
-  function nextQ(){
-    if(q>=total){
-      document.getElementById('stage').innerHTML='<div class="pv-box"><h2>👑 أحسنت يا فارس!</h2><p style="font-size:20px;font-weight:800">نجومك: '+ar(stars)+' — الشركة سوف تتواصل مع والدك لتهنئتك!</p><button class="btn active" id="restartBtn" type="button">جولة جديدة</button></div>';
-      document.getElementById('restartBtn').onclick=restart;
-      return;
-    }
-    q++;hdr();render();
-  }
-
-  function restart(){q=1;stars=0;hdr();render();}
-
-  function renderCols(){
-    var banner=document.getElementById('banner');
-    banner.className='banner';
-    banner.textContent='اختر عملية الجمع ثم اضغط على الناتج لينتقل السؤال بكامله، ثم اضغط فرز الإجابات.';
-
-    var items=[],used={};
-    while(items.length<4){
-      var p=pair(),s=p[0]+p[1];
-      if(!used[s]){
-        used[s]=1;
-        items.push({id:items.length,pal:'pal-'+items.length,lbl:ar(p[0])+' + '+ar(p[1]),s:s});
-      }
-    }
-    var right=items.slice().sort(function(){return Math.random()-0.5;});
-    var selLeft=null,links={},marks={},grading=false,gradedDone=false;
-
-    var stage=document.getElementById('stage');
-    stage.innerHTML=
-      '<div class="cols-bar">'+
-        '<span class="pill" id="linkCount">مرتبط: ٠ / ٤</span>'+
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-          '<button class="btn grade" id="gradeBtn" type="button">فرز الإجابات</button>'+
-          '<button class="btn" id="resetColsBtn" type="button">مجموعة جديدة</button>'+
-        '</div>'+
-      '</div>'+
-      '<div class="cols">'+
-        '<div class="col left"><h3>عمليات الجمع</h3><div id="L"></div></div>'+
-        '<div class="col right"><h3>النواتج</h3><div id="R"></div></div>'+
-      '</div>';
-
-    function updateCounter(){
-      var cnt=0;for(var k in links)if(links.hasOwnProperty(k))cnt++;
-      document.getElementById('linkCount').textContent='مرتبط: '+ar(cnt)+' / ٤';
-    }
-
-    function paint(){
-      var lBox=document.getElementById('L'),rBox=document.getElementById('R');
-      lBox.innerHTML='';rBox.innerHTML='';
-
-      for(var i=0;i<items.length;i++){
-        (function(p){
-          var isMoved=false;
-          for(var rk in links)if(links.hasOwnProperty(rk)&&links[rk]
+  R.appendChild(b);
+})(right[j]);}
+}
+function gradeCols(){
+if(grading)return;
+var cnt=0;for(var k in links)if(links.hasOwnProperty(k))cnt++;
+if(cnt<4){document.getElementById("msg").textContent="اربط العمليات الأربع أولاً ثم اضغط فرز الإجابات.";beep(false);return;}
+grading=true;
+var idx=0,okCnt=0;
+function step(){
+  if(idx>=right.length){grading=false;document.getElementById("msg").textContent="النتيجة: "+ar(okCnt)+" من ٤";if(okCnt===4)setTimeout(nextQ,900);return;}
+  var r=right[idx],ok=(links[r.id]===r.id);marks[r.id]=ok?"ok":"no";if(ok){stars++;okCnt++;top();}beep(ok);paintCols();idx++;setTimeout(step,450);
+}
+step();
+}
+function setM(m,id){mode=m;["b1","b2","b3"].forEach(function(x){document.getElementById(x).className="btn"+(x===id?" on":"");});draw();}
+document.getElementById("b1").onclick=function(){setM("v","b1");};
+document.getElementById("b2").onclick=function(){setM("pv","b2");};
+document.getElementById("b3").onclick=function(){setM("cols","b3");};
+document.getElementById("snd").onclick=function(){snd=!snd;this.textContent=snd?"🔊 الصوت: يعمل":"🔇 الصوت: متوقف";};
+top();draw();
+})();
+</script>
+</body>
+</html>
