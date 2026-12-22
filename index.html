@@ -304,7 +304,7 @@ body{
     <div class="r5-coins" id="coinsBox"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn gold" id="certBtn" type="button">بطاقة الـ ٥ ريالات</button>
-      <button class="btn" id="resetWeekBtn" type="button">أسبوع جديد</button>
+      <button class="btn" id="parentBtn" type="button">🔒 إدارة الأب</button>
     </div>
   </div>
 
@@ -348,6 +348,8 @@ var MODES=[
   {id:"cols",btn:"b3",name:"العمودان"}
 ];
 var KEY="faris_arwaa_v2";
+var ARCH_KEY="faris_arwaa_archive_v1";
+var PARENT_CODE="1078608260";
 var week={days:0,lastDate:null,questDate:todayKey(),doneToday:{}};
 try{
   var saved=JSON.parse(localStorage.getItem(KEY)||"null");
@@ -367,6 +369,24 @@ function syncStreakOnLoad(){
   saveWeek();
 }
 syncStreakOnLoad();
+
+function loadArchive(){
+  try{return JSON.parse(localStorage.getItem(ARCH_KEY)||"[]");}catch(e){return [];}
+}
+function saveArchive(list){
+  try{localStorage.setItem(ARCH_KEY,JSON.stringify(list.slice(0,8)));}catch(e){}
+}
+function archiveCurrentWeek(reason){
+  if(week.days===0&&doneCountToday()===0)return;
+  var list=loadArchive();
+  list.unshift({
+    date:todayKey(),
+    days:week.days,
+    doneCount:doneCountToday(),
+    reason:reason||"حفظ تلقائي"
+  });
+  saveArchive(list);
+}
 
 function doneCountToday(){
   var c=0;
@@ -472,6 +492,62 @@ function showCert(){
       "<div style='margin-top:12px'><button class='btn on' id='backGame' type='button'>العودة للعب</button></div>"+
     "</div>";
   document.getElementById("backGame").onclick=draw;
+}
+function openParentPanel(){
+  var list=loadArchive();
+  var rows=list.length
+    ? list.map(function(item,idx){
+        return "<li>• "+ar(idx+1)+") تاريخ "+ar(item.date)+" — الأيام: "+ar(item.days)+"/٥ ("+item.reason+")</li>";
+      }).join("")
+    : "<li>لا يوجد أرشيف محفوظ بعد.</li>";
+
+  document.getElementById("stage").innerHTML=
+    "<div class='cert'>"+
+      "<div style='font-size:22px;font-weight:900'>🔒 لوحة الأب — حماية أيام فارس</div>"+
+      "<p style='font-weight:800;margin:8px 0'>زر «أسبوع جديد» محمي برمز الأب حتى لا يمسح فارس أيامه بالخطأ.</p>"+
+      "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0'>"+
+        "<button class='btn on' id='restoreLastBtn' type='button'>↩️ استعادة آخر أسبوع</button>"+
+        "<button class='btn' id='newWeekProtectedBtn' type='button'>🆕 بدء أسبوع جديد (برمز)</button>"+
+      "</div>"+
+      "<div style='text-align:right;font-weight:900;margin-top:10px'>سجل الأرشيف:</div>"+
+      "<ul>"+rows+"</ul>"+
+      "<div style='margin-top:12px'><button class='btn gold' id='closeParentBtn' type='button'>العودة للعبة</button></div>"+
+    "</div>";
+
+  document.getElementById("closeParentBtn").onclick=draw;
+
+  document.getElementById("restoreLastBtn").onclick=function(){
+    var arch=loadArchive();
+    if(!arch.length){
+      document.getElementById("msg").className="msg warn";
+      document.getElementById("msg").textContent="لا توجد نسخة سابقة لاستعادتها.";
+      return;
+    }
+    var last=arch[0];
+    week.days=last.days;
+    week.lastDate=todayKey();
+    saveWeek();
+    top();
+    document.getElementById("msg").className="msg";
+    document.getElementById("msg").textContent="تمت استعادة آخر أسبوع لفارس ("+ar(week.days)+" من ٥ أيام).";
+    draw();
+  };
+
+  document.getElementById("newWeekProtectedBtn").onclick=function(){
+    var entered=prompt("أدخل رمز الأب لبدء أسبوع جديد:");
+    if(entered!==PARENT_CODE){
+      document.getElementById("msg").className="msg warn";
+      document.getElementById("msg").textContent="رمز غير صحيح — تم الإبقاء على أيام فارس بأمان.";
+      return;
+    }
+    archiveCurrentWeek("قبل بدء أسبوع جديد");
+    week={days:0,lastDate:null,questDate:todayKey(),doneToday:{}};
+    saveWeek();
+    top();
+    document.getElementById("msg").className="msg";
+    document.getElementById("msg").textContent="تم حفظ الأسبوع السابق في الأرشيف وبدء أسبوع جديد لفارس.";
+    draw();
+  };
 }
 function nextQ(){
   total=maxQ();
@@ -622,10 +698,7 @@ step();
 function setM(m,id){mode=m;q=1;top();MODES.forEach(function(x){document.getElementById(x.btn).className="btn"+(x.id===m?" on":"");});draw();}
 MODES.forEach(function(x){document.getElementById(x.btn).onclick=function(){setM(x.id,x.btn);};});
 document.getElementById("certBtn").onclick=showCert;
-document.getElementById("resetWeekBtn").onclick=function(){
-  week={days:0,lastDate:null,questDate:todayKey(),doneToday:{}};saveWeek();top();
-  document.getElementById("msg").textContent="بدأ أسبوع جديد لفارس — أتقن الألعاب الخمسة يومياً لتكسب ١ ريال (٥ أيام = ٥ ريالات).";
-};
+document.getElementById("parentBtn").onclick=openParentPanel;
 document.getElementById("snd").onclick=function(){snd=!snd;this.textContent=snd?"🔊 الصوت: يعمل":"🔇 الصوت: متوقف";};
 top();draw();
 })();
