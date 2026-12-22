@@ -5,41 +5,227 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>مغامرة رياضيات فارس عيسى</title>
 <style>
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f0f9ff;color:#0f172a;padding:14px}
-.box{max-width:760px;margin:0 auto;background:#fff;border:2px solid #94a3b8;border-radius:18px;padding:16px}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px}
-.pill{background:#fef3c7;border:2px solid #d97706;padding:5px 10px;border-radius:999px;font-weight:700}
-.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.btn{border:2px solid #64748b;background:#fff;color:#0f172a;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer}
-.btn.on{background:#0369a1;color:#fff;border-color:#0369a1}
-.msg{background:#ecfdf5;border:2px solid #059669;color:#064e3b;padding:10px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:12px}
-.msg.warn{background:#fffbeb;border-color:#d97706;color:#78350f}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:10px auto}
-.opt{padding:14px;font-size:26px;font-weight:700;border:2px solid #0284c7;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer}
-.ok{background:#dcfce7;border-color:#15803d}
-.no{background:#fee2e2;border-color:#b91c1c}
-.vtable{max-width:290px;margin:0 auto;background:#f8fafc;border:2px solid #94a3b8;border-radius:14px;padding:14px;font-size:34px;font-weight:700;text-align:center}
-.vrow{display:flex;justify-content:center;align-items:center;gap:16px;margin:4px 0}
-.vsign{width:28px;color:#059669;font-weight:900}
-.vcell{width:74px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:2px 0}
-.vlbl{width:74px;font-size:15px;color:#334155}
-.pv-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:20px}
-.pv-slot{background:#fff;border:2px dashed #94a3b8;border-radius:10px;padding:8px}
-.pv-slot.active{border-style:solid;border-color:#0369a1;background:#e0f2fe}
-.pv-slot.done{border-style:solid;border-color:#15803d;background:#dcfce7}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.col{background:#f8fafc;border:2px solid #94a3b8;border-radius:12px;padding:10px}
-.card{width:100%;margin-bottom:8px;padding:11px;border-radius:10px;border:2px solid transparent;color:#fff;font-size:19px;font-weight:700;text-align:right;cursor:pointer}
-.card.right{background:#fef3c7;color:#0f172a;border-color:#94a3b8}
-.card.sel{outline:3px solid #0f172a}
-.c0{background:#15803d}.c1{background:#be123c}.c2{background:#1d4ed8}.c3{background:#6d28d9}
+:root{
+  --bg:#e0f2fe;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#475569;
+  --sky:#0284c7;
+  --sky-dark:#0369a1;
+  --amber:#f59e0b;
+  --amber-bg:#fef3c7;
+  --mint:#059669;
+  --mint-bg:#d1fae5;
+  --rose:#e11d48;
+  --rose-bg:#ffe4e6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif;
+  background:radial-gradient(circle at top,#bae6fd 0%,#f0f9ff 55%,#fef9c3 140%);
+  color:var(--ink);
+  padding:14px;
+  min-height:100vh;
+}
+.box{
+  max-width:780px;
+  margin:0 auto;
+  background:var(--card);
+  border:3px solid #7dd3fc;
+  border-radius:26px;
+  padding:18px;
+  box-shadow:0 14px 34px rgba(3,105,161,.14);
+}
+.top{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(135deg,#0369a1,#0284c7);
+  color:#fff;
+  border-radius:20px;
+  padding:14px 16px;
+  margin-bottom:14px;
+}
+.title{margin:0;font-size:22px;font-weight:900}
+.sub{font-size:13px;opacity:.95;font-weight:700;margin-top:2px}
+.top-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{
+  background:var(--amber-bg);
+  color:#78350f;
+  border:2px solid var(--amber);
+  padding:6px 12px;
+  border-radius:999px;
+  font-weight:900;
+  font-size:14px;
+}
+.btn{
+  border:2px solid #7dd3fc;
+  background:#fff;
+  color:var(--ink);
+  padding:10px 14px;
+  border-radius:14px;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:0 3px 0 #bae6fd;
+  transition:transform .12s ease,background .12s ease;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #bae6fd}
+.btn.on{
+  background:linear-gradient(135deg,#0284c7,#0369a1);
+  color:#fff;
+  border-color:#0c4a6e;
+  box-shadow:0 3px 0 #0c4a6e;
+}
+.top .btn{box-shadow:0 3px 0 rgba(12,74,110,.35);border-color:#e0f2fe}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.msg{
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border:2px solid #10b981;
+  color:#064e3b;
+  padding:12px 14px;
+  border-radius:16px;
+  text-align:center;
+  font-weight:900;
+  font-size:16px;
+  margin-bottom:14px;
+}
+.msg.warn{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border-color:#f59e0b;
+  color:#78350f;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:540px;margin:14px auto 0}
+.opt{
+  padding:16px 12px;
+  font-size:30px;
+  font-weight:900;
+  border:3px solid #38bdf8;
+  border-radius:18px;
+  background:linear-gradient(180deg,#ffffff,#f0f9ff);
+  color:#0c4a6e;
+  cursor:pointer;
+  box-shadow:0 5px 0 #0284c7;
+  transition:transform .12s ease;
+}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #0284c7}
+.opt.ok{
+  background:linear-gradient(180deg,#dcfce7,#86efac);
+  border-color:#15803d;
+  color:#14532d;
+  box-shadow:0 5px 0 #15803d;
+}
+.opt.no{
+  background:linear-gradient(180deg,#ffe4e6,#fda4af);
+  border-color:#be123c;
+  color:#881337;
+  box-shadow:0 5px 0 #be123c;
+}
+.vtable{
+  max-width:340px;
+  margin:0 auto;
+  background:linear-gradient(180deg,#f8fafc,#e0f2fe);
+  border:3px solid #38bdf8;
+  border-radius:22px;
+  padding:16px;
+  font-size:36px;
+  font-weight:900;
+  text-align:center;
+  box-shadow:inset 0 2px 6px rgba(2,132,199,.12);
+}
+.vrow{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0}
+.vsign{width:32px;color:#059669;font-weight:900;font-size:38px}
+.vcell{
+  width:86px;
+  background:#fff;
+  border:2px solid #7dd3fc;
+  border-radius:14px;
+  padding:4px 0;
+  color:#0f172a;
+}
+.vlbl{
+  width:86px;
+  font-size:15px;
+  font-weight:900;
+  color:#0369a1;
+  background:#e0f2fe;
+  border-radius:999px;
+  padding:3px 0;
+}
+.pv-num{
+  font-size:56px;
+  font-weight:900;
+  color:#0369a1;
+  background:#fff;
+  border:3px solid #7dd3fc;
+  border-radius:18px;
+  padding:6px 18px;
+  display:inline-block;
+  margin-bottom:12px;
+}
+.pv-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:21px}
+.pv-slot{
+  background:#fff;
+  border:3px dashed #94a3b8;
+  border-radius:14px;
+  padding:10px;
+  color:#334155;
+}
+.pv-slot.active{
+  border-style:solid;
+  border-color:#0284c7;
+  background:linear-gradient(180deg,#e0f2fe,#bae6fd);
+  color:#0c4a6e;
+  box-shadow:0 4px 0 #0284c7;
+}
+.pv-slot.done{
+  border-style:solid;
+  border-color:#15803d;
+  background:linear-gradient(180deg,#dcfce7,#bbf7d0);
+  color:#14532d;
+}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{
+  background:#f8fafc;
+  border:2px solid #94a3b8;
+  border-radius:16px;
+  padding:12px;
+}
+.card{
+  width:100%;
+  margin-bottom:9px;
+  padding:13px 14px;
+  border-radius:14px;
+  border:2px solid rgba(15,23,42,.12);
+  color:#fff;
+  font-size:20px;
+  font-weight:900;
+  text-align:right;
+  cursor:pointer;
+  box-shadow:0 4px 0 rgba(15,23,42,.18);
+}
+.card.right{
+  background:linear-gradient(180deg,#fef9c3,#fde68a);
+  color:#78350f;
+  border-color:#f59e0b;
+}
+.card.sel{outline:4px solid #0f172a;transform:translateY(-1px)}
+.c0{background:linear-gradient(135deg,#16a34a,#15803d)}
+.c1{background:linear-gradient(135deg,#e11d48,#be123c)}
+.c2{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.c3{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
 </style>
 </head>
 <body>
 <div class="box">
   <div class="top">
-    <div><strong>مغامرة رياضيات فارس عيسى</strong><div>الصف الأول الابتدائي</div></div>
     <div>
+      <div class="title">مغامرة رياضيات فارس عيسى</div>
+      <div class="sub">الصف الأول الابتدائي — تعلم بمرح</div>
+    </div>
+    <div class="top-pills">
       <span class="pill" id="st">⭐ ٠</span>
       <span class="pill" id="qn">سؤال ١ / ١٠</span>
       <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
@@ -87,7 +273,7 @@ if(mode==="v"){
       "<div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div>"+
       "<div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(a%10)+"</span><span class='vcell'>"+ar(Math.floor(a/10))+"</span></div>"+
       "<div class='vrow'><span class='vsign'>+</span><span class='vcell'>"+ar(b%10)+"</span><span class='vcell'>"+ar(Math.floor(b/10))+"</span></div>"+
-      "<hr><div id='va'>؟</div>"+
+      "<hr><div id='va' style='color:#0369a1'>؟</div>"+
     "</div><div class='grid' id='g'></div>";
   for(var i=0;i<opts.length;i++){(function(v){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
@@ -102,7 +288,7 @@ if(mode==="v"){
   msg.textContent="ابدأ بالآحاد: اختر قيمة الآحاد في العدد "+ar(num);
   st.innerHTML=
     "<div class='vtable'>"+
-      "<div style='font-size:48px'>"+ar(num)+"</div>"+
+      "<div class='pv-num'>"+ar(num)+"</div>"+
       "<div class='pv-slots'>"+
         "<div class='pv-slot active' id='so'>الآحاد: <span id='vo'>؟</span></div>"+
         "<div class='pv-slot' id='stSlot'>العشرات: <span id='vt'>؟</span></div>"+
@@ -137,7 +323,7 @@ if(mode==="v"){
   while(items.length<4){var p=pair(),s=p[0]+p[1];if(!used[s]){used[s]=1;items.push({id:items.length,c:"c"+items.length,lbl:ar(p[0])+" + "+ar(p[1]),s:s});}}
   right=items.slice().sort(function(){return Math.random()-0.5;});
   msg.textContent="اختر عملية ثم الناتج لينتقل السؤال بكامله، ثم اضغط فرز الإجابات.";
-  st.innerHTML="<div style='margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap'><button class='btn on' id='gr' type='button'>فرز الإجابات</button><button class='btn' id='rs' type='button'>مجموعة جديدة</button></div><div class='cols'><div class='col' id='L'></div><div class='col' id='R'></div></div>";
+  st.innerHTML="<div style='margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap'><button class='btn on' id='gr' type='button'>فرز الإجابات</button><button class='btn' id='rs' type='button'>مجموعة جديدة</button></div><div class='cols'><div class='col' id='L'></div><div class='col' id='R'></div></div>";
   document.getElementById("gr").onclick=gradeCols;
   document.getElementById("rs").onclick=draw;
   paintCols();
