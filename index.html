@@ -70,8 +70,8 @@ body{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-width:34px;
-  height:34px;
+  min-width:36px;
+  height:36px;
   padding:0 8px;
   border-radius:999px;
   border:2px solid #b45309;
@@ -84,10 +84,6 @@ body{
   background:linear-gradient(180deg,#16a34a,#15803d);
   color:#fff;
   border-color:#dcfce7;
-}
-.coin.bonus.on{
-  background:linear-gradient(180deg,#7c3aed,#5b21b6);
-  color:#fef08a;
 }
 .btn{
   border:2px solid #cbd5e1;
@@ -261,11 +257,11 @@ body{
   <div class="top">
     <div>
       <div class="title">مغامرة رياضيات فارس عيسى</div>
-      <div class="sub">الأفضل مرتين — هدف الأسبوع: ٥ ريالات</div>
+      <div class="sub">الأفضل مرتين — ريال لكل يوم متقن (٥ أيام = ٥ ريالات)</div>
     </div>
     <div class="top-pills">
       <span class="pill" id="st">⭐ ٠</span>
-      <span class="pill" id="rk">🔥 متتالي: ٠</span>
+      <span class="pill" id="dy">📅 اليوم ٠ / ٥</span>
       <span class="pill" id="qn">سؤال ١ / ١٠</span>
       <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
@@ -286,60 +282,82 @@ body{
     <button class="btn" id="b2" type="button">القيمة المنزلية</button>
     <button class="btn" id="b3" type="button">العمودان</button>
   </div>
-  <div class="msg" id="msg">أهلاً يا فارس!</div>
+  <div class="msg" id="msg">أهلاً يا فارس! أكمل جولة اليوم لتكسب ١ ريال وتواصل ٥ أيام متتالية.</div>
   <div id="stage"></div>
 </div>
 <script>
 (function(){
 var D="٠١٢٣٤٥٦٧٨٩";
 function ar(n){return String(n).replace(/\d/g,function(d){return D[d];});}
-var KEY="faris_r5_v1";
-var week={stamps:0,bonus:false,doneModes:{}};
-try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&typeof saved.stamps==="number"){week=saved;}}catch(e){}
+function todayKey(){
+  var d=new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function dayDiff(a,b){
+  if(!a||!b)return 999;
+  var pa=a.split("-").map(Number),pb=b.split("-").map(Number);
+  var da=Date.UTC(pa[0],pa[1]-1,pa[2]),db=Date.UTC(pb[0],pb[1]-1,pb[2]);
+  return Math.round((db-da)/86400000);
+}
+var KEY="faris_streak5_v1";
+var week={days:0,lastDate:null,rewardedToday:false};
+try{
+  var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(saved&&typeof saved.days==="number"){week=saved;}
+}catch(e){}
+function syncStreakOnLoad(){
+  if(!week.lastDate)return;
+  var diff=dayDiff(week.lastDate,todayKey());
+  if(diff===0){week.rewardedToday=true;}
+  else if(diff===1){week.rewardedToday=false;}
+  else if(diff>1){week.days=0;week.rewardedToday=false;}
+  saveWeek();
+}
 function saveWeek(){try{localStorage.setItem(KEY,JSON.stringify(week));}catch(e){}}
-function earnedRiyals(){return Math.min(4,week.stamps)+(week.bonus?1:0);}
+syncStreakOnLoad();
 
-var mode="v",stars=0,streak=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
+function dayMsg(dayNum){
+  var rem=5-dayNum;
+  if(dayNum===1)return "أحسنت يا فارس! أنجزت اليوم الأول (١ ريال) — تذكّر أن تستمر ٥ أيام وراء بعض لتحصل على الجائزة الثمينة.";
+  if(dayNum===2)return "أحسنت يا فارس! باقي ثلاثة أيام وتحصل على الجائزة الثمينة.";
+  if(dayNum===3)return "رائع يا فارس! باقي يومان وتحصل على الجائزة الثمينة.";
+  if(dayNum===4)return "بطل يا فارس! باقي يوم واحد فقط وتحصل على الجائزة الثمينة.";
+  return "👑 مبروك يا فارس! أكملت ٥ أيام متتالية واستحققت الخمس ريالات — الجائزة الثمينة!";
+}
+function completeToday(){
+  var tk=todayKey();
+  if(week.lastDate!==tk){
+    if(week.lastDate && dayDiff(week.lastDate,tk)===1){
+      week.days=Math.min(5,week.days+1);
+    }else if(!week.lastDate || dayDiff(week.lastDate,tk)>1){
+      week.days=1;
+    }
+    week.lastDate=tk;
+    week.rewardedToday=true;
+    saveWeek();
+  }
+  return dayMsg(week.days);
+}
+
+var mode="v",stars=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
 function maxQ(){return mode==="cols"?3:10;}
 function beep(ok){if(!snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;g.gain.value=0.07;o.start();o.stop(c.currentTime+0.15);}catch(e){}}
 
 function renderCoins(){
-  var r=earnedRiyals(),box=document.getElementById("coinsBox");
-  var html="<span>حصالة الأسبوع: <strong>"+ar(r)+" / ٥ ريالات</strong></span>";
-  for(var i=1;i<=4;i++){
-    html+="<span class='coin"+(i<=week.stamps?" on":"")+"'>"+ar(i)+"</span>";
+  var box=document.getElementById("coinsBox");
+  var html="<span>رصيد الأيام المتتالية: <strong>"+ar(week.days)+" / ٥ ريالات</strong></span>";
+  for(var i=1;i<=5;i++){
+    html+="<span class='coin"+(i<=week.days?" on":"")+"'>"+ar(i)+"</span>";
   }
-  html+="<span class='coin bonus"+(week.bonus?" on":"")+"'>★ إتقان</span>";
   box.innerHTML=html;
 }
 function top(){
   total=maxQ();
   document.getElementById("st").textContent="⭐ "+ar(stars);
-  document.getElementById("rk").textContent="🔥 متتالي: "+ar(streak);
+  document.getElementById("dy").textContent="📅 اليوم "+ar(week.days)+" / ٥";
   document.getElementById("qn").textContent=(mode==="cols"?"جولة ":"سؤال ")+ar(Math.min(q,total))+" / "+ar(total);
   renderCoins();
 }
-function awardStamp(m){
-  if(!week.doneModes[m]&&week.stamps<4){
-    week.doneModes[m]=1;
-    week.stamps++;
-    saveWeek();
-  }
-}
-function onCorrect(){
-  stars++;
-  streak++;
-  if(streak>=3&&!week.bonus){
-    week.bonus=true;
-    saveWeek();
-  }
-  top();
-}
-function onWrong(){
-  streak=0;
-  top();
-}
-
 function pair(){if(q<=4){var a=Math.floor(Math.random()*7)+1,b=Math.floor(Math.random()*(8-a))+1;return[a,b];}var t1=Math.floor(Math.random()*5)+1,t2=Math.floor(Math.random()*(4-t1+1))+1,o1=Math.floor(Math.random()*8)+1,o2=Math.floor(Math.random()*(9-o1))+1;return[t1*10+o1,t2*10+o2];}
 function colQuestion(useThree){
   if(useThree){
@@ -362,19 +380,19 @@ function subPair(){
   return[t1*10+o1,t2*10+o2];
 }
 function showCert(){
-  var r=earnedRiyals();
-  var s1=week.stamps>=4?"✅":"⏳";
-  var s2=week.bonus?"✅":"⏳";
-  var ready=r===5?"🎉 مستحق لـ ٥ ريالات كاملة هذا الأسبوع!":"واصل اللعب لإكمال الشروط المتبقية.";
+  var rem=Math.max(0,5-week.days);
+  var note=week.days>=5
+    ? "🎉 استحق فارس الجائزة الثمينة (٥ ريالات) لإكماله ٥ أيام متتالية!"
+    : (week.days===0 ? "ابدأ اليوم الأول لتحصل على ١ ريال وتواصل ٥ أيام متتالية." : dayMsg(week.days));
   document.getElementById("stage").innerHTML=
     "<div class='cert'>"+
-      "<div style='font-size:24px;font-weight:900'>🏆 بطاقة ٥ ريالات — فارس عيسى</div>"+
-      "<div style='font-size:18px;font-weight:900;margin-top:6px'>الرصيد الحالي: "+ar(r)+" من ٥ ريالات</div>"+
+      "<div style='font-size:24px;font-weight:900'>🏆 بطاقة الجائزة الثمينة — فارس عيسى</div>"+
+      "<div style='font-size:18px;font-weight:900;margin-top:6px'>الأيام المتتالية: "+ar(week.days)+" من ٥ (الرصيد: "+ar(week.days)+" ريالات)</div>"+
       "<ul>"+
-        "<li>"+s1+" الشرط الأول (٤ ريالات): إكمال ٤ أنماط مختلفة ("+ar(Math.min(4,week.stamps))+" / ٤)</li>"+
-        "<li>"+s2+" الشرط الثاني (الريال الخامس — الإتقان): ٣ إجابات متتالية صحيحة أو ٤/٤ في العمودان</li>"+
+        "<li>• جائزة كل يوم متقن: ١ ريال</li>"+
+        "<li>• شرط الجائزة الثمينة: ٥ أيام متتالية (المتبقي: "+ar(rem)+")</li>"+
       "</ul>"+
-      "<div style='font-weight:900;color:#065f46'>"+ready+"</div>"+
+      "<div style='font-weight:900;color:#065f46'>"+note+"</div>"+
       "<div style='margin-top:12px'><button class='btn on' id='backGame' type='button'>العودة للعب</button></div>"+
     "</div>";
   document.getElementById("backGame").onclick=draw;
@@ -382,11 +400,10 @@ function showCert(){
 function nextQ(){
   total=maxQ();
   if(q>=total){
-    awardStamp(mode);
+    var banner=completeToday();
     top();
-    var r=earnedRiyals();
     document.getElementById("stage").innerHTML=
-      "<div class='msg'>👑 أحسنت يا فارس! نالك ختم جديد — حصالة الأسبوع: "+ar(r)+" / ٥ ريالات</div>"+
+      "<div class='msg'>"+banner+"</div>"+
       "<div style='text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap'>"+
         "<button class='btn on' id='again' type='button'>جولة جديدة</button>"+
         "<button class='btn gold' id='openCert' type='button'>عرض البطاقة</button>"+
@@ -419,7 +436,7 @@ if(mode==="v"){
   st.innerHTML="<div class='vtable'><div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div><div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(a%10)+"</span><span class='vcell'>"+ar(Math.floor(a/10))+"</span></div><div class='vrow'><span class='vsign'>+</span><span class='vcell'>"+ar(b%10)+"</span><span class='vcell'>"+ar(Math.floor(b/10))+"</span></div><hr><div id='va' style='color:#ea580c'>؟</div></div><div class='grid' id='g'></div>";
   for(var i=0;i<opts.length;i++){(function(v){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-    el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);onCorrect();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="جرّب مرة أخرى يا فارس!";beep(false);}};
+    el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";msg.className="msg warn";msg.textContent="جرّب مرة أخرى يا فارس!";beep(false);}};
     document.getElementById("g").appendChild(el);
   })(opts[i]);}
 }else if(mode==="sub"){
@@ -428,7 +445,7 @@ if(mode==="v"){
   st.innerHTML="<div class='vtable'><div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div><div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(sa%10)+"</span><span class='vcell'>"+ar(Math.floor(sa/10))+"</span></div><div class='vrow'><span class='vsign'>−</span><span class='vcell'>"+ar(sb%10)+"</span><span class='vcell'>"+ar(Math.floor(sb/10))+"</span></div><hr><div id='va' style='color:#e11d48'>؟</div></div><div class='grid' id='g'></div>";
   for(var i=0;i<sopts.length;i++){(function(v){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-    el.onclick=function(){if(v===sans){el.className="opt ok";document.getElementById("va").textContent=ar(sans);onCorrect();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="ركّز في الطرح يا فارس!";beep(false);}};
+    el.onclick=function(){if(v===sans){el.className="opt ok";document.getElementById("va").textContent=ar(sans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";msg.className="msg warn";msg.textContent="ركّز في الطرح يا فارس!";beep(false);}};
     document.getElementById("g").appendChild(el);
   })(sopts[i]);}
 }else if(mode==="cmp"){
@@ -441,8 +458,8 @@ if(mode==="v"){
   for(var i=0;i<signs.length;i++){(function(sg){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=sg;
     el.onclick=function(){
-      if(sg===rightSign){el.className="opt ok";document.getElementById("cs").textContent=sg;onCorrect();beep(true);msg.textContent="ممتاز! "+ar(n1)+" "+sg+" "+ar(n2);setTimeout(nextQ,850);}
-      else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="جرّب إشارة أخرى يا فارس!";beep(false);}
+      if(sg===rightSign){el.className="opt ok";document.getElementById("cs").textContent=sg;stars++;top();beep(true);msg.textContent="ممتاز! "+ar(n1)+" "+sg+" "+ar(n2);setTimeout(nextQ,850);}
+      else{el.className="opt no";msg.className="msg warn";msg.textContent="جرّب إشارة أخرى يا فارس!";beep(false);}
     };
     document.getElementById("g").appendChild(el);
   })(signs[i]);}
@@ -454,14 +471,14 @@ if(mode==="v"){
     var g=document.getElementById("g");g.innerHTML="";
     for(var i=0;i<vals.length;i++){(function(v){
       var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-      el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="قريب جداً! ركّز في المنزلة المطلوبة.";beep(false);}};
+      el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";msg.className="msg warn";msg.textContent="قريب جداً! ركّز في المنزلة المطلوبة.";beep(false);}};
       g.appendChild(el);
     })(vals[i]);}
   }
   pick(makeOpts(oVal,1,1),oVal,function(ov){
     document.getElementById("vo").textContent=ar(ov);document.getElementById("so").className="pv-slot done";document.getElementById("stSlot").className="pv-slot active";
     msg.className="msg";msg.textContent="ممتاز! الآن اختر قيمة العشرات في العدد "+ar(num);
-    pick(makeOpts(tVal,10,10),tVal,function(tv){document.getElementById("vt").textContent=ar(tv);document.getElementById("stSlot").className="pv-slot done";onCorrect();setTimeout(nextQ,800);});
+    pick(makeOpts(tVal,10,10),tVal,function(tv){document.getElementById("vt").textContent=ar(tv);document.getElementById("stSlot").className="pv-slot done";stars++;top();setTimeout(nextQ,800);});
   });
 }else{
   links={};marks={};sel=null;items=[];
@@ -505,10 +522,7 @@ function step(){
   if(idx>=right.length){
     grading=false;
     document.getElementById("msg").textContent="النتيجة: "+ar(okCnt)+" من ٤";
-    if(okCnt===4){
-      if(!week.bonus){week.bonus=true;saveWeek();renderCoins();}
-      setTimeout(nextQ,900);
-    }
+    if(okCnt===4)setTimeout(nextQ,900);
     return;
   }
   var r=right[idx],ok=(links[r.id]===r.id);marks[r.id]=ok?"ok":"no";
@@ -524,8 +538,8 @@ document.getElementById("b2").onclick=function(){setM("pv","b2");};
 document.getElementById("b3").onclick=function(){setM("cols","b3");};
 document.getElementById("certBtn").onclick=showCert;
 document.getElementById("resetWeekBtn").onclick=function(){
-  week={stamps:0,bonus:false,doneModes:{}};saveWeek();streak=0;top();
-  document.getElementById("msg").textContent="بدأ أسبوع جديد لفارس — هدفك ٥ ريالات!";
+  week={days:0,lastDate:null,rewardedToday:false};saveWeek();top();
+  document.getElementById("msg").textContent="بدأ أسبوع جديد لفارس — كل يوم متقن ١ ريال (٥ أيام = الجائزة الثمينة).";
 };
 document.getElementById("snd").onclick=function(){snd=!snd;this.textContent=snd?"🔊 الصوت: يعمل":"🔇 الصوت: متوقف";};
 top();draw();
