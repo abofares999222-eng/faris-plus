@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مغامرة رياضيات فارس عيسى</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.08);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 24px; color: var(--primary-dark); }
+    .brand p { margin: 4px 0 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .modes { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .banner {
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      color: #065f46;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 18px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .banner.warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+
+    /* الجمع الرأسي المضبوط 100% */
+    .vertical-box {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 0 auto 18px;
+      max-width: 300px;
+      direction: ltr;
+    }
+    .v-grid {
+      display: grid;
+      grid-template-columns: 46px 76px 76px;
+      align-items: center;
+      justify-items: center;
+      row-gap: 8px;
+    }
+    .v-label { font-size: 15px; font-weight: 800; color: #475569; }
+    .v-num { font-size: 46px; font-weight: 900; color: #0f172a; line-height: 1.1; min-height: 52px; }
+    .v-plus { font-size: 40px; font-weight: 900; color: var(--accent); }
+    .v-line {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 5px;
+      background: #0f172a;
+      border-radius: 3px;
+      margin: 6px 0;
+    }
+    .v-answer { grid-column: 2 / -1; font-size: 42px; font-weight: 900; color: var(--primary); }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .choice-btn {
+      background: #fff;
+      border: 3px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .choice-btn.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .choice-btn.no { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* نمط العمودان */
+    .columns-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .col-panel {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .col-panel h3 { margin: 0 0 10px; text-align: center; color: var(--primary-dark); font-size: 18px; }
+    .col-item {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 14px;
+      font-size: 24px;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 3px solid #94a3b8;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .col-item.selected { border-color: var(--primary); background: #e0f2fe; }
+    .col-item.matched { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .col-item.wrong { border-color: #dc2626; background: #fee2e2; }
+
+    .end-card {
+      text-align: center;
+      padding: 24px;
+      background: #f0f9ff;
+      border: 3px solid var(--primary);
+      border-radius: 20px;
+    }
+    .end-card h2 { margin: 0 0 10px; color: var(--primary-dark); font-size: 28px; }
+    .end-card p { font-size: 20px; font-weight: 700; margin: 8px 0 18px; }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      .columns-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>مغامرة رياضيات فارس عيسى</h1>
+        <p>شركة التحدي التعليمي — الصف الأول الابتدائي</p>
+      </div>
+      <div class="stats">
+        <div class="pill" id="stars-pill">⭐ ٠</div>
+        <div class="pill" id="q-pill">سؤال ١ / ١٠</div>
+        <button class="btn" id="sound-btn" type="button">🔊 الصوت: يعمل</button>
+      </div>
+    </header>
+
+    <div class="modes">
+      <button class="btn active" id="mode-vertical" type="button">الجمع الرأسي</button>
+      <button class="btn" id="mode-columns" type="button">العمودان (توصيل الناتج)</button>
+    </div>
+
+    <div class="banner" id="banner">أهلاً يا فارس! الشركة ترحب بك وتنتظر إبداعاتك.</div>
+
+    <section id="vertical-section"></section>
+    <section id="columns-section" style="display:none;"></section>
+
+    <footer>أرقام عربية (٠–٩) — بدون اشتراك أو تسجيل دخول</footer>
+  </div>
+
+  <script>
+    const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    const toAr = (n) => String(n).replace(/\d/g, d => AR_DIGITS[d]);
+
+    const PRAISES = [
+      'رائع يا فارس، تركيزك ممتاز!',
+      'بارك الله فيك يا بطل!',
+      'ممتاز جداً، خطوة رائعة نحو التاج!',
+      'أحسنت يا فارس، زادك الله علماً!'
+    ];
+    const ENCOURAGE = [
+      'أين التاج يا فارس؟ جرّب مرة أخرى!',
+      'قريب جداً! ركّز في الآحاد ثم العشرات.'
+    ];
+
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'ok') {
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(190, audioCtx.currentTime + 0.15);
+        }
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    let mode = 'vertical';
+    let stars = 0;
+    let questionNumber = 1;
+    const totalQuestions = 10;
+    let currentAnswer = 0;
+    let locked = false;
+
+    const bannerEl = document.getElementById('banner');
+    const starsEl = document.getElementById('stars-pill');
+    const qPillEl = document.getElementById('q-pill');
+    const vSection = document.getElementById('vertical-section');
+    const cSection = document.getElementById('columns-section');
+
+    function updateHeader() {
+      starsEl.textContent = '⭐ ' + toAr(stars);
+      qPillEl.textContent = 'سؤال ' + toAr(Math.min(questionNumber, totalQuestions)) + ' / ' + toAr(totalQuestions);
+    }
+
+    function makeNoRegroupPair(qNum) {
+      if (qNum <= 4) {
+        const n1 = Math.floor(Math.random() * 8) + 1;
+        const n2 = Math.floor(Math.random() * (9 - n1)) + 1;
+        return [n1, n2];
+      }
+      const t1 = Math.floor(Math.random() * 7) + 1;
+      const t2 = Math.floor(Math.random() * (9 - t1)) + 1;
+      const o1 = Math.floor(Math.random() * 9);
+      const o2 = Math.floor(Math.random() * (9 - o1)) + 1;
+      return [t1 * 10 + o1, t2 * 10 + o2];
+    }
+
+    function renderVertical() {
+      locked = false;
+      const [n1, n2] = makeNoRegroupPair(questionNumber);
+      currentAnswer = n1 + n2;
+
+      const n1T = Math.floor(n1 / 10), n1O = n1 % 10;
+      const n2T = Math.floor(n2 / 10), n2O = n2 % 10;
+
+      const opts = new Set([currentAnswer]);
+      while (opts.size < 4) {
+        const delta = Math.floor(Math.random() * 5) - 2;
+        const cand = currentAnswer + delta;
+        if (cand > 0 && cand !== currentAnswer) opts.add(cand);
+      }
+      const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+
+      vSection.innerHTML = `
+        <div class="vertical-box">
+          <div class="v-grid">
+            <div></div>
+            <div class="v-label">عشرات</div>
+            <div class="v-label">آحاد</div>
+            <div></div>
+            <div class="v-num">${n1T > 0 ? toAr(n1T) : ''}</div>
+            <div class="v-num">${toAr(n1O)}</div>
+            <div class="v-plus">+</div>
+            <div class="v-num">${n2T > 0 ? toAr(n2T) : ''}</div>
+            <div class="v-num">${toAr(n2O)}</div>
+            <div class="v-line"></div>
+            <div></div>
+            <div class="v-answer" id="v-ans">؟</div>
+          </div>
+        </div>
+        <div class="choices-grid" id="v-choices"></div>
+      `;
+
+      const choicesEl = document.getElementById('v-choices');
+      shuffled.forEach(val => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = toAr(val);
+        btn.onclick = () => {
+          if (locked) return;
+          if (val === currentAnswer) {
+            locked = true;
+            btn.classList.add('ok');
+            document.getElementById('v-ans').textContent = toAr(currentAnswer);
+            stars++;
+            playTone('ok');
+            bannerEl.classList.remove('warn');
+            bannerEl.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+            updateHeader();
+            setTimeout(nextStep, 950);
+          } else {
+            btn.classList.add('no');
+            playTone('no');
+            bannerEl.classList.add('warn');
+            bannerEl.textContent = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+          }
+        };
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function renderColumns() {
+      selectedLeft = null;
+      matchedCount = 0;
+      const pairs = [];
+      const usedSums = new Set();
+      while (pairs.length < 4) {
+        const [a, b] = makeNoRegroupPair(questionNumber);
+        const sum = a + b;
+        if (!usedSums.has(sum)) {
+          usedSums.add(sum);
+          pairs.push({ id: pairs.length, label: `${toAr(a)} + ${toAr(b)}`, sum });
+        }
+      }
+      const rightItems = [...pairs].sort(() => Math.random() - 0.5);
+
+      cSection.innerHTML = `
+        <div class="columns-wrap">
+          <div class="col-panel">
+            <h3>عمليات الجمع</h3>
+            <div id="col-left"></div>
+          </div>
+          <div class="col-panel">
+            <h3>النواتج</h3>
+            <div id="col-right"></div>
+          </div>
+        </div>
+      `;
+
+      const leftEl = document.getElementById('col-left');
+      const rightEl = document.getElementById('col-right');
+
+      pairs.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'col-item';
+        b.textContent = p.label;
+        b.onclick = () => {
+          if (b.classList.contains('matched')) return;
+          leftEl.querySelectorAll('.col-item').forEach(x => x.classList.remove('selected'));
+          b.classList.add('selected');
+          selectedLeft = { id: p.id, btn: b };
+        };
+        leftEl.appendChild(b);
+      });
+
+      rightItems.forEach(r => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'col-item';
+        b.textContent = toAr(r.sum);
+        b.onclick = () => {
+          if (!selectedLeft || b.classList.contains('matched')) return;
+          if (selectedLeft.id === r.id) {
+            selectedLeft.btn.classList.remove('selected');
+            selectedLeft.btn.classList.add('matched');
+            b.classList.add('matched');
+            selectedLeft = null;
+            matchedCount++;
+            stars++;
+            playTone('ok');
+            bannerEl.classList.remove('warn');
+            bannerEl.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+            updateHeader();
+            if (matchedCount === 4) {
+              setTimeout(nextStep, 900);
+            }
+          } else {
+            b.classList.add('wrong');
+            playTone('no');
+            bannerEl.classList.add('warn');
+            bannerEl.textContent = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+            setTimeout(() => b.classList.remove('wrong'), 500);
+          }
+        };
+        rightEl.appendChild(b);
+      });
+    }
+
+    function nextStep() {
+      if (questionNumber >= totalQuestions) {
+        vSection.style.display = 'none';
+        cSection.style.display = 'none';
+        bannerEl.classList.remove('warn');
+        bannerEl.textContent = 'مبروك يا فارس! أتممت الجولة بنجاح.';
+        const target = mode === 'vertical' ? vSection : cSection;
+        target.style.display = 'block';
+        target.innerHTML = `
+          <div class="end-card">
+            <h2>👑 أحسنت يا بطل!</h2>
+            <p>مجموع نجومك: ${toAr(stars)} — الشركة سوف تتواصل مع والدك لتهنئتك!</p>
+            <button class="btn active" type="button" id="restart-btn">العب جولة جديدة</button>
+          </div>
+        `;
+        document.getElementById('restart-btn').onclick = () => {
+          questionNumber = 1;
+          stars = 0;
+          updateHeader();
+          startMode();
+        };
+        return;
+      }
+      questionNumber++;
+      updateHeader();
+      startMode();
+    }
+
+    function startMode() {
+      if (mode === 'vertical') {
+        vSection.style.display = 'block';
+        cSection.style.display = 'none';
+        renderVertical();
+      } else {
+        vSection.style.display = 'none';
+        cSection.style.display = 'block';
+        renderColumns();
+      }
+    }
+
+    document.getElementById('mode-vertical').onclick = () => {
+      mode = 'vertical';
+      document.getElementById('mode-vertical').classList.add('active');
+      document.getElementById('mode-columns').classList.remove('active');
+      startMode();
+    };
+    document.getElementById('mode-columns').onclick = () => {
+      mode = 'columns';
+      document.getElementById('mode-columns').classList.add('active');
+      document.getElementById('mode-vertical').classList.remove('active');
+      startMode();
+    };
+    document.getElementById('sound-btn').onclick = (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: متوقف';
+    };
+
+    updateHeader();
+    startMode();
+  </script>
+</body>
+</html>
