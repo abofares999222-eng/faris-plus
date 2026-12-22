@@ -36,7 +36,7 @@ body{
   color:#fff;
   border-radius:22px;
   padding:14px 16px;
-  margin-bottom:14px;
+  margin-bottom:12px;
   box-shadow:0 6px 0 #1e1b4b;
 }
 .title{margin:0;font-size:22px;font-weight:900}
@@ -51,6 +51,43 @@ body{
   font-weight:900;
   font-size:14px;
   box-shadow:0 3px 0 #b45309;
+}
+.r5-bar{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(135deg,#fef9c3,#fde68a);
+  border:3px solid #d97706;
+  border-radius:20px;
+  padding:10px 14px;
+  margin-bottom:12px;
+  box-shadow:0 4px 0 #b45309;
+}
+.r5-coins{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:900;color:#78350f}
+.coin{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:34px;
+  height:34px;
+  padding:0 8px;
+  border-radius:999px;
+  border:2px solid #b45309;
+  background:#fffbeb;
+  color:#92400e;
+  font-size:14px;
+  font-weight:900;
+}
+.coin.on{
+  background:linear-gradient(180deg,#16a34a,#15803d);
+  color:#fff;
+  border-color:#dcfce7;
+}
+.coin.bonus.on{
+  background:linear-gradient(180deg,#7c3aed,#5b21b6);
+  color:#fef08a;
 }
 .btn{
   border:2px solid #cbd5e1;
@@ -69,6 +106,12 @@ body{
   color:#fff;
   border-color:#fff7ed;
   box-shadow:0 4px 0 #9a3412;
+}
+.btn.gold{
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  color:#fff;
+  border-color:#fef3c7;
+  box-shadow:0 4px 0 #92400e;
 }
 .top .btn{
   background:#fffbeb;
@@ -200,6 +243,17 @@ body{
 .c1{background:linear-gradient(135deg,#e11d48,#be123c)}
 .c2{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
 .c3{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+.cert{
+  max-width:560px;
+  margin:12px auto 0;
+  background:linear-gradient(180deg,#fffbeb,#fef3c7);
+  border:3px solid #d97706;
+  border-radius:22px;
+  padding:16px;
+  text-align:center;
+  color:#451a03;
+}
+.cert ul{list-style:none;padding:0;margin:10px 0;text-align:right;font-weight:800;line-height:1.9}
 </style>
 </head>
 <body>
@@ -207,14 +261,24 @@ body{
   <div class="top">
     <div>
       <div class="title">مغامرة رياضيات فارس عيسى</div>
-      <div class="sub">الصف الأول الابتدائي — جمع، طرح، مقارنة، وقيمة منزلية</div>
+      <div class="sub">الأفضل مرتين — هدف الأسبوع: ٥ ريالات</div>
     </div>
     <div class="top-pills">
       <span class="pill" id="st">⭐ ٠</span>
+      <span class="pill" id="rk">🔥 متتالي: ٠</span>
       <span class="pill" id="qn">سؤال ١ / ١٠</span>
       <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
   </div>
+
+  <div class="r5-bar">
+    <div class="r5-coins" id="coinsBox"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn gold" id="certBtn" type="button">بطاقة الـ ٥ ريالات</button>
+      <button class="btn" id="resetWeekBtn" type="button">أسبوع جديد</button>
+    </div>
+  </div>
+
   <div class="modes">
     <button class="btn on" id="b1" type="button">الجمع الرأسي</button>
     <button class="btn" id="b4" type="button">الطرح</button>
@@ -229,14 +293,53 @@ body{
 (function(){
 var D="٠١٢٣٤٥٦٧٨٩";
 function ar(n){return String(n).replace(/\d/g,function(d){return D[d];});}
-var mode="v",stars=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
+var KEY="faris_r5_v1";
+var week={stamps:0,bonus:false,doneModes:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&typeof saved.stamps==="number"){week=saved;}}catch(e){}
+function saveWeek(){try{localStorage.setItem(KEY,JSON.stringify(week));}catch(e){}}
+function earnedRiyals(){return Math.min(4,week.stamps)+(week.bonus?1:0);}
+
+var mode="v",stars=0,streak=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
 function maxQ(){return mode==="cols"?3:10;}
 function beep(ok){if(!snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;g.gain.value=0.07;o.start();o.stop(c.currentTime+0.15);}catch(e){}}
+
+function renderCoins(){
+  var r=earnedRiyals(),box=document.getElementById("coinsBox");
+  var html="<span>حصالة الأسبوع: <strong>"+ar(r)+" / ٥ ريالات</strong></span>";
+  for(var i=1;i<=4;i++){
+    html+="<span class='coin"+(i<=week.stamps?" on":"")+"'>"+ar(i)+"</span>";
+  }
+  html+="<span class='coin bonus"+(week.bonus?" on":"")+"'>★ إتقان</span>";
+  box.innerHTML=html;
+}
 function top(){
   total=maxQ();
   document.getElementById("st").textContent="⭐ "+ar(stars);
+  document.getElementById("rk").textContent="🔥 متتالي: "+ar(streak);
   document.getElementById("qn").textContent=(mode==="cols"?"جولة ":"سؤال ")+ar(Math.min(q,total))+" / "+ar(total);
+  renderCoins();
 }
+function awardStamp(m){
+  if(!week.doneModes[m]&&week.stamps<4){
+    week.doneModes[m]=1;
+    week.stamps++;
+    saveWeek();
+  }
+}
+function onCorrect(){
+  stars++;
+  streak++;
+  if(streak>=3&&!week.bonus){
+    week.bonus=true;
+    saveWeek();
+  }
+  top();
+}
+function onWrong(){
+  streak=0;
+  top();
+}
+
 function pair(){if(q<=4){var a=Math.floor(Math.random()*7)+1,b=Math.floor(Math.random()*(8-a))+1;return[a,b];}var t1=Math.floor(Math.random()*5)+1,t2=Math.floor(Math.random()*(4-t1+1))+1,o1=Math.floor(Math.random()*8)+1,o2=Math.floor(Math.random()*(9-o1))+1;return[t1*10+o1,t2*10+o2];}
 function colQuestion(useThree){
   if(useThree){
@@ -258,11 +361,38 @@ function subPair(){
   var o1=Math.floor(Math.random()*6)+3,o2=Math.floor(Math.random()*o1);
   return[t1*10+o1,t2*10+o2];
 }
+function showCert(){
+  var r=earnedRiyals();
+  var s1=week.stamps>=4?"✅":"⏳";
+  var s2=week.bonus?"✅":"⏳";
+  var ready=r===5?"🎉 مستحق لـ ٥ ريالات كاملة هذا الأسبوع!":"واصل اللعب لإكمال الشروط المتبقية.";
+  document.getElementById("stage").innerHTML=
+    "<div class='cert'>"+
+      "<div style='font-size:24px;font-weight:900'>🏆 بطاقة ٥ ريالات — فارس عيسى</div>"+
+      "<div style='font-size:18px;font-weight:900;margin-top:6px'>الرصيد الحالي: "+ar(r)+" من ٥ ريالات</div>"+
+      "<ul>"+
+        "<li>"+s1+" الشرط الأول (٤ ريالات): إكمال ٤ أنماط مختلفة ("+ar(Math.min(4,week.stamps))+" / ٤)</li>"+
+        "<li>"+s2+" الشرط الثاني (الريال الخامس — الإتقان): ٣ إجابات متتالية صحيحة أو ٤/٤ في العمودان</li>"+
+      "</ul>"+
+      "<div style='font-weight:900;color:#065f46'>"+ready+"</div>"+
+      "<div style='margin-top:12px'><button class='btn on' id='backGame' type='button'>العودة للعب</button></div>"+
+    "</div>";
+  document.getElementById("backGame").onclick=draw;
+}
 function nextQ(){
   total=maxQ();
   if(q>=total){
-    document.getElementById("stage").innerHTML="<div class='msg'>👑 أحسنت يا فارس! أنهيت "+(mode==="cols"?"جولات العمودان الثلاث":"التحدي")+" — نجومك: "+ar(stars)+"</div><div style='text-align:center'><button class='btn on' id='again' type='button'>جولة جديدة</button></div>";
+    awardStamp(mode);
+    top();
+    var r=earnedRiyals();
+    document.getElementById("stage").innerHTML=
+      "<div class='msg'>👑 أحسنت يا فارس! نالك ختم جديد — حصالة الأسبوع: "+ar(r)+" / ٥ ريالات</div>"+
+      "<div style='text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap'>"+
+        "<button class='btn on' id='again' type='button'>جولة جديدة</button>"+
+        "<button class='btn gold' id='openCert' type='button'>عرض البطاقة</button>"+
+      "</div>";
     document.getElementById("again").onclick=function(){q=1;top();draw();};
+    document.getElementById("openCert").onclick=showCert;
     return;
   }
   q++;top();draw();
@@ -289,7 +419,7 @@ if(mode==="v"){
   st.innerHTML="<div class='vtable'><div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div><div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(a%10)+"</span><span class='vcell'>"+ar(Math.floor(a/10))+"</span></div><div class='vrow'><span class='vsign'>+</span><span class='vcell'>"+ar(b%10)+"</span><span class='vcell'>"+ar(Math.floor(b/10))+"</span></div><hr><div id='va' style='color:#ea580c'>؟</div></div><div class='grid' id='g'></div>";
   for(var i=0;i<opts.length;i++){(function(v){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-    el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";msg.className="msg warn";msg.textContent="جرّب مرة أخرى يا فارس!";beep(false);}};
+    el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);onCorrect();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="جرّب مرة أخرى يا فارس!";beep(false);}};
     document.getElementById("g").appendChild(el);
   })(opts[i]);}
 }else if(mode==="sub"){
@@ -298,7 +428,7 @@ if(mode==="v"){
   st.innerHTML="<div class='vtable'><div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div><div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(sa%10)+"</span><span class='vcell'>"+ar(Math.floor(sa/10))+"</span></div><div class='vrow'><span class='vsign'>−</span><span class='vcell'>"+ar(sb%10)+"</span><span class='vcell'>"+ar(Math.floor(sb/10))+"</span></div><hr><div id='va' style='color:#e11d48'>؟</div></div><div class='grid' id='g'></div>";
   for(var i=0;i<sopts.length;i++){(function(v){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-    el.onclick=function(){if(v===sans){el.className="opt ok";document.getElementById("va").textContent=ar(sans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";msg.className="msg warn";msg.textContent="ركّز في الطرح يا فارس!";beep(false);}};
+    el.onclick=function(){if(v===sans){el.className="opt ok";document.getElementById("va").textContent=ar(sans);onCorrect();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="ركّز في الطرح يا فارس!";beep(false);}};
     document.getElementById("g").appendChild(el);
   })(sopts[i]);}
 }else if(mode==="cmp"){
@@ -311,8 +441,8 @@ if(mode==="v"){
   for(var i=0;i<signs.length;i++){(function(sg){
     var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=sg;
     el.onclick=function(){
-      if(sg===rightSign){el.className="opt ok";document.getElementById("cs").textContent=sg;stars++;top();beep(true);msg.textContent="ممتاز! "+ar(n1)+" "+sg+" "+ar(n2);setTimeout(nextQ,850);}
-      else{el.className="opt no";msg.className="msg warn";msg.textContent="جرّب إشارة أخرى يا فارس!";beep(false);}
+      if(sg===rightSign){el.className="opt ok";document.getElementById("cs").textContent=sg;onCorrect();beep(true);msg.textContent="ممتاز! "+ar(n1)+" "+sg+" "+ar(n2);setTimeout(nextQ,850);}
+      else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="جرّب إشارة أخرى يا فارس!";beep(false);}
     };
     document.getElementById("g").appendChild(el);
   })(signs[i]);}
@@ -324,14 +454,14 @@ if(mode==="v"){
     var g=document.getElementById("g");g.innerHTML="";
     for(var i=0;i<vals.length;i++){(function(v){
       var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
-      el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";msg.className="msg warn";msg.textContent="قريب جداً! ركّز في المنزلة المطلوبة.";beep(false);}};
+      el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";onWrong();msg.className="msg warn";msg.textContent="قريب جداً! ركّز في المنزلة المطلوبة.";beep(false);}};
       g.appendChild(el);
     })(vals[i]);}
   }
   pick(makeOpts(oVal,1,1),oVal,function(ov){
     document.getElementById("vo").textContent=ar(ov);document.getElementById("so").className="pv-slot done";document.getElementById("stSlot").className="pv-slot active";
     msg.className="msg";msg.textContent="ممتاز! الآن اختر قيمة العشرات في العدد "+ar(num);
-    pick(makeOpts(tVal,10,10),tVal,function(tv){document.getElementById("vt").textContent=ar(tv);document.getElementById("stSlot").className="pv-slot done";stars++;top();setTimeout(nextQ,800);});
+    pick(makeOpts(tVal,10,10),tVal,function(tv){document.getElementById("vt").textContent=ar(tv);document.getElementById("stSlot").className="pv-slot done";onCorrect();setTimeout(nextQ,800);});
   });
 }else{
   links={};marks={};sel=null;items=[];
@@ -372,8 +502,17 @@ if(grading)return;var cnt=0;for(var k in links)if(links.hasOwnProperty(k))cnt++;
 if(cnt<4){document.getElementById("msg").textContent="اربط العمليات الأربع أولاً ثم اضغط فرز الإجابات.";beep(false);return;}
 grading=true;var idx=0,okCnt=0;
 function step(){
-  if(idx>=right.length){grading=false;document.getElementById("msg").textContent="النتيجة: "+ar(okCnt)+" من ٤";if(okCnt===4)setTimeout(nextQ,900);return;}
-  var r=right[idx],ok=(links[r.id]===r.id);marks[r.id]=ok?"ok":"no";if(ok){stars++;okCnt++;top();}beep(ok);paintCols();idx++;setTimeout(step,450);
+  if(idx>=right.length){
+    grading=false;
+    document.getElementById("msg").textContent="النتيجة: "+ar(okCnt)+" من ٤";
+    if(okCnt===4){
+      if(!week.bonus){week.bonus=true;saveWeek();renderCoins();}
+      setTimeout(nextQ,900);
+    }
+    return;
+  }
+  var r=right[idx],ok=(links[r.id]===r.id);marks[r.id]=ok?"ok":"no";
+  if(ok){stars++;okCnt++;top();}beep(ok);paintCols();idx++;setTimeout(step,450);
 }
 step();
 }
@@ -383,6 +522,11 @@ document.getElementById("b4").onclick=function(){setM("sub","b4");};
 document.getElementById("b5").onclick=function(){setM("cmp","b5");};
 document.getElementById("b2").onclick=function(){setM("pv","b2");};
 document.getElementById("b3").onclick=function(){setM("cols","b3");};
+document.getElementById("certBtn").onclick=showCert;
+document.getElementById("resetWeekBtn").onclick=function(){
+  week={stamps:0,bonus:false,doneModes:{}};saveWeek();streak=0;top();
+  document.getElementById("msg").textContent="بدأ أسبوع جديد لفارس — هدفك ٥ ريالات!";
+};
 document.getElementById("snd").onclick=function(){snd=!snd;this.textContent=snd?"🔊 الصوت: يعمل":"🔇 الصوت: متوقف";};
 top();draw();
 })();
