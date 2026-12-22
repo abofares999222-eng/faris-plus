@@ -13,11 +13,20 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f0f9ff;color:#0f17
 .btn{border:2px solid #64748b;background:#fff;color:#0f172a;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer}
 .btn.on{background:#0369a1;color:#fff;border-color:#0369a1}
 .msg{background:#ecfdf5;border:2px solid #059669;color:#064e3b;padding:10px;border-radius:12px;text-align:center;font-weight:700;margin-bottom:12px}
+.msg.warn{background:#fffbeb;border-color:#d97706;color:#78350f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:10px auto}
 .opt{padding:14px;font-size:26px;font-weight:700;border:2px solid #0284c7;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer}
 .ok{background:#dcfce7;border-color:#15803d}
 .no{background:#fee2e2;border-color:#b91c1c}
-.vtable{max-width:260px;margin:0 auto;background:#f8fafc;border:2px solid #94a3b8;border-radius:14px;padding:14px;font-size:36px;font-weight:700;text-align:center}
+.vtable{max-width:290px;margin:0 auto;background:#f8fafc;border:2px solid #94a3b8;border-radius:14px;padding:14px;font-size:34px;font-weight:700;text-align:center}
+.vrow{display:flex;justify-content:center;align-items:center;gap:16px;margin:4px 0}
+.vsign{width:28px;color:#059669;font-weight:900}
+.vcell{width:74px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:2px 0}
+.vlbl{width:74px;font-size:15px;color:#334155}
+.pv-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:20px}
+.pv-slot{background:#fff;border:2px dashed #94a3b8;border-radius:10px;padding:8px}
+.pv-slot.active{border-style:solid;border-color:#0369a1;background:#e0f2fe}
+.pv-slot.done{border-style:solid;border-color:#15803d;background:#dcfce7}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .col{background:#f8fafc;border:2px solid #94a3b8;border-radius:12px;padding:10px}
 .card{width:100%;margin-bottom:8px;padding:11px;border-radius:10px;border:2px solid transparent;color:#fff;font-size:19px;font-weight:700;text-align:right;cursor:pointer}
@@ -51,29 +60,77 @@ function ar(n){return String(n).replace(/\d/g,function(d){return D[d];});}
 var mode="v",stars=0,q=1,total=10,snd=true,links={},marks={},sel=null,items=[],right=[],grading=false;
 function beep(ok){if(!snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;g.gain.value=0.07;o.start();o.stop(c.currentTime+0.15);}catch(e){}}
 function top(){document.getElementById("st").textContent="⭐ "+ar(stars);document.getElementById("qn").textContent="سؤال "+ar(q)+" / "+ar(total);}
-function pair(){if(q<=4){var a=Math.floor(Math.random()*8)+1,b=Math.floor(Math.random()*(9-a))+1;return[a,b];}var t1=Math.floor(Math.random()*6)+1,t2=Math.floor(Math.random()*(8-t1))+1,o1=Math.floor(Math.random()*8)+1,o2=Math.floor(Math.random()*(9-o1))+1;return[t1*10+o1,t2*10+o2];}
+function pair(){if(q<=4){var a=Math.floor(Math.random()*7)+1,b=Math.floor(Math.random()*(8-a))+1;return[a,b];}var t1=Math.floor(Math.random()*5)+1,t2=Math.floor(Math.random()*(4-t1+1))+1,o1=Math.floor(Math.random()*8)+1,o2=Math.floor(Math.random()*(9-o1))+1;return[t1*10+o1,t2*10+o2];}
 function nextQ(){if(q>=total){document.getElementById("stage").innerHTML="<div class='msg'>👑 أحسنت يا فارس! نجومك: "+ar(stars)+"</div>";return;}q++;top();draw();}
+function makeOpts(ans,step,minVal){
+  var opts=[ans],deltas=[-step,step,-step*2,step*2,1,-1];
+  for(var i=0;i<deltas.length&&opts.length<4;i++){
+    var c=ans+deltas[i];
+    if(c>=minVal&&opts.indexOf(c)<0)opts.push(c);
+  }
+  while(opts.length<4){
+    var r=minVal+Math.floor(Math.random()*9);
+    if(opts.indexOf(r)<0)opts.push(r);
+  }
+  return opts.slice(0,4).sort(function(){return Math.random()-0.5;});
+}
 function draw(){
 var st=document.getElementById("stage"),msg=document.getElementById("msg");
+msg.className="msg";
 grading=false;
 if(mode==="v"){
-  var p=pair(),a=p[0],b=p[1],ans=a+b,opts=[ans];
-  while(opts.length<4){var x=ans+Math.floor(Math.random()*7)-3;if(x>0&&opts.indexOf(x)<0)opts.push(x);}
-  opts.sort(function(){return Math.random()-0.5;});
+  var p=pair(),a=p[0],b=p[1],ans=a+b;
+  var opts=makeOpts(ans,1,2);
   msg.textContent="اجمع الآحاد ثم العشرات.";
-  st.innerHTML="<div class='vtable'><div>آحاد | عشرات</div><div>"+ar(a%10)+" | "+ar(Math.floor(a/10))+"</div><div>+ "+ar(b%10)+" | "+ar(Math.floor(b/10))+"</div><hr><div id='va'>؟</div></div><div class='grid' id='g'></div>";
-  for(var i=0;i<opts.length;i++){(function(v){var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);el.onclick=function(){if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);stars++;top();beep(true);setTimeout(nextQ,800);}else{el.className="opt no";beep(false);}};document.getElementById("g").appendChild(el);})(opts[i]);}
+  st.innerHTML=
+    "<div class='vtable'>"+
+      "<div class='vrow'><span class='vsign'></span><span class='vlbl'>آحاد</span><span class='vlbl'>عشرات</span></div>"+
+      "<div class='vrow'><span class='vsign'></span><span class='vcell'>"+ar(a%10)+"</span><span class='vcell'>"+ar(Math.floor(a/10))+"</span></div>"+
+      "<div class='vrow'><span class='vsign'>+</span><span class='vcell'>"+ar(b%10)+"</span><span class='vcell'>"+ar(Math.floor(b/10))+"</span></div>"+
+      "<hr><div id='va'>؟</div>"+
+    "</div><div class='grid' id='g'></div>";
+  for(var i=0;i<opts.length;i++){(function(v){
+    var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
+    el.onclick=function(){
+      if(v===ans){el.className="opt ok";document.getElementById("va").textContent=ar(ans);stars++;top();beep(true);setTimeout(nextQ,800);}
+      else{el.className="opt no";msg.className="msg warn";msg.textContent="جرّب مرة أخرى يا فارس!";beep(false);}
+    };
+    document.getElementById("g").appendChild(el);
+  })(opts[i]);}
 }else if(mode==="pv"){
-  var t=Math.floor(Math.random()*8)+1,o=Math.floor(Math.random()*9)+1,num=t*10+o,oVal=o,tVal=t*10;
-  msg.textContent="اختر قيمة الآحاد في العدد "+ar(num);
-  st.innerHTML="<div class='vtable'><div style='font-size:48px'>"+ar(num)+"</div><div style='font-size:20px'>العشرات: <span id='vt'>؟</span> | الآحاد: <span id='vo'>؟</span></div></div><div class='grid' id='g'></div>";
+  var t=Math.floor(Math.random()*8)+1,o=Math.floor(Math.random()*8)+1,num=t*10+o,oVal=o,tVal=t*10;
+  msg.textContent="ابدأ بالآحاد: اختر قيمة الآحاد في العدد "+ar(num);
+  st.innerHTML=
+    "<div class='vtable'>"+
+      "<div style='font-size:48px'>"+ar(num)+"</div>"+
+      "<div class='pv-slots'>"+
+        "<div class='pv-slot active' id='so'>الآحاد: <span id='vo'>؟</span></div>"+
+        "<div class='pv-slot' id='stSlot'>العشرات: <span id='vt'>؟</span></div>"+
+      "</div>"+
+    "</div><div class='grid' id='g'></div>";
   function pick(vals,target,after){
-    var g=document.getElementById("g");g.innerHTML="";vals.sort(function(){return Math.random()-0.5;});
-    for(var i=0;i<vals.length;i++){(function(v){var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);el.onclick=function(){if(v===target){el.className="opt ok";beep(true);after(v);}else{el.className="opt no";beep(false);}};g.appendChild(el);})(vals[i]);}
+    var g=document.getElementById("g");g.innerHTML="";
+    for(var i=0;i<vals.length;i++){(function(v){
+      var el=document.createElement("button");el.type="button";el.className="opt";el.textContent=ar(v);
+      el.onclick=function(){
+        if(v===target){el.className="opt ok";beep(true);after(v);}
+        else{el.className="opt no";msg.className="msg warn";msg.textContent="قريب جداً! ركّز في المنزلة المطلوبة.";beep(false);}
+      };
+      g.appendChild(el);
+    })(vals[i]);}
   }
-  var oOpts=[oVal];while(oOpts.length<4){var oc=Math.floor(Math.random()*9)+1;if(oOpts.indexOf(oc)<0)oOpts.push(oc);}
-  var tOpts=[tVal];while(tOpts.length<4){var tc=(Math.floor(Math.random()*9)+1)*10;if(tOpts.indexOf(tc)<0)tOpts.push(tc);}
-  pick(oOpts,oVal,function(ov){document.getElementById("vo").textContent=ar(ov);msg.textContent="الآن اختر قيمة العشرات في العدد "+ar(num);pick(tOpts,tVal,function(tv){document.getElementById("vt").textContent=ar(tv);stars++;top();setTimeout(nextQ,800);});});
+  pick(makeOpts(oVal,1,1),oVal,function(ov){
+    document.getElementById("vo").textContent=ar(ov);
+    document.getElementById("so").className="pv-slot done";
+    document.getElementById("stSlot").className="pv-slot active";
+    msg.className="msg";
+    msg.textContent="ممتاز! الآن اختر قيمة العشرات في العدد "+ar(num);
+    pick(makeOpts(tVal,10,10),tVal,function(tv){
+      document.getElementById("vt").textContent=ar(tv);
+      document.getElementById("stSlot").className="pv-slot done";
+      stars++;top();setTimeout(nextQ,800);
+    });
+  });
 }else{
   links={};marks={};sel=null;items=[];
   var used={};
