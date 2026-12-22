@@ -129,8 +129,8 @@
     }else if(mode==='pv'){
       const t=Math.floor(Math.random()*8)+1,o=Math.floor(Math.random()*9)+1,num=t*10+o;
       const tVal=t*10,oVal=o;
-      banner.textContent='اختر قيمة العشرات في العدد '+ar(num);
-      stage.innerHTML='<div class="pv-box"><div class="pv-num">'+ar(num)+'</div><div class="pv-slots"><div class="pv-slot active" id="sT">العشرات: <span id="vT">؟</span></div><div class="pv-slot" id="sO">الآحاد: <span id="vO">؟</span></div></div></div><div class="grid2" id="opts"></div>';
+      banner.textContent='اختر قيمة الآحاد في العدد '+ar(num);
+      stage.innerHTML='<div class="pv-box"><div class="pv-num">'+ar(num)+'</div><div class="pv-slots"><div class="pv-slot" id="sT">العشرات: <span id="vT">؟</span></div><div class="pv-slot active" id="sO">الآحاد: <span id="vO">؟</span></div></div></div><div class="grid2" id="opts"></div>';
       const draw=(list,target,done)=>{
         const box=document.getElementById('opts');box.innerHTML='';
         Array.from(list).sort(()=>Math.random()-0.5).forEach(v=>{
@@ -143,16 +143,16 @@
           box.appendChild(btn);
         });
       };
-      const tOpts=new Set([tVal]);while(tOpts.size<4){const c=(Math.floor(Math.random()*9)+1)*10;if(c!==tVal)tOpts.add(c);}
       const oOpts=new Set([oVal]);while(oOpts.size<4){const c=Math.floor(Math.random()*9)+1;if(c!==oVal)oOpts.add(c);}
-      draw(tOpts,tVal,v=>{
-        document.getElementById('vT').textContent=ar(v);
-        document.getElementById('sT').className='pv-slot done';
-        document.getElementById('sO').className='pv-slot active';
-        banner.textContent='ممتاز! الآن اختر قيمة الآحاد في العدد '+ar(num);
-        draw(oOpts,oVal,ov=>{
-          locked=true;document.getElementById('vO').textContent=ar(ov);
-          document.getElementById('sO').className='pv-slot done';
+      const tOpts=new Set([tVal]);while(tOpts.size<4){const c=(Math.floor(Math.random()*9)+1)*10;if(c!==tVal)tOpts.add(c);}
+      draw(oOpts,oVal,ov=>{
+        document.getElementById('vO').textContent=ar(ov);
+        document.getElementById('sO').className='pv-slot done';
+        document.getElementById('sT').className='pv-slot active';
+        banner.textContent='ممتاز! الآن اختر قيمة العشرات في العدد '+ar(num);
+        draw(tOpts,tVal,tv=>{
+          locked=true;document.getElementById('vT').textContent=ar(tv);
+          document.getElementById('sT').className='pv-slot done';
           stars++;hdr();banner.textContent='أحسنت يا فارس، زادك الله علماً!';
           setTimeout(nextQ,900);
         });
