@@ -40,14 +40,14 @@
     .col h3{margin:0 0 8px;text-align:center;color:#fff;padding:8px;border-radius:10px;font-size:16px}
     .col.left h3{background:#1d4ed8}
     .col.right h3{background:#be185d}
-    .item{width:100%;margin-bottom:8px;padding:12px 14px;font-size:21px;font-weight:900;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box;transition:transform .15s ease,opacity .15s ease}
+    .item{width:100%;margin-bottom:8px;padding:12px 14px;font-size:20px;font-weight:900;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box}
     .item.right-item{background:#fef3c7;color:#0f172a;border-color:#cbd5e1}
     .item.moved{background:#f1f5f9;color:#64748b;border:2px dashed #cbd5e1;opacity:.85}
-    .item.sel{outline:4px solid #0f172a;transform:scale(1.02)}
-    .moved-q{padding:4px 10px;border-radius:10px;color:#fff;font-size:17px;font-weight:900;display:inline-flex;align-items:center;gap:6px}
+    .item.sel{outline:4px solid #0f172a}
+    .moved-q{padding:4px 10px;border-radius:10px;color:#fff;font-size:16px;font-weight:900}
     .tag{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.22);font-weight:800;white-space:nowrap}
     .right-item .tag{background:#e2e8f0;color:#0f172a}
-    .mark{font-size:18px;font-weight:900;padding:2px 9px;border-radius:999px;line-height:1.2}
+    .mark{font-size:17px;font-weight:900;padding:2px 9px;border-radius:999px}
     .mark.ok{background:#16a34a;color:#fff}
     .mark.no{background:#dc2626;color:#fff}
     .pal-0{background:#15803d;border-color:#14532d}
@@ -79,16 +79,16 @@
 </div>
 <script>
 (function(){
-  const D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-  const ar=n=>String(n).replace(/\d/g,x=>D[Number(x)]);
-  let mode='vert',stars=0,q=1,total=10,sound=true,locked=false;
+  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(n){return String(n).replace(/\d/g,function(x){return D[Number(x)];});}
+  var mode='vert',stars=0,q=1,total=10,sound=true,locked=false;
 
   function beep(ok){
     if(!sound)return;
     try{
-      const AC=window.AudioContext||window.webkitAudioContext;
+      var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return;
-      const ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();
+      var ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();
       o.connect(g);g.connect(ctx.destination);
       o.frequency.value=ok?660:220;g.gain.value=0.08;
       o.start();o.stop(ctx.currentTime+0.18);
@@ -101,9 +101,9 @@
   }
 
   function pair(){
-    if(q<=4){const a=Math.floor(Math.random()*8)+1;const b=Math.floor(Math.random()*(9-a))+1;return[a,b];}
-    const t1=Math.floor(Math.random()*7)+1,t2=Math.floor(Math.random()*(9-t1))+1;
-    const o1=Math.floor(Math.random()*9),o2=Math.floor(Math.random()*(9-o1))+1;
+    if(q<=4){var a=Math.floor(Math.random()*8)+1;var b=Math.floor(Math.random()*(9-a))+1;return[a,b];}
+    var t1=Math.floor(Math.random()*7)+1,t2=Math.floor(Math.random()*(9-t1))+1;
+    var o1=Math.floor(Math.random()*9),o2=Math.floor(Math.random()*(9-o1))+1;
     return[t1*10+o1,t2*10+o2];
   }
 
@@ -119,26 +119,22 @@
   function restart(){q=1;stars=0;hdr();render();}
 
   function renderCols(){
-    const banner=document.getElementById('banner');
+    var banner=document.getElementById('banner');
     banner.className='banner';
     banner.textContent='اختر عملية الجمع ثم اضغط على الناتج لينتقل السؤال بكامله، ثم اضغط فرز الإجابات.';
 
-    const items=[],used=new Set();
+    var items=[],used={};
     while(items.length<4){
-      const p=pair(),s=p[0]+p[1];
-      if(!used.has(s)){
-        used.add(s);
+      var p=pair(),s=p[0]+p[1];
+      if(!used[s]){
+        used[s]=1;
         items.push({id:items.length,pal:'pal-'+items.length,lbl:ar(p[0])+' + '+ar(p[1]),s:s});
       }
     }
-    const right=items.slice().sort(()=>Math.random()-0.5);
-    let selLeft=null;
-    const links={};
-    const marks={};
-    let grading=false;
-    let gradedDone=false;
+    var right=items.slice().sort(function(){return Math.random()-0.5;});
+    var selLeft=null,links={},marks={},grading=false,gradedDone=false;
 
-    const stage=document.getElementById('stage');
+    var stage=document.getElementById('stage');
     stage.innerHTML=
       '<div class="cols-bar">'+
         '<span class="pill" id="linkCount">مرتبط: ٠ / ٤</span>'+
@@ -153,17 +149,113 @@
       '</div>';
 
     function updateCounter(){
-      document.getElementById('linkCount').textContent='مرتبط: '+ar(Object.keys(links).length)+' / ٤';
+      var cnt=0;for(var k in links)if(links.hasOwnProperty(k))cnt++;
+      document.getElementById('linkCount').textContent='مرتبط: '+ar(cnt)+' / ٤';
     }
 
     function paint(){
-      const lBox=document.getElementById('L');
-      const rBox=document.getElementById('R');
-      lBox.innerHTML='';
-      rBox.innerHTML='';
+      var lBox=document.getElementById('L'),rBox=document.getElementById('R');
+      lBox.innerHTML='';rBox.innerHTML='';
 
-      items.forEach(p=>{
-        const isMoved=Object.keys(links).some(rId=>links[rId]===p.id);
-        const b=document.createElement('button');
-        b.type='button';
-        if
+      for(var i=0;i<items.length;i++){
+        (function(p){
+          var isMoved=false;
+          for(var rk in links)if(links.hasOwnProperty(rk)&&links[rk]===p.id)isMoved=true;
+          var b=document.createElement('button');
+          b.type='button';
+          if(isMoved){
+            b.className='item moved'+(selLeft===p.id?' sel':'');
+            b.innerHTML='<span>انتقل إلى الناتج</span><span class="tag">إرجاع</span>';
+          }else{
+            b.className='item '+p.pal+(selLeft===p.id?' sel':'');
+            b.innerHTML='<span>'+p.lbl+'</span><span class="tag">اختر</span>';
+          }
+          b.onclick=function(){
+            if(grading||gradedDone)return;
+            selLeft=(selLeft===p.id?null:p.id);
+            paint();
+          };
+          lBox.appendChild(b);
+        })(items[i]);
+      }
+
+      for(var j=0;j<right.length;j++){
+        (function(r){
+          var linkedLeftId=links[r.id];
+          var leftObj=(linkedLeftId!==undefined)?items[linkedLeftId]:null;
+          var b=document.createElement('button');
+          b.type='button';
+          b.className='item right-item'+(leftObj?' '+leftObj.pal:'');
+          var markState=marks[r.id];
+          var markHtml=markState?'<span class="mark '+(markState==='ok'?'ok':'no')+'">'+(markState==='ok'?'✓':'✗')+'</span>':'';
+          if(leftObj){
+            b.innerHTML='<span class="moved-q '+leftObj.pal+'">'+leftObj.lbl+'</span><span style="display:flex;align-items:center;gap:8px"><span class="tag">= '+ar(r.s)+'</span>'+markHtml+'</span>';
+          }else{
+            b.innerHTML='<span>'+ar(r.s)+'</span><span style="display:flex;align-items:center;gap:6px"><span class="tag">انقر للربط</span>'+markHtml+'</span>';
+          }
+          b.onclick=function(){
+            if(grading||gradedDone)return;
+            if(selLeft!==null){
+              for(var k in links)if(links.hasOwnProperty(k)&&links[k]===selLeft)delete links[k];
+              links[r.id]=selLeft;selLeft=null;beep(true);updateCounter();paint();
+            }else if(links[r.id]!==undefined){
+              delete links[r.id];updateCounter();paint();
+            }
+          };
+          rBox.appendChild(b);
+        })(right[j]);
+      }
+    }
+
+    document.getElementById('gradeBtn').onclick=function(){
+      if(grading||gradedDone)return;
+      var cnt=0;for(var k in links)if(links.hasOwnProperty(k))cnt++;
+      if(cnt<4){banner.className='banner warn';banner.textContent='اربط جميع العمليات الأربع أولاً ثم اضغط فرز الإجابات.';beep(false);return;}
+      grading=true;var idx=0,rightCount=0;
+      banner.className='banner';banner.textContent='جارٍ فرز الإجابات بالتسلسل...';
+      function step(){
+        if(idx>=right.length){
+          grading=false;gradedDone=true;
+          var allOk=(rightCount===4);
+          banner.className=allOk?'banner':'banner warn';
+          banner.textContent=allOk?'ممتاز يا فارس! فرز الإجابات: ٤ من ٤ صحيحة.':'اكتمل الفرز: '+ar(rightCount)+' من ٤ صحيحة.';
+          if(allOk)setTimeout(nextQ,1200);
+          return;
+        }
+        var r=right[idx],ok=(links[r.id]===r.id);
+        marks[r.id]=ok?'ok':'no';
+        if(ok){stars++;rightCount++;hdr();}
+        beep(ok);paint();idx++;
+        setTimeout(step,500);
+      }
+      step();
+    };
+
+    document.getElementById('resetColsBtn').onclick=function(){if(!grading)renderCols();};
+    updateCounter();paint();
+  }
+
+  function render(){
+    locked=false;
+    var stage=document.getElementById('stage');
+    var banner=document.getElementById('banner');
+    banner.className='banner';
+
+    if(mode==='vert'){
+      banner.textContent='أهلاً يا فارس! اجمع الآحاد ثم العشرات.';
+      var p=pair(),a=p[0],b=p[1],ans=a+b;
+      var aT=Math.floor(a/10),aO=a%10,bT=Math.floor(b/10),bO=b%10;
+      var opts=[ans],seen={};seen[ans]=1;
+      while(opts.length<4){var c=ans+(Math.floor(Math.random()*5)-2);if(c>0&&!seen[c]){seen[c]=1;opts.push(c);}}
+      opts.sort(function(){return Math.random()-0.5;});
+      stage.innerHTML='<div class="v-box"><div class="v-row"><span class="v-sign"></span><span class="v-lbl">آحاد</span><span class="v-lbl">عشرات</span></div><div class="v-row"><span class="v-sign"></span><span class="v-cell">'+ar(aO)+'</span><span class="v-cell">'+(aT?ar(aT):'٠')+'</span></div><div class="v-row"><span class="v-sign">+</span><span class="v-cell">'+ar(bO)+'</span><span class="v-cell">'+(bT?ar(bT):'٠')+'</span></div><div class="v-line"></div><div class="v-ans" id="vAns">؟</div></div><div class="grid2" id="opts"></div>';
+      var box=document.getElementById('opts');
+      for(var i=0;i<opts.length;i++){
+        (function(v){
+          var btn=document.createElement('button');btn.className='choice';btn.type='button';btn.textContent=ar(v);
+          btn.onclick=function(){
+            if(locked)return;
+            if(v===ans){locked=true;btn.className='choice ok';document.getElementById('vAns').textContent=ar(ans);stars++;hdr();beep(true);banner.textContent='رائع يا فارس، تركيزك ممتاز!';setTimeout(nextQ,900);}
+            else{btn.className='choice no';beep(false);banner.className='banner warn';banner.textContent='أين التاج يا فارس؟ جرّب مرة أخرى!';}
+          };
+          box.appendChild(btn);
