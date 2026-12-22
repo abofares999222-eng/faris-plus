@@ -14,6 +14,7 @@
     .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
     .btn{border:2px solid #cbd5e1;background:#fff;color:#0f172a;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer}
     .btn.active{background:#0284c7;color:#fff;border-color:#0369a1}
+    .btn.grade{background:#0f766e;color:#fff;border-color:#115e59}
     .banner{background:#ecfdf5;border:2px solid #10b981;color:#065f46;border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-bottom:16px}
     .banner.warn{background:#fffbeb;border-color:#f59e0b;color:#92400e}
     .v-box{max-width:290px;margin:0 auto 16px;background:#f8fafc;border:3px solid #cbd5e1;border-radius:18px;padding:18px;direction:rtl}
@@ -33,13 +34,24 @@
     .pv-slot{background:#fff;border:3px dashed #94a3b8;border-radius:12px;padding:10px;font-weight:800;direction:rtl}
     .pv-slot.active{border-style:solid;border-color:#0284c7;background:#e0f2fe}
     .pv-slot.done{border-style:solid;border-color:#16a34a;background:#dcfce7}
+    .cols-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
     .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .col{background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:12px}
-    .col h3{margin:0 0 8px;text-align:center;color:#0369a1}
-    .item{width:100%;margin-bottom:8px;padding:12px;font-size:22px;font-weight:900;border:3px solid #94a3b8;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer}
-    .item.sel{border-color:#0284c7;background:#e0f2fe}
-    .item.ok{border-color:#16a34a;background:#dcfce7}
-    .item.no{border-color:#dc2626;background:#fee2e2}
+    .col h3{margin:0 0 8px;text-align:center;color:#fff;padding:8px;border-radius:10px;font-size:16px}
+    .col.left h3{background:#1d4ed8}
+    .col.right h3{background:#be185d}
+    .item{width:100%;margin-bottom:8px;padding:12px 14px;font-size:21px;font-weight:900;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box}
+    .item.right-item{background:#fef3c7;color:#0f172a;border-color:#cbd5e1}
+    .item.sel{outline:4px solid #0f172a;transform:scale(1.01)}
+    .tag{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.22);font-weight:800;white-space:nowrap}
+    .right-item .tag{background:#e2e8f0;color:#0f172a}
+    .mark{font-size:18px;font-weight:900;padding:2px 8px;border-radius:999px}
+    .mark.ok{background:#16a34a;color:#fff}
+    .mark.no{background:#dc2626;color:#fff}
+    .pal-0{background:#15803d;border-color:#14532d}
+    .pal-1{background:#be123c;border-color:#881337}
+    .pal-2{background:#1d4ed8;border-color:#1e3a8a}
+    .pal-3{background:#6d28d9;border-color:#4c1d95}
   </style>
 </head>
 <body>
@@ -67,7 +79,7 @@
 (function(){
   const D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
   const ar=n=>String(n).replace(/\d/g,x=>D[Number(x)]);
-  let mode='vert',stars=0,q=1,total=10,sound=true,locked=false,selLeft=null,matched=0;
+  let mode='vert',stars=0,q=1,total=10,sound=true,locked=false;
 
   function beep(ok){
     if(!sound)return;
@@ -103,6 +115,123 @@
   }
 
   function restart(){q=1;stars=0;hdr();render();}
+
+  function renderCols(){
+    const banner=document.getElementById('banner');
+    banner.className='banner';
+    banner.textContent='اختر عملية الجمع ثم اضغط على الناتج لينتقل اللون، ثم اضغط فرز الإجابات.';
+
+    const items=[],used=new Set();
+    while(items.length<4){
+      const p=pair(),s=p[0]+p[1];
+      if(!used.has(s)){
+        used.add(s);
+        items.push({id:items.length,pal:'pal-'+items.length,lbl:ar(p[0])+' + '+ar(p[1]),s:s});
+      }
+    }
+    const right=items.slice().sort(()=>Math.random()-0.5);
+    let selLeft=null;
+    const links={};
+    let graded=false;
+
+    const stage=document.getElementById('stage');
+    stage.innerHTML=
+      '<div class="cols-bar">'+
+        '<span class="pill" id="linkCount">مرتبط: ٠ / ٤</span>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+          '<button class="btn grade" id="gradeBtn" type="button">فرز الإجابات</button>'+
+          '<button class="btn" id="resetColsBtn" type="button">مجموعة جديدة</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="cols">'+
+        '<div class="col left"><h3>عمليات الجمع</h3><div id="L"></div></div>'+
+        '<div class="col right"><h3>النواتج</h3><div id="R"></div></div>'+
+      '</div>';
+
+    function updateCounter(){
+      document.getElementById('linkCount').textContent='مرتبط: '+ar(Object.keys(links).length)+' / ٤';
+    }
+
+    function paint(){
+      const lBox=document.getElementById('L');
+      const rBox=document.getElementById('R');
+      lBox.innerHTML='';
+      rBox.innerHTML='';
+
+      items.forEach(p=>{
+        const linkedRightId=Object.keys(links).find(rId=>links[rId]===p.id);
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='item '+p.pal+(selLeft===p.id?' sel':'');
+        b.innerHTML='<span>'+p.lbl+'</span><span class="tag">'+(linkedRightId!==undefined?'مرتبط':'اختر')+'</span>';
+        b.onclick=()=>{
+          if(graded)return;
+          selLeft=(selLeft===p.id?null:p.id);
+          paint();
+        };
+        lBox.appendChild(b);
+      });
+
+      right.forEach(r=>{
+        const linkedLeftId=links[r.id];
+        const leftObj=linkedLeftId!==undefined?items[linkedLeftId]:null;
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='item right-item'+(leftObj?' '+leftObj.pal:'');
+        let markHtml='';
+        if(graded){
+          const ok=leftObj && leftObj.id===r.id;
+          markHtml='<span class="mark '+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</span>';
+        }
+        const labelHtml=leftObj
+          ? '<span>'+ar(r.s)+' <span class="tag">'+leftObj.lbl+'</span></span>'
+          : '<span>'+ar(r.s)+'</span>';
+        b.innerHTML=labelHtml+'<span style="display:flex;align-items:center;gap:6px">'+(leftObj?'<span class="tag">مرتبط</span>':'<span class="tag">انقر للربط</span>')+markHtml+'</span>';
+        b.onclick=()=>{
+          if(graded)return;
+          if(selLeft!==null){
+            Object.keys(links).forEach(k=>{if(links[k]===selLeft)delete links[k];});
+            links[r.id]=selLeft;
+            selLeft=null;
+            beep(true);
+            updateCounter();
+            paint();
+          }else if(links[r.id]!==undefined){
+            delete links[r.id];
+            updateCounter();
+            paint();
+          }
+        };
+        rBox.appendChild(b);
+      });
+    }
+
+    document.getElementById('gradeBtn').onclick=()=>{
+      if(Object.keys(links).length<4){
+        banner.className='banner warn';
+        banner.textContent='اربط جميع العمليات الأربع أولاً ثم اضغط فرز الإجابات.';
+        beep(false);
+        return;
+      }
+      graded=true;
+      let rightCount=0;
+      right.forEach(r=>{if(links[r.id]===r.id)rightCount++;});
+      stars+=rightCount;
+      hdr();
+      paint();
+      const allOk=rightCount===4;
+      banner.className=allOk?'banner':'banner warn';
+      banner.textContent=allOk
+        ? 'ممتاز يا فارس! فرز الإجابات: ٤ من ٤ صحيحة.'
+        : 'تم فرز الإجابات: '+ar(rightCount)+' من ٤ صحيحة.';
+      beep(allOk);
+      if(allOk)setTimeout(nextQ,1200);
+    };
+
+    document.getElementById('resetColsBtn').onclick=renderCols;
+    updateCounter();
+    paint();
+  }
 
   function render(){
     locked=false;
@@ -158,26 +287,7 @@
         });
       });
     }else{
-      banner.textContent='وصّل كل عملية جمع بالناتج الصحيح.';
-      selLeft=null;matched=0;
-      const items=[],used=new Set();
-      while(items.length<4){const p=pair(),s=p[0]+p[1];if(!used.has(s)){used.add(s);items.push({id:items.length,lbl:ar(p[0])+' + '+ar(p[1]),s:s});}}
-      const right=items.slice().sort(()=>Math.random()-0.5);
-      stage.innerHTML='<div class="cols"><div class="col"><h3>عمليات الجمع</h3><div id="L"></div></div><div class="col"><h3>النواتج</h3><div id="R"></div></div></div>';
-      items.forEach(p=>{
-        const b=document.createElement('button');b.className='item';b.type='button';b.textContent=p.lbl;
-        b.onclick=()=>{if(b.classList.contains('ok'))return;document.querySelectorAll('#L .item').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selLeft={id:p.id,b:b};};
-        document.getElementById('L').appendChild(b);
-      });
-      right.forEach(r=>{
-        const b=document.createElement('button');b.className='item';b.type='button';b.textContent=ar(r.s);
-        b.onclick=()=>{
-          if(!selLeft||b.classList.contains('ok'))return;
-          if(selLeft.id===r.id){selLeft.b.className='item ok';b.className='item ok';selLeft=null;matched++;stars++;hdr();beep(true);banner.textContent='ممتاز جداً، خطوة رائعة نحو التاج!';if(matched===4)setTimeout(nextQ,900);}
-          else{b.classList.add('no');beep(false);banner.className='banner warn';banner.textContent='جرّب مرة أخرى يا بطل!';setTimeout(()=>b.classList.remove('no'),450);}
-        };
-        document.getElementById('R').appendChild(b);
-      });
+      renderCols();
     }
   }
 
