@@ -123,12 +123,12 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* العمودان: إخفاء التصحيح حتى اكتمال الأربع مسائل ثم التوضيح والفرز المتسلسل */
-  .cols-wrap{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0}
-  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:255px}
+  /* العمودان: ١٢ سؤالاً في ٣ جولات (٤ + ٤ + ٤) + فرز متسلسل بطيء */
+  .cols-wrap{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px 0}
+  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:270px}
   .c-item{
-    padding:12px 14px;border-radius:14px;border:3px solid #cbd5e1;
-    font-size:19px;font-weight:900;cursor:pointer;background:#fff;
+    padding:12px 12px;border-radius:14px;border:3px solid #cbd5e1;
+    font-size:18px;font-weight:900;cursor:pointer;background:#fff;
     min-height:56px;display:flex;align-items:center;justify-content:center;
     transition:transform .45s ease,background .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease;
     font-family:inherit;color:#0f172a;
@@ -334,8 +334,8 @@
     {id:"col",  name:"العمودان"},
     {id:"tens", name:"الآحاد والعشرات"}
   ];
-  var COL_PALETTE = ["#e0f2fe","#dcfce7","#fef3c7","#fce7f3","#ede9fe"];
-  var COL_BORDERS = ["#0284c7","#16a34a","#d97706","#db2777","#7c3aed"];
+  var COL_PALETTE = ["#e0f2fe","#dcfce7","#fef3c7","#fce7f3","#ede9fe","#ffedd5","#e0e7ff","#cffafe"];
+  var COL_BORDERS = ["#0284c7","#16a34a","#d97706","#db2777","#7c3aed","#ea580c","#4f46e5","#0891b2"];
 
   var ONES_WORDS = ["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
   var TENS_WORDS = ["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
@@ -670,186 +670,239 @@
     };
   }
 
-  function renderColumns(box){
-    var pairs = [];
-    while(pairs.length<4){
+  // توليد ١٢ سؤالاً موزّعة على ٣ جولات (٤ + ٤ + ٤) تشمل مسائل من ٣ أعداد ناتجها <= ٢٠
+  function genTwelveColumnPairs(){
+    var allPairs = [];
+    var usedSums = {};
+    var guard = 0;
+
+    // أولاً: ٦ مسائل من ٣ أعداد مجموعها <= ٢٠
+    while(allPairs.length < 6 && guard < 400){
+      guard += 1;
+      var a = rand(1, 8), b = rand(1, 8), c = rand(1, 8);
+      var s = a + b + c;
+      if(s >= 6 && s <= 20 && !usedSums[s]){
+        usedSums[s] = true;
+        allPairs.push({
+          q: ar(a) + " + " + ar(b) + " + " + ar(c),
+          a: ar(s),
+          s: s
+        });
+      }
+    }
+
+    // ثانياً: ٦ مسائل جمع من عددين بنواتج مختلفة
+    guard = 0;
+    while(allPairs.length < 12 && guard < 400){
+      guard += 1;
       var p = genAddNoCarry();
-      var a = p.a % 10, b = p.b % 10, s = a + b;
-      if(a>0 && b>0 && !pairs.some(function(x){return x.s===s;})){
-        pairs.push({q:ar(a)+" + "+ar(b), a:ar(s), s:s});
+      var x = p.a % 10, y = p.b % 10, sum2 = x + y;
+      if(x > 0 && y > 0 && !usedSums[sum2]){
+        usedSums[sum2] = true;
+        allPairs.push({
+          q: ar(x) + " + " + ar(y),
+          a: ar(sum2),
+          s: sum2
+        });
       }
     }
-    var left = shuffle(pairs.map(function(p,i){return {id:i, txt:p.q};}));
-    var right = shuffle(pairs.map(function(p,i){return {id:i, txt:p.a};}));
-    var selL = null, placedCount = 0, wrongCount = 0, rightCount = 0, sortingLock = false;
 
-    box.innerHTML =
-      "<div class='q-badge'>العمودان • التصحيح بعد اكتمال الجميع</div>" +
-      "<div class='q-prompt'>وصّل كل المسائل الأربع ثم شاهد التصحيح والفرز:</div>" +
-      "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
-    var cL = document.getElementById("cL"), cR = document.getElementById("cR");
+    return shuffle(allPairs).slice(0, 12);
+  }
 
-    left.forEach(function(it){
-      var d = document.createElement("button");
-      d.type = "button";
-      d.className = "c-item";
-      d.textContent = it.txt;
-      d.dataset.id = it.id;
-      d.dataset.q = it.txt;
-      d.style.background = COL_PALETTE[it.id];
-      d.style.borderColor = COL_BORDERS[it.id];
-      d.onclick = function(){
-        if(sortingLock || d.classList.contains("empty-slot")) return;
-        document.querySelectorAll("#cL .c-item").forEach(function(x){x.classList.remove("sel");});
-        d.classList.add("sel");
-        selL = d;
-        setMsg("اختر الناتج لوضع «" + d.dataset.q + "» مكانه", "");
-      };
-      cL.appendChild(d);
-    });
+  function renderColumns(box){
+    var allPairs = genTwelveColumnPairs();
+    var roundIdx = 0;
+    var totalRounds = 3;
+    var totalRight = 0;
+    var totalWrong = 0;
 
-    function revealResultsThenSort(){
-      sortingLock = true;
-      setMsg("⏳ انتهيت من جميع الأسئلة! جاري توضيح الحلول...", "");
-      var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
-      var idx = 0;
+    function renderRound(){
+      var start = roundIdx * 4;
+      var pairs = allPairs.slice(start, start + 4);
+      var left = shuffle(pairs.map(function(p,i){return {id:i, txt:p.q};}));
+      var right = shuffle(pairs.map(function(p,i){return {id:i, txt:p.a};}));
+      var selL = null, placedCount = 0, roundRight = 0, roundWrong = 0, sortingLock = false;
 
-      function revealNext(){
-        if(idx >= items.length){
-          if(rightCount > 0) state.stars += rightCount;
-          if(wrongCount > 0) state.lives = Math.max(0, state.lives - wrongCount);
-          saveState();
-          renderTop();
+      box.innerHTML =
+        "<div class='q-badge'>العمودان • ١٢ سؤالاً (جولة " + ar(roundIdx + 1) + " / " + ar(totalRounds) + ")</div>" +
+        "<div class='q-prompt'>وصّل مسائل هذه الجولة (منها ٣ أعداد ≤ ٢٠) ثم شاهد التصحيح والفرز:</div>" +
+        "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
+      var cL = document.getElementById("cL"), cR = document.getElementById("cR");
 
-          setMsg("النتيجة: " + ar(rightCount) + " صحيحة • " + ar(wrongCount) + " غير مطابقة — جاري الفرز...", wrongCount === 0 ? "ok" : "no");
-          setTimeout(runSlowSequentialSort, 850);
-          return;
-        }
-        var el = items[idx];
-        var isRight = (el.dataset.chosenId === el.dataset.id);
-        el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
-        el.textContent = el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗");
-        if(isRight){
-          rightCount += 1;
-          soundGood();
-        }else{
-          wrongCount += 1;
-          el.classList.add("wrong-placed");
-          soundBad();
-        }
-        el.classList.add("sort-highlight");
-        setTimeout(function(){
-          el.classList.remove("sort-highlight");
-          idx += 1;
-          revealNext();
-        }, 620);
-      }
+      left.forEach(function(it){
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "c-item";
+        d.textContent = it.txt;
+        d.dataset.id = it.id;
+        d.dataset.q = it.txt;
+        var palIdx = (start + it.id) % COL_PALETTE.length;
+        d.style.background = COL_PALETTE[palIdx];
+        d.style.borderColor = COL_BORDERS[palIdx];
+        d.onclick = function(){
+          if(sortingLock || d.classList.contains("empty-slot")) return;
+          document.querySelectorAll("#cL .c-item").forEach(function(x){x.classList.remove("sel");});
+          d.classList.add("sel");
+          selL = d;
+          setMsg("اختر الناتج لوضع «" + d.dataset.q + "» مكانه", "");
+        };
+        cL.appendChild(d);
+      });
 
-      setTimeout(revealNext, 500);
-    }
-
-    function runSlowSequentialSort(){
-      setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
-      var order = [0, 1, 2, 3];
-      var step = 0;
-
-      function sortNext(){
-        if(step >= order.length){
-          setTimeout(function(){
-            if(state.lives <= 0){
-              setMsg("✗ استراحة البطل! نعيد العمودان من البداية.", "no");
-              state.lives = 3;
-              state.qIdx = 1;
-              saveState();
-              renderTop();
-              setTimeout(function(){ setMsg("", ""); renderGame(); }, 1100);
-            }else{
-              state.stars += (wrongCount === 0 ? 3 : 1);
-              completeCurrentGame();
-            }
-          }, 700);
-          return;
-        }
-        var targetId = order[step];
+      function revealResultsThenSort(){
+        sortingLock = true;
+        setMsg("⏳ انتهت الجولة " + ar(roundIdx + 1) + "! جاري توضيح الحلول...", "");
         var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
-        var targetEl = items.find(function(el){ return Number(el.dataset.id) === targetId; });
-        var currentSlot = items[step];
+        var idx = 0;
 
-        if(targetEl && currentSlot && targetEl !== currentSlot){
-          targetEl.classList.add("sort-highlight");
-          currentSlot.classList.add("sort-highlight");
+        function revealNext(){
+          if(idx >= items.length){
+            totalRight += roundRight;
+            totalWrong += roundWrong;
+            if(roundRight > 0) state.stars += roundRight;
+            if(roundWrong > 0) state.lives = Math.max(0, state.lives - roundWrong);
+            saveState();
+            renderTop();
+
+            setMsg("الجولة " + ar(roundIdx + 1) + ": " + ar(roundRight) + " صحيحة • " + ar(roundWrong) + " غير مطابقة — جاري الفرز...", roundWrong === 0 ? "ok" : "no");
+            setTimeout(runSlowSequentialSort, 850);
+            return;
+          }
+          var el = items[idx];
+          var isRight = (el.dataset.chosenId === el.dataset.id);
+          el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
+          el.textContent = el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗");
+          if(isRight){
+            roundRight += 1;
+            soundGood();
+          }else{
+            roundWrong += 1;
+            el.classList.add("wrong-placed");
+            soundBad();
+          }
+          el.classList.add("sort-highlight");
           setTimeout(function(){
-            var nextSib = currentSlot.nextSibling;
-            if(nextSib === targetEl){
-              cR.insertBefore(targetEl, currentSlot);
-            }else{
-              cR.insertBefore(targetEl, currentSlot);
-              if(nextSib) cR.insertBefore(currentSlot, nextSib);
-              else cR.appendChild(currentSlot);
-            }
-          }, 220);
-          setTimeout(function(){
-            targetEl.classList.remove("sort-highlight");
-            currentSlot.classList.remove("sort-highlight");
-            step += 1;
-            sortNext();
-          }, 620);
-        }else{
-          if(targetEl){
+            el.classList.remove("sort-highlight");
+            idx += 1;
+            revealNext();
+          }, 580);
+        }
+
+        setTimeout(revealNext, 500);
+      }
+
+      function runSlowSequentialSort(){
+        setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
+        var order = [0, 1, 2, 3];
+        var step = 0;
+
+        function sortNext(){
+          if(step >= order.length){
+            setTimeout(function(){
+              if(state.lives <= 0){
+                setMsg("✗ استراحة البطل! نعيد العمودان من البداية.", "no");
+                state.lives = 3;
+                state.qIdx = 1;
+                saveState();
+                renderTop();
+                setTimeout(function(){ setMsg("", ""); renderGame(); }, 1100);
+              }else if(roundIdx + 1 < totalRounds){
+                roundIdx += 1;
+                setMsg("✓ أحسنت! ننتقل للجولة " + ar(roundIdx + 1) + " من ٣", "ok");
+                setTimeout(function(){ setMsg("", ""); renderRound(); }, 650);
+              }else{
+                state.stars += (totalWrong === 0 ? 4 : 2);
+                setMsg("✓ أنهيت الـ ١٢ سؤالاً! (" + ar(totalRight) + " صحيحة)", "ok");
+                completeCurrentGame();
+              }
+            }, 650);
+            return;
+          }
+          var targetId = order[step];
+          var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+          var targetEl = items.find(function(el){ return Number(el.dataset.id) === targetId; });
+          var currentSlot = items[step];
+
+          if(targetEl && currentSlot && targetEl !== currentSlot){
             targetEl.classList.add("sort-highlight");
+            currentSlot.classList.add("sort-highlight");
+            setTimeout(function(){
+              var nextSib = currentSlot.nextSibling;
+              if(nextSib === targetEl){
+                cR.insertBefore(targetEl, currentSlot);
+              }else{
+                cR.insertBefore(targetEl, currentSlot);
+                if(nextSib) cR.insertBefore(currentSlot, nextSib);
+                else cR.appendChild(currentSlot);
+              }
+            }, 220);
             setTimeout(function(){
               targetEl.classList.remove("sort-highlight");
+              currentSlot.classList.remove("sort-highlight");
               step += 1;
               sortNext();
-            }, 420);
+            }, 580);
           }else{
-            step += 1;
-            sortNext();
+            if(targetEl){
+              targetEl.classList.add("sort-highlight");
+              setTimeout(function(){
+                targetEl.classList.remove("sort-highlight");
+                step += 1;
+                sortNext();
+              }, 380);
+            }else{
+              step += 1;
+              sortNext();
+            }
           }
         }
+
+        setTimeout(sortNext, 480);
       }
 
-      setTimeout(sortNext, 500);
+      right.forEach(function(it){
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "c-item";
+        d.textContent = it.txt;
+        d.dataset.id = it.id;
+        d.dataset.a = it.txt;
+        d.onclick = function(){
+          if(sortingLock || d.classList.contains("matched") || !selL) return;
+          var selId = Number(selL.dataset.id);
+          var palIdx = (start + selId) % COL_PALETTE.length;
+
+          // نقل السؤال ولونه وإطاره الأصلي دون كشف صح أو خطأ الآن
+          d.style.background = COL_PALETTE[palIdx];
+          d.style.borderColor = COL_BORDERS[palIdx];
+          d.dataset.chosenId = selL.dataset.id;
+          d.dataset.chosenQ = selL.dataset.q;
+          d.textContent = selL.dataset.q + " = " + d.dataset.a;
+          d.classList.add("matched");
+
+          // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
+          selL.classList.remove("sel");
+          selL.classList.add("empty-slot");
+          selL.textContent = "";
+          selL.style.background = "";
+          selL.style.borderColor = "";
+          selL.disabled = true;
+
+          selL = null;
+          placedCount += 1;
+
+          if(placedCount < pairs.length){
+            setMsg("تم الوضع (" + ar(placedCount) + " / ٤) — أكمل باقي مسائل الجولة", "");
+          }else{
+            revealResultsThenSort();
+          }
+        };
+        cR.appendChild(d);
+      });
     }
 
-    right.forEach(function(it){
-      var d = document.createElement("button");
-      d.type = "button";
-      d.className = "c-item";
-      d.textContent = it.txt;
-      d.dataset.id = it.id;
-      d.dataset.a = it.txt;
-      d.onclick = function(){
-        if(sortingLock || d.classList.contains("matched") || !selL) return;
-        var cid = Number(selL.dataset.id);
-
-        // نقل السؤال ولونه وإطاره الأصلي بدون كشف صح أو خطأ الآن
-        d.style.background = COL_PALETTE[cid];
-        d.style.borderColor = COL_BORDERS[cid];
-        d.dataset.chosenId = selL.dataset.id;
-        d.dataset.chosenQ = selL.dataset.q;
-        d.textContent = selL.dataset.q + " = " + d.dataset.a;
-        d.classList.add("matched");
-
-        // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
-        selL.classList.remove("sel");
-        selL.classList.add("empty-slot");
-        selL.textContent = "";
-        selL.style.background = "";
-        selL.style.borderColor = "";
-        selL.disabled = true;
-
-        selL = null;
-        placedCount += 1;
-
-        if(placedCount < pairs.length){
-          setMsg("تم الوضع (" + ar(placedCount) + " / ٤) — أكمل باقي الأسئلة", "");
-        }else{
-          revealResultsThenSort();
-        }
-      };
-      cR.appendChild(d);
-    });
+    renderRound();
   }
 
   window.closeModals = function(){
