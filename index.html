@@ -122,11 +122,27 @@
   .opt:nth-child(4n+4){border-color:#f9a8d4;background:#fdf2f8}
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
-  .cols-wrap{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:12px 0}
-  .col-grid{display:flex;flex-direction:column;gap:8px;min-width:125px}
-  .c-item{padding:12px 16px;border-radius:12px;border:3px solid #cbd5e1;font-size:20px;font-weight:900;cursor:pointer;background:#fff;transition:.2s}
+
+  /* العمودان مع انتقال السؤال ولونه */
+  .cols-wrap{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0}
+  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:240px}
+  .c-item{
+    padding:12px 14px;border-radius:14px;border:3px solid #cbd5e1;
+    font-size:20px;font-weight:900;cursor:pointer;background:#fff;
+    min-height:54px;display:flex;align-items:center;justify-content:center;
+    transition:transform .2s,background .25s,border-color .25s,box-shadow .2s,opacity .2s;
+    font-family:inherit;color:#0f172a;
+  }
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
-  .c-item.matched{opacity:.9;cursor:default}
+  .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08)}
+  .c-item.empty-slot{
+    background:rgba(255,255,255,.35)!important;
+    border:2.5px dashed #94a3b8!important;
+    color:transparent!important;
+    cursor:default;
+    pointer-events:none;
+    box-shadow:none;
+  }
 
   /* جدول الكتاب للآحاد والعشرات (حتى ٩ أعمدة) */
   .book-table{
@@ -665,18 +681,22 @@
     var selL = null, matched = 0;
 
     box.innerHTML =
-      "<div class='q-badge'>العمودان • ألوان متطابقة</div>" +
-      "<div class='q-prompt'>صل كل مسألة في العمود الأول بناتجها في العمود الثاني:</div>" +
+      "<div class='q-badge'>العمودان • انتقال المسألة ولونها</div>" +
+      "<div class='q-prompt'>اضغط المسألة ثم اضغط ناتجها لتنتقل إليه:</div>" +
       "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
     var cL = document.getElementById("cL"), cR = document.getElementById("cR");
 
     left.forEach(function(it){
       var d = document.createElement("button");
-      d.className = "c-item"; d.textContent = it.txt; d.dataset.id = it.id;
+      d.type = "button";
+      d.className = "c-item";
+      d.textContent = it.txt;
+      d.dataset.id = it.id;
+      d.dataset.q = it.txt;
       d.style.background = COL_PALETTE[it.id];
       d.style.borderColor = COL_BORDERS[it.id];
       d.onclick = function(){
-        if(d.classList.contains("matched")) return;
+        if(d.classList.contains("empty-slot")) return;
         document.querySelectorAll("#cL .c-item").forEach(function(x){x.classList.remove("sel");});
         d.classList.add("sel");
         selL = d;
@@ -686,26 +706,39 @@
 
     right.forEach(function(it){
       var d = document.createElement("button");
-      d.className = "c-item"; d.textContent = it.txt; d.dataset.id = it.id;
+      d.type = "button";
+      d.className = "c-item";
+      d.textContent = it.txt;
+      d.dataset.id = it.id;
+      d.dataset.a = it.txt;
       d.onclick = function(){
         if(d.classList.contains("matched") || !selL) return;
         if(selL.dataset.id === d.dataset.id){
           soundGood();
           var cid = Number(d.dataset.id);
+          // نقل السؤال ولونه إلى الناتج المختار
           d.style.background = COL_PALETTE[cid];
           d.style.borderColor = COL_BORDERS[cid];
-          selL.classList.remove("sel");
-          selL.classList.add("matched");
+          d.textContent = selL.dataset.q + " = " + d.dataset.a + " ✓";
           d.classList.add("matched");
+
+          // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
+          selL.classList.remove("sel");
+          selL.classList.add("empty-slot");
+          selL.textContent = "";
+          selL.style.background = "";
+          selL.style.borderColor = "";
+          selL.disabled = true;
+
           selL = null;
           matched += 1;
-          setMsg("✓ توصيل صحيح!", "ok");
+          setMsg("✓ أحسنت! انتقلت المسألة إلى ناتجها", "ok");
           if(matched === pairs.length){
-            setTimeout(function(){ state.stars += 2; completeCurrentGame(); }, 600);
+            setTimeout(function(){ state.stars += 2; completeCurrentGame(); }, 700);
           }
         }else{
           soundBad();
-          setMsg("✗ جرّب إجابة أخرى", "no");
+          setMsg("✗ جرّب ناتجاً آخر", "no");
         }
       };
       cR.appendChild(d);
