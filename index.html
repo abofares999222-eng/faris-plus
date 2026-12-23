@@ -330,16 +330,44 @@
   }
   .modal.show{display:flex}
   .modal-card{
-    background:#fff;border-radius:20px;padding:20px;max-width:460px;width:100%;
-    border:3px solid #0f172a;max-height:90vh;overflow:auto;
+    background:#fff;border-radius:20px;padding:20px;max-width:620px;width:100%;
+    border:3px solid #0f172a;max-height:92vh;overflow:auto;
   }
-  .cert{border:4px double #b45309;border-radius:16px;padding:18px;text-align:center;background:#fffbeb;color:#0f172a}
-  .cert h2{margin:6px 0;color:#92400e;font-size:24px}
+  .cert{
+    border:4px double #b45309;border-radius:18px;padding:16px;
+    text-align:center;background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#0f172a;
+  }
+  .cert h2{margin:4px 0;color:#92400e;font-size:22px}
+  .medals-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0;
+  }
+  .medal-card{
+    border-radius:14px;padding:12px 10px;border:2.5px solid #cbd5e1;
+    background:#fff;position:relative;text-align:center;
+  }
+  .medal-card.m-1{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7)}
+  .medal-card.m-2{border-color:#0284c7;background:linear-gradient(180deg,#f0f9ff,#e0f2fe)}
+  .medal-card.m-3{border-color:#16a34a;background:linear-gradient(180deg,#f0fdf4,#dcfce7)}
+  .medal-card.m-4{border-color:#9333ea;background:linear-gradient(180deg,#faf5ff,#f3e8ff)}
+  .medal-card.locked{opacity:.55;filter:grayscale(.45)}
+  .medal-icon{font-size:30px;line-height:1.1}
+  .medal-day{font-size:11px;font-weight:900;color:#475569;margin-top:4px}
+  .medal-name{font-size:15px;font-weight:900;color:#0f172a;margin-top:2px}
+  .medal-tip{font-size:11px;font-weight:700;color:#475569;margin-top:3px}
+  .medal-badge{
+    display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;
+    font-size:11px;font-weight:900;background:#16a34a;color:#fff;
+  }
+  .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
   @media print{
+    @page{size:A4 portrait;margin:10mm}
     body *{visibility:hidden}
     #printArea,#printArea *{visibility:visible}
-    #printArea{position:fixed;inset:0;background:#fff;padding:20px}
+    #printArea{position:fixed;inset:0;background:#fff;padding:6px}
+    .cert{padding:12px;border-width:3px}
+    .medals-grid{gap:8px;margin:8px 0}
+    .medal-card{padding:10px 8px;opacity:1!important;filter:none!important}
   }
 </style>
 </head>
@@ -380,21 +408,20 @@
   </div>
 </div>
 
-<!-- بطاقة الجائزة -->
+<!-- بطاقة الجائزة والأوسمة الأربعة -->
 <div class="modal" id="certModal">
   <div class="modal-card">
     <div id="printArea">
       <div class="cert">
-        <div style="font-size:38px">🏆</div>
-        <h2>بطاقة الجائزة الثمينة</h2>
-        <p style="font-weight:900;font-size:18px;margin:8px 0">الرياضيات تتحدى فارس</p>
-        <p style="font-size:16px;font-weight:700;margin:6px 0">قيمة الجائزة: <span id="certVal">٤ ريالات</span></p>
-        <p style="font-size:15px;font-weight:900;color:#0f766e;margin:10px 0">🏅 وسام حب الوالد</p>
-        <p style="font-size:13px;color:#475569;margin-top:8px" id="certDate"></p>
+        <div style="font-size:32px">🏆</div>
+        <h2>بطاقة الجائزة الثمينة — أوسمة فارس الأربعة</h2>
+        <p style="font-weight:900;font-size:15px;margin:4px 0">الرياضيات تتحدى فارس • قيمة الجائزة: <span id="certVal">٤ ريالات</span></p>
+        <div class="medals-grid" id="medalsGrid"></div>
+        <p style="font-size:12px;color:#475569;margin-top:6px" id="certDate"></p>
       </div>
     </div>
     <div class="actions" style="justify-content:center">
-      <button class="btn btn-main" onclick="window.print()" type="button">🖨️ طباعة</button>
+      <button class="btn btn-main" onclick="window.print()" type="button">🖨️ طباعة الصفحة الكاملة</button>
       <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
     </div>
   </div>
@@ -436,6 +463,12 @@
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
+  var MEDALS = [
+    {day:1, icon:"💛", title:"وسام حب الوالد", tip:"انطلاقة رائعة في اليوم الأول", cls:"m-1"},
+    {day:2, icon:"🎯", title:"وسام بطل التركيز", tip:"هدوء ودقة في قراءة المسائل", cls:"m-2"},
+    {day:3, icon:"🔢", title:"وسام صانع الأرقام", tip:"إتقان الجمع والطرح والعمودان", cls:"m-3"},
+    {day:4, icon:"👑", title:"وسام فارس الحساب", tip:"اكتمال التحدي وتاج الأربعة أوسمة", cls:"m-4"}
+  ];
   var GAMES = [
     {id:"add",  name:"الجمع الرأسي"},
     {id:"sub",  name:"الطرح"},
@@ -550,6 +583,23 @@
   }
   function soundGood(){ beep(523,.12); setTimeout(function(){beep(659,.12);},110); setTimeout(function(){beep(784,.2);},220); }
   function soundBad(){ beep(220,.2,"sawtooth"); setTimeout(function(){beep(170,.25,"sawtooth");},180); }
+
+  function renderMedalsGrid(){
+    var grid = document.getElementById("medalsGrid");
+    if(!grid) return;
+    grid.innerHTML = MEDALS.map(function(m){
+      var unlocked = state.days >= m.day;
+      return (
+        "<div class='medal-card " + m.cls + (unlocked ? "" : " locked") + "'>" +
+          "<div class='medal-icon'>" + m.icon + "</div>" +
+          "<div class='medal-day'>اليوم " + ar(m.day) + "</div>" +
+          "<div class='medal-name'>" + m.title + "</div>" +
+          "<div class='medal-tip'>" + m.tip + "</div>" +
+          "<span class='medal-badge'>" + (unlocked ? "✓ مكتسب" : "غداً") + "</span>" +
+        "</div>"
+      );
+    }).join("");
+  }
 
   function renderTop(){
     try{
@@ -668,7 +718,8 @@
     if(allDone){
       if(state.days < MAX_DAYS) state.days += 1;
       state.doneToday = {};
-      extraSub = "اكتملت الألعاب الستة لليوم وحصلت على يوم جديد + وسام حب الوالد!";
+      var earnedMedal = MEDALS[Math.min(state.days, MAX_DAYS) - 1];
+      extraSub = "اكتملت الألعاب الستة وحصلت على «" + earnedMedal.title + "»!";
       setMsg("✓ " + bannerText + " — " + extraSub, "ok");
     }else{
       extraSub = "تم حفظ إنجازك دون رجوع للسؤال الأول — اختر وجهتك التالية.";
@@ -701,7 +752,7 @@
         var certBtn = document.createElement("button");
         certBtn.type = "button";
         certBtn.className = "btn btn-gold";
-        certBtn.textContent = "🏆 فتح بطاقة الـ ٤ ريالات";
+        certBtn.textContent = "🏆 فتح بطاقة الأوسمة الأربعة";
         certBtn.onclick = function(){ document.getElementById("btnCard").click(); };
         act.appendChild(certBtn);
 
@@ -1222,8 +1273,9 @@
   document.getElementById("snd").onclick = function(){ state.sound = !state.sound; saveState(); renderTop(); };
 
   document.getElementById("btnCard").onclick = function(){
-    document.getElementById("certVal").textContent = ar(state.days) + " ريالات (الهدف: ٤ ريالات)";
+    document.getElementById("certVal").textContent = ar(state.days) + " / " + ar(MAX_DAYS) + " ريالات";
     document.getElementById("certDate").textContent = "التاريخ: " + new Date().toLocaleDateString("ar-SA");
+    renderMedalsGrid();
     document.getElementById("certModal").classList.add("show");
   };
 
