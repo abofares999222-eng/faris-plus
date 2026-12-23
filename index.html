@@ -148,7 +148,8 @@
     cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
     box-shadow:0 3px 8px rgba(15,23,42,.08);
   }
-  .num-dir{direction:rtl;unicode-bidi:isolate;display:inline-block}
+  .num-dir{direction:rtl;unicode-bidi:isolate;display:inline-flex;align-items:center;gap:2px}
+  .cnt-sign{font-weight:900}
   .cnt-btn.plus-ones{
     background:#dcfce7;border-color:#15803d;color:#15803d;
   }
@@ -156,11 +157,11 @@
     background:#ffe4e6;border-color:#e11d48;color:#be123c;
   }
   .cnt-btn.plus-tens{
-    font-size:17px;min-width:68px;
+    font-size:18px;min-width:74px;
     background:#fef3c7;border-color:#b45309;color:#b45309;
   }
   .cnt-btn.minus-tens{
-    font-size:17px;min-width:68px;
+    font-size:18px;min-width:74px;
     background:#fce7f3;border-color:#be185d;color:#9d174d;
   }
   .cnt-check{
@@ -753,10 +754,10 @@
             "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
           "</div>" +
           "<div class='counter-ctrl'>" +
-            "<button class='cnt-btn plus-tens' id='plus10' type='button'><span class='num-dir'>" + ar(10) + "+</span></button>" +
+            "<button class='cnt-btn plus-tens' id='plus10' type='button'><bdi class='num-dir'>" + ar(10) + "<span class='cnt-sign'>+</span></bdi></button>" +
             "<button class='cnt-btn plus-ones' id='plus1' type='button'>+</button>" +
             "<button class='cnt-btn minus-ones' id='minus1' type='button'>−</button>" +
-            "<button class='cnt-btn minus-tens' id='minus10' type='button'><span class='num-dir'>" + ar(10) + "−</span></button>" +
+            "<button class='cnt-btn minus-tens' id='minus10' type='button'><bdi class='num-dir'>" + ar(10) + "<span class='cnt-sign'>−</span></bdi></button>" +
             "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
           "</div>";
 
@@ -1226,31 +1227,4 @@
       document.getElementById("adminPanel").style.display = "block";
       renderArchive();
     }else{
-      document.getElementById("pinMsg").textContent = "الرمز غير صحيح";
-    }
-  };
-
-  function renderArchive(){
-    var el = document.getElementById("archiveList");
-    if(!state.archive.length){ el.textContent = "لا توجد سجلات مؤرشفة بعد."; return; }
-    el.innerHTML = state.archive.map(function(a){
-      return "<div>• " + a.date + " — أيام: " + ar(a.days) + " | نجوم: " + ar(a.stars) + "</div>";
-    }).join("");
-  }
-
-  document.getElementById("btnArchive").onclick = function(){
-    state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"), days:state.days, stars:state.stars});
-    state.doneToday = {}; saveState(); renderArchive(); renderTop();
-  };
-  document.getElementById("btnAddDay").onclick = function(){ if(state.days < 5) state.days += 1; saveState(); renderTop(); };
-  document.getElementById("btnResetAll").onclick = function(){
-    state.days = 0; state.stars = 0; state.doneToday = {}; state.qIdx = 1; state.lives = 3;
-    saveState(); renderTop(); renderGame();
-  };
-
-  renderTop();
-  renderGame();
-})();
-</script>
-</body>
-</html>
+      document.getElementById("pinMsg
