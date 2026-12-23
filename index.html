@@ -140,6 +140,7 @@
     border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
     color:#6d28d9;transition:background .2s,border-color .2s,color .2s,box-shadow .2s;
   }
+  .cmp-q.filled{border-style:solid;border-color:#0369a1;background:#e0f2fe;color:#0c4a6e}
   .cmp-q.cmp-ok{
     border-style:solid;border-color:#16a34a;background:#dcfce7;color:#15803d;
     box-shadow:0 0 0 4px rgba(34,197,94,.2);
@@ -147,6 +148,16 @@
   .cmp-q.cmp-no{
     border-style:solid;border-color:#dc2626;background:#fee2e2;color:#b91c1c;
   }
+  .opt.selected-sym{
+    box-shadow:0 0 0 3.5px #0f766e;
+    border-color:#0f766e!important;
+    background:#ccfbf1!important;
+    color:#115e59;
+  }
+  .cmp-actions{
+    display:flex;justify-content:center;margin-top:14px;
+  }
+
   .pv-num{display:inline-block;padding:2px 10px;border-radius:10px;background:#fff;border:2px solid #cbd5e1}
   .pv-target{display:inline-block;padding:2px 10px;border-radius:10px;background:#fef9c3;border:2px solid #facc15}
   .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:460px;margin:12px auto 0}
@@ -171,7 +182,7 @@
     transition:transform .45s ease,background .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease;
     font-family:inherit;color:#0f172a;
   }
-  .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
+  .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f766e}
   .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08);border-width:3.5px}
   .c-item.wrong-placed{box-shadow:0 0 0 3px rgba(220,38,38,.28)}
   .c-item.sort-highlight{
@@ -639,39 +650,76 @@
     }else if(g==="cmp"){
       var x = rand(1,99), y = rand(1,99);
       var right = x>y ? ">" : (x<y ? "<" : "=");
+      var chosenSym = null;
+      var chosenBtn = null;
       var locked = false;
+
       box.innerHTML =
-        "<div class='q-badge'>مقارنة الأعداد</div>" +
-        "<div class='q-prompt'>اختر الإشارة المناسبة لتوضع مكان «؟»:</div>" +
+        "<div class='q-badge'>مقارنة الأعداد • اختر ثم تحقق</div>" +
+        "<div class='q-prompt'>اختر الإشارة لتوضع مكان «؟» ثم اضغط «تحقق»:</div>" +
         "<div class='cmp-box'>" +
           "<span class='cmp-num'>"+ar(x)+"</span>" +
           "<span class='cmp-q' id='cmpSlot'>؟</span>" +
           "<span class='cmp-num'>"+ar(y)+"</span>" +
         "</div>" +
-        "<div class='opts' id='opts' style='grid-template-columns:repeat(3,1fr)'></div>";
+        "<div class='opts' id='opts' style='grid-template-columns:repeat(3,1fr)'></div>" +
+        "<div class='cmp-actions'>" +
+          "<button class='cnt-check' id='chkCmp' type='button'>✓ تحقق</button>" +
+        "</div>";
+
       var slot = document.getElementById("cmpSlot");
       var ob = document.getElementById("opts");
+      var chkCmp = document.getElementById("chkCmp");
+
       [">","=","<"].forEach(function(sym){
         var btn = document.createElement("button");
-        btn.className = "opt"; btn.textContent = sym;
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = sym;
         btn.onclick = function(){
           if(locked) return;
+          ob.querySelectorAll(".opt").forEach(function(b){ b.classList.remove("selected-sym"); });
+          btn.classList.add("selected-sym");
+          chosenSym = sym;
+          chosenBtn = btn;
           slot.textContent = sym;
-          if(sym === right){
-            locked = true;
-            slot.classList.add("cmp-ok");
-            btn.textContent = "✓ " + sym;
-          }else{
-            slot.classList.add("cmp-no");
-            setTimeout(function(){
-              slot.classList.remove("cmp-no");
-              slot.textContent = "؟";
-            }, 500);
-          }
-          handleAnswer(sym===right, btn);
+          slot.classList.remove("cmp-no");
+          slot.classList.add("filled");
+          setMsg("تم وضع «" + sym + "» — اضغط «تحقق»", "");
         };
         ob.appendChild(btn);
       });
+
+      chkCmp.onclick = function(){
+        if(locked) return;
+        if(!chosenSym){
+          soundBad();
+          setMsg("اختر إشارة أولاً لتوضع مكان «؟»", "no");
+          return;
+        }
+        var isRight = (chosenSym === right);
+        if(isRight){
+          locked = true;
+          chkCmp.disabled = true;
+          ob.querySelectorAll(".opt").forEach(function(b){ b.disabled = true; });
+          slot.classList.remove("filled", "cmp-no");
+          slot.classList.add("cmp-ok");
+          handleAnswer(true, chosenBtn);
+        }else{
+          slot.classList.remove("filled");
+          slot.classList.add("cmp-no");
+          handleAnswer(false, chosenBtn);
+          setTimeout(function(){
+            if(state.lives > 0 && !locked){
+              slot.classList.remove("cmp-no");
+              slot.textContent = "؟";
+              if(chosenBtn) chosenBtn.classList.remove("selected-sym", "bad");
+              chosenSym = null;
+              chosenBtn = null;
+            }
+          }, 550);
+        }
+      };
     }else if(g==="pv"){
       var n, tens, ones;
       do {
@@ -826,235 +874,4 @@
       function showRoundActionButton(){
         var bar = document.getElementById("nextRoundBar");
         var note = document.getElementById("nextRoundNote");
-        var btn = document.getElementById("btnNextRound");
-        if(!bar || !note || !btn) return;
-
-        var isLastRound = (roundIdx + 1 >= totalRounds);
-        if(state.lives <= 0){
-          note.textContent = "استنفدت الفرص في هذه الجولة — اضغط لإعادة المحاولة.";
-          btn.textContent = "🔄 إعادة العمودان من البداية";
-          btn.onclick = function(){
-            btn.disabled = true;
-            state.lives = 3;
-            state.qIdx = 1;
-            saveState();
-            renderTop();
-            setMsg("", "");
-            renderGame();
-          };
-        }else if(!isLastRound){
-          note.textContent = "راجع الأخطاء إن وُجدت، ثم انتقل للجولة " + ar(roundIdx + 2) + " من " + ar(totalRounds) + ".";
-          btn.textContent = "➡️ الانتقال إلى الجولة التالية";
-          btn.onclick = function(){
-            btn.disabled = true;
-            roundIdx += 1;
-            saveState();
-            renderTop();
-            setMsg("", "");
-            renderRound();
-          };
-        }else{
-          note.textContent = "أنهيت الجولات الثلاث (١٢ سؤالاً) — راجع النتائج ثم اضغط للإنهاء.";
-          btn.textContent = "🏆 إنهاء وإكمال العمودان";
-          btn.onclick = function(){
-            btn.disabled = true;
-            state.stars += (totalWrong === 0 ? 4 : 2);
-            setMsg("✓ أنهيت الـ ١٢ سؤالاً! (" + ar(totalRight) + " صحيحة)", "ok");
-            completeCurrentGame();
-          };
-        }
-        bar.style.display = "flex";
-      }
-
-      function revealResultsThenSort(){
-        sortingLock = true;
-        setMsg("⏳ انتهت الجولة " + ar(roundIdx + 1) + "! جاري توضيح الحلول...", "");
-        var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
-        var idx = 0;
-
-        function revealNext(){
-          if(idx >= items.length){
-            totalRight += roundRight;
-            totalWrong += roundWrong;
-            if(roundRight > 0) state.stars += roundRight;
-            if(roundWrong > 0) state.lives = Math.max(0, state.lives - roundWrong);
-            saveState();
-            renderTop();
-
-            setMsg("الجولة " + ar(roundIdx + 1) + ": " + ar(roundRight) + " صحيحة • " + ar(roundWrong) + " غير مطابقة — جاري الفرز...", roundWrong === 0 ? "ok" : "no");
-            setTimeout(runSlowSequentialSort, 850);
-            return;
-          }
-          var el = items[idx];
-          var isRight = (el.dataset.chosenId === el.dataset.id);
-          el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
-          el.textContent = el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗");
-          if(isRight){
-            roundRight += 1;
-            soundGood();
-          }else{
-            roundWrong += 1;
-            el.classList.add("wrong-placed");
-            soundBad();
-          }
-          el.classList.add("sort-highlight");
-          setTimeout(function(){
-            el.classList.remove("sort-highlight");
-            idx += 1;
-            revealNext();
-          }, 580);
-        }
-
-        setTimeout(revealNext, 500);
-      }
-
-      function runSlowSequentialSort(){
-        setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
-        var order = [0, 1, 2, 3];
-        var step = 0;
-
-        function sortNext(){
-          if(step >= order.length){
-            setMsg("تم الفرز! راجع الأخطاء ثم اضغط زر الانتقال بالأسفل.", roundWrong === 0 ? "ok" : "no");
-            showRoundActionButton();
-            return;
-          }
-          var targetId = order[step];
-          var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
-          var targetEl = items.find(function(el){ return Number(el.dataset.id) === targetId; });
-          var currentSlot = items[step];
-
-          if(targetEl && currentSlot && targetEl !== currentSlot){
-            targetEl.classList.add("sort-highlight");
-            currentSlot.classList.add("sort-highlight");
-            setTimeout(function(){
-              var nextSib = currentSlot.nextSibling;
-              if(nextSib === targetEl){
-                cR.insertBefore(targetEl, currentSlot);
-              }else{
-                cR.insertBefore(targetEl, currentSlot);
-                if(nextSib) cR.insertBefore(currentSlot, nextSib);
-                else cR.appendChild(currentSlot);
-              }
-            }, 220);
-            setTimeout(function(){
-              targetEl.classList.remove("sort-highlight");
-              currentSlot.classList.remove("sort-highlight");
-              step += 1;
-              sortNext();
-            }, 580);
-          }else{
-            if(targetEl){
-              targetEl.classList.add("sort-highlight");
-              setTimeout(function(){
-                targetEl.classList.remove("sort-highlight");
-                step += 1;
-                sortNext();
-              }, 380);
-            }else{
-              step += 1;
-              sortNext();
-            }
-          }
-        }
-
-        setTimeout(sortNext, 480);
-      }
-
-      right.forEach(function(it){
-        var d = document.createElement("button");
-        d.type = "button";
-        d.className = "c-item";
-        d.textContent = it.txt;
-        d.dataset.id = it.id;
-        d.dataset.a = it.txt;
-        d.onclick = function(){
-          if(sortingLock || d.classList.contains("matched") || !selL) return;
-          var selId = Number(selL.dataset.id);
-          var palIdx = (start + selId) % COL_PALETTE.length;
-
-          d.style.background = COL_PALETTE[palIdx];
-          d.style.borderColor = COL_BORDERS[palIdx];
-          d.dataset.chosenId = selL.dataset.id;
-          d.dataset.chosenQ = selL.dataset.q;
-          d.textContent = selL.dataset.q + " = " + d.dataset.a;
-          d.classList.add("matched");
-
-          selL.classList.remove("sel");
-          selL.classList.add("empty-slot");
-          selL.textContent = "";
-          selL.style.background = "";
-          selL.style.borderColor = "";
-          selL.disabled = true;
-
-          selL = null;
-          placedCount += 1;
-
-          if(placedCount < pairs.length){
-            setMsg("تم الوضع (" + ar(placedCount) + " / ٤) — أكمل باقي مسائل الجولة", "");
-          }else{
-            revealResultsThenSort();
-          }
-        };
-        cR.appendChild(d);
-      });
-    }
-
-    renderRound();
-  }
-
-  window.closeModals = function(){
-    document.getElementById("certModal").classList.remove("show");
-    document.getElementById("adminModal").classList.remove("show");
-  };
-
-  document.getElementById("snd").onclick = function(){ state.sound = !state.sound; saveState(); renderTop(); };
-
-  document.getElementById("btnCard").onclick = function(){
-    document.getElementById("certVal").textContent = ar(state.days) + " ريالات (الهدف: ٥ ريالات)";
-    document.getElementById("certDate").textContent = "التاريخ: " + new Date().toLocaleDateString("ar-SA");
-    document.getElementById("certModal").classList.add("show");
-  };
-
-  document.getElementById("btnAdmin").onclick = function(){
-    document.getElementById("adminLock").style.display = "block";
-    document.getElementById("adminPanel").style.display = "none";
-    document.getElementById("pinInp").value = "";
-    document.getElementById("pinMsg").textContent = "";
-    document.getElementById("adminModal").classList.add("show");
-  };
-
-  document.getElementById("btnPinOk").onclick = function(){
-    if(document.getElementById("pinInp").value.trim() === PIN){
-      document.getElementById("adminLock").style.display = "none";
-      document.getElementById("adminPanel").style.display = "block";
-      renderArchive();
-    }else{
-      document.getElementById("pinMsg").textContent = "الرمز غير صحيح";
-    }
-  };
-
-  function renderArchive(){
-    var el = document.getElementById("archiveList");
-    if(!state.archive.length){ el.textContent = "لا توجد سجلات مؤرشفة بعد."; return; }
-    el.innerHTML = state.archive.map(function(a){
-      return "<div>• " + a.date + " — أيام: " + ar(a.days) + " | نجوم: " + ar(a.stars) + "</div>";
-    }).join("");
-  }
-
-  document.getElementById("btnArchive").onclick = function(){
-    state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"), days:state.days, stars:state.stars});
-    state.doneToday = {}; saveState(); renderArchive(); renderTop();
-  };
-  document.getElementById("btnAddDay").onclick = function(){ if(state.days < 5) state.days += 1; saveState(); renderTop(); };
-  document.getElementById("btnResetAll").onclick = function(){
-    state.days = 0; state.stars = 0; state.doneToday = {}; state.qIdx = 1; state.lives = 3;
-    saveState(); renderTop(); renderGame();
-  };
-
-  renderTop();
-  renderGame();
-})();
-</script>
-</body>
-</html>
+        var btn = document.get
