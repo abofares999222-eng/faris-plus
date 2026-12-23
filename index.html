@@ -123,25 +123,28 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* العمودان مع انتقال السؤال ولونه */
+  /* العمودان مع انتقال كل الأسئلة وفرز متسلسل بطيء */
   .cols-wrap{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0}
-  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:240px}
+  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:255px}
   .c-item{
     padding:12px 14px;border-radius:14px;border:3px solid #cbd5e1;
-    font-size:20px;font-weight:900;cursor:pointer;background:#fff;
-    min-height:54px;display:flex;align-items:center;justify-content:center;
-    transition:transform .2s,background .25s,border-color .25s,box-shadow .2s,opacity .2s;
+    font-size:19px;font-weight:900;cursor:pointer;background:#fff;
+    min-height:56px;display:flex;align-items:center;justify-content:center;
+    transition:transform .45s ease,background .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease;
     font-family:inherit;color:#0f172a;
   }
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
-  .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08)}
+  .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08);border-width:3.5px}
+  .c-item.wrong-placed{box-shadow:0 0 0 3px rgba(220,38,38,.28)}
+  .c-item.sort-highlight{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:0 0 0 4px rgba(15,118,110,.35);
+  }
   .c-item.empty-slot{
     background:rgba(255,255,255,.35)!important;
     border:2.5px dashed #94a3b8!important;
     color:transparent!important;
-    cursor:default;
-    pointer-events:none;
-    box-shadow:none;
+    cursor:default;pointer-events:none;box-shadow:none;
   }
 
   /* جدول الكتاب للآحاد والعشرات (حتى ٩ أعمدة) */
@@ -678,11 +681,11 @@
     }
     var left = shuffle(pairs.map(function(p,i){return {id:i, txt:p.q};}));
     var right = shuffle(pairs.map(function(p,i){return {id:i, txt:p.a};}));
-    var selL = null, matched = 0;
+    var selL = null, placedCount = 0, wrongCount = 0, sortingLock = false;
 
     box.innerHTML =
-      "<div class='q-badge'>العمودان • انتقال المسألة ولونها</div>" +
-      "<div class='q-prompt'>اضغط المسألة ثم اضغط ناتجها لتنتقل إليه:</div>" +
+      "<div class='q-badge'>العمودان • انتقال كل الأسئلة وفرز متسلسل</div>" +
+      "<div class='q-prompt'>اختر المسألة ثم اضغط أي ناتج لتنتقل إليه:</div>" +
       "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
     var cL = document.getElementById("cL"), cR = document.getElementById("cR");
 
@@ -696,13 +699,70 @@
       d.style.background = COL_PALETTE[it.id];
       d.style.borderColor = COL_BORDERS[it.id];
       d.onclick = function(){
-        if(d.classList.contains("empty-slot")) return;
+        if(sortingLock || d.classList.contains("empty-slot")) return;
         document.querySelectorAll("#cL .c-item").forEach(function(x){x.classList.remove("sel");});
         d.classList.add("sel");
         selL = d;
+        setMsg("اختر الناتج لوضع «" + d.dataset.q + "» مكانه", "");
       };
       cL.appendChild(d);
     });
+
+    function runSlowSequentialSort(){
+      sortingLock = true;
+      setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
+      var order = [0, 1, 2, 3];
+      var step = 0;
+
+      function sortNext(){
+        if(step >= order.length){
+          setTimeout(function(){
+            state.stars += (wrongCount === 0 ? 3 : 1);
+            completeCurrentGame();
+          }, 700);
+          return;
+        }
+        var targetId = order[step];
+        var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+        var targetEl = items.find(function(el){ return Number(el.dataset.id) === targetId; });
+        var currentSlot = items[step];
+
+        if(targetEl && currentSlot && targetEl !== currentSlot){
+          targetEl.classList.add("sort-highlight");
+          currentSlot.classList.add("sort-highlight");
+          setTimeout(function(){
+            var nextSib = currentSlot.nextSibling;
+            if(nextSib === targetEl){
+              cR.insertBefore(targetEl, currentSlot);
+            }else{
+              cR.insertBefore(targetEl, currentSlot);
+              if(nextSib) cR.insertBefore(currentSlot, nextSib);
+              else cR.appendChild(currentSlot);
+            }
+          }, 220);
+          setTimeout(function(){
+            targetEl.classList.remove("sort-highlight");
+            currentSlot.classList.remove("sort-highlight");
+            step += 1;
+            sortNext();
+          }, 620);
+        }else{
+          if(targetEl){
+            targetEl.classList.add("sort-highlight");
+            setTimeout(function(){
+              targetEl.classList.remove("sort-highlight");
+              step += 1;
+              sortNext();
+            }, 420);
+          }else{
+            step += 1;
+            sortNext();
+          }
+        }
+      }
+
+      setTimeout(sortNext, 550);
+    }
 
     right.forEach(function(it){
       var d = document.createElement("button");
@@ -712,33 +772,51 @@
       d.dataset.id = it.id;
       d.dataset.a = it.txt;
       d.onclick = function(){
-        if(d.classList.contains("matched") || !selL) return;
-        if(selL.dataset.id === d.dataset.id){
+        if(sortingLock || d.classList.contains("matched") || !selL) return;
+        var isRight = (selL.dataset.id === d.dataset.id);
+        var cid = Number(selL.dataset.id);
+
+        // انتقال السؤال ولونه إلى الناتج المختار في جميع الحالات
+        d.style.background = COL_PALETTE[cid];
+        d.style.borderColor = isRight ? "#16a34a" : "#dc2626";
+        d.textContent = selL.dataset.q + " = " + d.dataset.a + (isRight ? " ✓" : " ✗");
+        d.classList.add("matched");
+        if(!isRight) d.classList.add("wrong-placed");
+
+        // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
+        selL.classList.remove("sel");
+        selL.classList.add("empty-slot");
+        selL.textContent = "";
+        selL.style.background = "";
+        selL.style.borderColor = "";
+        selL.disabled = true;
+
+        selL = null;
+        placedCount += 1;
+
+        if(isRight){
           soundGood();
-          var cid = Number(d.dataset.id);
-          // نقل السؤال ولونه إلى الناتج المختار
-          d.style.background = COL_PALETTE[cid];
-          d.style.borderColor = COL_BORDERS[cid];
-          d.textContent = selL.dataset.q + " = " + d.dataset.a + " ✓";
-          d.classList.add("matched");
-
-          // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
-          selL.classList.remove("sel");
-          selL.classList.add("empty-slot");
-          selL.textContent = "";
-          selL.style.background = "";
-          selL.style.borderColor = "";
-          selL.disabled = true;
-
-          selL = null;
-          matched += 1;
-          setMsg("✓ أحسنت! انتقلت المسألة إلى ناتجها", "ok");
-          if(matched === pairs.length){
-            setTimeout(function(){ state.stars += 2; completeCurrentGame(); }, 700);
-          }
+          state.stars += 1;
+          setMsg("✓ انتقلت المسألة إلى ناتجها!", "ok");
         }else{
           soundBad();
-          setMsg("✗ جرّب ناتجاً آخر", "no");
+          wrongCount += 1;
+          state.lives -= 1;
+          setMsg("✗ انتقلت المسألة لكن الناتج غير مطابق", "no");
+        }
+        saveState();
+        renderTop();
+
+        if(placedCount === pairs.length){
+          runSlowSequentialSort();
+        }else if(state.lives <= 0){
+          sortingLock = true;
+          setMsg("✗ استراحة البطل! نعيد العمودان من البداية.", "no");
+          state.lives = 3;
+          state.qIdx = 1;
+          saveState();
+          renderTop();
+          setTimeout(function(){ setMsg("", ""); renderGame(); }, 1100);
         }
       };
       cR.appendChild(d);
