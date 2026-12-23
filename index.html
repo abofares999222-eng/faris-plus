@@ -148,7 +148,7 @@
     cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
     box-shadow:0 3px 8px rgba(15,23,42,.08);
   }
-  .num-dir{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .num-dir{direction:rtl;unicode-bidi:isolate;display:inline-block}
   .cnt-btn.plus-ones{
     background:#dcfce7;border-color:#15803d;color:#15803d;
   }
@@ -753,10 +753,10 @@
             "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
           "</div>" +
           "<div class='counter-ctrl'>" +
-            "<button class='cnt-btn plus-tens' id='plus10' type='button'><span class='num-dir'>+" + ar(10) + "</span></button>" +
+            "<button class='cnt-btn plus-tens' id='plus10' type='button'><span class='num-dir'>" + ar(10) + "+</span></button>" +
             "<button class='cnt-btn plus-ones' id='plus1' type='button'>+</button>" +
             "<button class='cnt-btn minus-ones' id='minus1' type='button'>−</button>" +
-            "<button class='cnt-btn minus-tens' id='minus10' type='button'><span class='num-dir'>−" + ar(10) + "</span></button>" +
+            "<button class='cnt-btn minus-tens' id='minus10' type='button'><span class='num-dir'>" + ar(10) + "−</span></button>" +
             "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
           "</div>";
 
