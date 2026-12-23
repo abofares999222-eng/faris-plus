@@ -78,14 +78,34 @@
     background:#dbeafe;color:#1e3a8a;border:1.5px solid #93c5fd;
   }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
+
+  /* بطاقة الإنجاز الثابتة بلا رجوع تلقائي للسؤال الأول */
   .done-banner{
-    background:#fff;border:3px solid #16a34a;border-radius:18px;
-    padding:22px 18px;margin:6px auto;max-width:480px;
-    box-shadow:0 8px 20px rgba(22,163,74,.14);
+    background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);
+    border:3px solid #16a34a;border-radius:20px;
+    padding:24px 20px;margin:6px auto;max-width:540px;
+    box-shadow:0 12px 26px rgba(22,163,74,.16);
   }
-  .done-icon{font-size:44px;line-height:1.1;margin-bottom:8px}
-  .done-title{font-size:22px;font-weight:900;color:#15803d}
+  .done-icon{font-size:48px;line-height:1.1;margin-bottom:8px}
+  .done-title{font-size:23px;font-weight:900;color:#15803d}
   .done-sub{font-size:14px;font-weight:700;color:#334155;margin-top:6px}
+  .done-chips{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;
+  }
+  .done-chip{
+    padding:5px 11px;border-radius:999px;font-size:12px;font-weight:900;
+    border:1.5px solid #cbd5e1;background:#fff;color:#475569;
+  }
+  .done-chip.ok{background:#dcfce7;border-color:#16a34a;color:#166534}
+  .done-actions{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px;
+  }
+  .btn-go-next{
+    background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;
+    padding:12px 22px;border-radius:14px;font-size:15px;font-weight:900;
+    box-shadow:0 6px 14px rgba(3,105,161,.24);
+  }
+
   .vert-wrap{
     display:inline-flex;flex-direction:column;align-items:center;
     background:#fff;border-radius:18px;padding:14px 26px 16px;
@@ -611,20 +631,30 @@
     return "ممتاز! أنهيت لعبة " + (found ? found.name : "");
   }
 
+  function findNextPendingGame(fromId){
+    var startIdx = GAMES.findIndex(function(g){return g.id === fromId;});
+    for(var offset = 1; offset <= GAMES.length; offset++){
+      var cand = GAMES[(startIdx + offset) % GAMES.length];
+      if(!state.doneToday[cand.id]) return cand;
+    }
+    return null;
+  }
+
   function completeCurrentGame(){
     var completedId = state.curGame;
     state.doneToday[completedId] = true;
     var allDone = GAMES.every(function(g){ return !!state.doneToday[g.id]; });
     var bannerText = getCompletionMessage(completedId);
+    var nextPending = findNextPendingGame(completedId);
     var extraSub = "";
 
     if(allDone){
       if(state.days < 5) state.days += 1;
       state.doneToday = {};
-      extraSub = "وحصلت على يوم جديد + وسام حب الوالد!";
-      setMsg("✓ " + bannerText + " " + extraSub, "ok");
+      extraSub = "اكتملت الألعاب الستة لليوم وحصلت على يوم جديد + وسام حب الوالد!";
+      setMsg("✓ " + bannerText + " — " + extraSub, "ok");
     }else{
-      extraSub = "٥ أسئلة صحيحة متتالية — ننتقل للسؤال الأول.";
+      extraSub = "تم حفظ إنجازك دون رجوع للسؤال الأول — اختر وجهتك التالية.";
       setMsg("✓ " + bannerText, "ok");
     }
 
@@ -633,6 +663,11 @@
     saveState();
     renderTop();
 
+    var chipsHtml = GAMES.map(function(g){
+      var isOk = allDone ? true : !!state.doneToday[g.id];
+      return "<span class='done-chip" + (isOk ? " ok" : "") + "'>" + (isOk ? "✓ " : "") + g.name + "</span>";
+    }).join("");
+
     var box = document.getElementById("game");
     if(box){
       box.innerHTML =
@@ -640,12 +675,50 @@
           "<div class='done-icon'>🏅</div>" +
           "<div class='done-title'>" + bannerText + "</div>" +
           "<div class='done-sub'>" + extraSub + "</div>" +
+          "<div class='done-chips'>" + chipsHtml + "</div>" +
+          "<div class='done-actions' id='doneActions'></div>" +
         "</div>";
+
+      var act = document.getElementById("doneActions");
+      if(allDone){
+        var certBtn = document.createElement("button");
+        certBtn.type = "button";
+        certBtn.className = "btn btn-gold";
+        certBtn.textContent = "🏆 فتح بطاقة الـ ٥ ريالات";
+        certBtn.onclick = function(){ document.getElementById("btnCard").click(); };
+        act.appendChild(certBtn);
+
+        var freshBtn = document.createElement("button");
+        freshBtn.type = "button";
+        freshBtn.className = "btn btn-go-next";
+        freshBtn.textContent = "➡️ بدء جولة جديدة من الجمع الرأسي";
+        freshBtn.onclick = function(){
+          state.curGame = "add";
+          state.qIdx = 1;
+          state.lives = 3;
+          setMsg("", "");
+          saveState();
+          renderTop();
+          renderGame();
+        };
+        act.appendChild(freshBtn);
+      }else if(nextPending){
+        var nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "btn btn-go-next";
+        nextBtn.textContent = "➡️ الانتقال إلى: " + nextPending.name;
+        nextBtn.onclick = function(){
+          state.curGame = nextPending.id;
+          state.qIdx = 1;
+          state.lives = 3;
+          setMsg("", "");
+          saveState();
+          renderTop();
+          renderGame();
+        };
+        act.appendChild(nextBtn);
+      }
     }
-    setTimeout(function(){
-      setMsg("", "");
-      renderGame();
-    }, 1500);
   }
 
   function renderGame(){
