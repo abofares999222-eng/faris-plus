@@ -87,8 +87,8 @@
   }
   .vert-op{display:flex;align-items:center;gap:16px}
   .op-sign{color:#db2777}
-  .d-tens{color:#0369a1}
-  .d-ones{color:#0f766e}
+  .d-tens{color:#b45309}
+  .d-ones{color:#15803d}
   .cmp-box{
     display:flex;justify-content:center;align-items:center;gap:16px;
     font-size:36px;font-weight:900;margin:14px 0;
@@ -117,38 +117,57 @@
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
   .c-item.matched{opacity:.9;cursor:default}
 
-  .pv-board{
-    display:grid;grid-template-columns:1.35fr .95fr;gap:12px;
+  /* جدول الكتاب للآحاد والعشرات (حتى ٩ أعمدة) */
+  .book-table{
+    display:grid;grid-template-columns:1.35fr .95fr;
     max-width:660px;margin:10px auto;
+    border:3px solid #1f2937;background:#fff;
   }
   @media (max-width:600px){
-    .pv-board{grid-template-columns:1fr}
+    .book-table{grid-template-columns:1fr}
   }
-  .pv-col{
-    background:#fff;border-radius:16px;padding:12px;
-    border:3px solid #cbd5e1;min-height:175px;
+  .book-cell-hdr{
+    padding:10px;font-weight:900;font-size:19px;color:#0f172a;
+    border-bottom:3px solid #1f2937;text-align:center;
   }
-  .pv-col.tens-col{border-color:#0284c7;background:linear-gradient(180deg,#f0f9ff,#e0f2fe)}
-  .pv-col.ones-col{border-color:#16a34a;background:linear-gradient(180deg,#f0fdf4,#dcfce7)}
-  .pv-col-hdr{font-weight:900;font-size:16px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px dashed #cbd5e1}
+  .book-cell-hdr.tens-hdr{background:#f4d09c;border-left:3px solid #1f2937}
+  .book-cell-hdr.ones-hdr{background:#cfe5cf}
+  @media (max-width:600px){
+    .book-cell-hdr.tens-hdr{border-left:none;border-bottom:3px solid #1f2937}
+  }
+  .book-cell-body{
+    padding:14px 10px;min-height:178px;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .book-cell-body.tens-body{border-left:3px solid #1f2937}
+  @media (max-width:600px){
+    .book-cell-body.tens-body{border-left:none;border-bottom:3px solid #1f2937}
+  }
   .rods-wrap{
-    display:flex;justify-content:center;gap:5px;flex-wrap:wrap;
-    align-items:flex-end;min-height:98px;padding:4px;
-    background:rgba(255,255,255,.72);border-radius:12px;
+    display:flex;justify-content:center;align-items:flex-end;
+    gap:6px;flex-wrap:wrap;min-height:116px;
   }
   .rod{
-    width:13px;height:86px;border-radius:5px;
-    background:linear-gradient(180deg,#0ea5e9,#0369a1);
-    border:2px solid #0c4a6e;box-shadow:inset 0 -10px 0 rgba(255,255,255,.24);
+    width:18px;height:116px;
+    border:2px solid #7c3f00;border-radius:2px;
+    background:repeating-linear-gradient(
+      to bottom,
+      #ea7b08 0px,
+      #ea7b08 9.6px,
+      #7c3f00 9.6px,
+      #7c3f00 11.6px
+    );
+    box-shadow:inset 2px 0 0 rgba(255,255,255,.25);
   }
   .cubes-wrap{
-    display:grid;grid-template-columns:repeat(3,24px);gap:6px;
-    justify-content:center;align-content:center;min-height:98px;
-    padding:4px;background:rgba(255,255,255,.72);border-radius:12px;
+    display:grid;grid-template-columns:repeat(3,22px);gap:6px;
+    justify-content:center;align-content:center;min-height:116px;
   }
   .cube{
-    width:24px;height:24px;border-radius:6px;
-    background:linear-gradient(180deg,#22c55e,#15803d);border:2px solid #14532d;
+    width:22px;height:22px;border-radius:2px;
+    background:linear-gradient(180deg,#f59e0b,#d97706);
+    border:2px solid #7c3f00;
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);
   }
   .lab-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
   .word-chip{
@@ -496,7 +515,7 @@
       while(opts.length<4) opts.push(ans+opts.length+2);
       opts = shuffle(opts);
       box.innerHTML =
-        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عشرات أزرق / آحاد أخضر":"طرح بلا استلاف • عشرات أزرق / آحاد أخضر") + "</div>" +
+        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عشرات / آحاد":"طرح بلا استلاف • عشرات / آحاد") + "</div>" +
         "<div class='q-prompt'>" + (g==="add"?"أوجد ناتج الجمع الرأسي:":"أوجد ناتج الطرح الرأسي:") + "</div>" +
         "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
         "<div class='opts' id='opts'></div>";
@@ -566,23 +585,19 @@
     box.innerHTML =
       "<div class='q-badge'>مختبر الآحاد والعشرات • حتى ٩ أعمدة (٩٩)</div>" +
       "<div class='word-chip chip-" + themeIdx + "'>أقرأ: " + numToArabicWords(target) + " — أكتب: " + ar(target) + "</div>" +
-      "<div class='q-prompt'>مثّل العدد على اللوحة ثم اضغط «تحقق»</div>" +
-      "<div class='pv-board'>" +
-        "<div class='pv-col tens-col'>" +
-          "<div class='pv-col-hdr d-tens'>عشرات (<span id='tLbl'>٠</span> / ٩)</div>" +
-          "<div class='rods-wrap' id='rodsBox'></div>" +
-        "</div>" +
-        "<div class='pv-col ones-col'>" +
-          "<div class='pv-col-hdr d-ones'>آحاد (<span id='oLbl'>٠</span> / ٩)</div>" +
-          "<div class='cubes-wrap' id='cubesBox'></div>" +
-        "</div>" +
+      "<div class='q-prompt'>مثّل العدد على الجدول ثم اضغط «تحقق»</div>" +
+      "<div class='book-table'>" +
+        "<div class='book-cell-hdr tens-hdr'>عَشَرات (<span id='tLbl'>٠</span>)</div>" +
+        "<div class='book-cell-hdr ones-hdr'>آحاد (<span id='oLbl'>٠</span>)</div>" +
+        "<div class='book-cell-body tens-body'><div class='rods-wrap' id='rodsBox'></div></div>" +
+        "<div class='book-cell-body'><div class='cubes-wrap' id='cubesBox'></div></div>" +
       "</div>" +
       "<div class='lab-ctrls'>" +
-        "<button class='btn btn-main' id='tPlus' type='button'>+ عشرة</button>" +
+        "<button class='btn btn-gold' id='tPlus' type='button'>+ عشرة</button>" +
         "<button class='btn' id='tMinus' type='button'>− عشرة</button>" +
-        "<button class='btn' style='background:#16a34a;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
+        "<button class='btn' style='background:#d97706;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
         "<button class='btn' id='oMinus' type='button'>− آحاد</button>" +
-        "<button class='btn btn-gold' id='chkTens' type='button'>✓ تحقق</button>" +
+        "<button class='btn btn-main' id='chkTens' type='button'>✓ تحقق</button>" +
       "</div>";
 
     function drawBoard(){
