@@ -244,9 +244,9 @@
     box-shadow:0 6px 14px rgba(3,105,161,.22);
   }
 
-  /* جدول الكتاب للآحاد والعشرات: عمودان متجاوران دائماً لمنع التباس العناوين */
+  /* جدول الكتاب للآحاد والعشرات: الآحاد يمين والعشرات يسار */
   .book-table{
-    display:grid;grid-template-columns:1.25fr 1fr;
+    display:grid;grid-template-columns:1fr 1.25fr;
     max-width:660px;margin:10px auto;
     border:3px solid #1f2937;background:#fff;
     border-radius:12px;overflow:hidden;
@@ -255,14 +255,14 @@
     padding:10px 6px;font-weight:900;font-size:17px;color:#0f172a;
     border-bottom:3px solid #1f2937;text-align:center;
   }
-  .book-cell-hdr.tens-hdr{background:#f4d09c;border-left:3px solid #1f2937;color:#78350f}
-  .book-cell-hdr.ones-hdr{background:#cfe5cf;color:#14532d}
+  .book-cell-hdr.ones-hdr{background:#cfe5cf;border-left:3px solid #1f2937;color:#14532d}
+  .book-cell-hdr.tens-hdr{background:#f4d09c;color:#78350f}
   .book-cell-body{
     padding:12px 8px;min-height:178px;background:#fff;
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
   }
-  .book-cell-body.tens-body{border-left:3px solid #1f2937;background:#fffbeb}
-  .book-cell-body.ones-body{background:#f0fdf4}
+  .book-cell-body.ones-body{border-left:3px solid #1f2937;background:#f0fdf4}
+  .book-cell-body.tens-body{background:#fffbeb}
   .zone-tag{
     font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;
     opacity:.9;
@@ -906,10 +906,10 @@
       "<div class='word-chip chip-" + themeIdx + "'>أقرأ: " + numToArabicWords(target) + " — أكتب: " + ar(target) + "</div>" +
       "<div class='q-prompt'>مثّل العدد على الجدول ثم اضغط «تحقق»</div>" +
       "<div class='book-table'>" +
-        "<div class='book-cell-hdr tens-hdr'>عَشَرات (<span id='tLbl'>٠</span>)</div>" +
         "<div class='book-cell-hdr ones-hdr'>آحاد (<span id='oLbl'>٠</span>)</div>" +
-        "<div class='book-cell-body tens-body'><span class='zone-tag tens-tag'>أعمدة العشرات</span><div class='rods-wrap' id='rodsBox'></div></div>" +
+        "<div class='book-cell-hdr tens-hdr'>عَشَرات (<span id='tLbl'>٠</span>)</div>" +
         "<div class='book-cell-body ones-body'><span class='zone-tag ones-tag'>مكعبات الآحاد</span><div class='cubes-wrap' id='cubesBox'></div></div>" +
+        "<div class='book-cell-body tens-body'><span class='zone-tag tens-tag'>أعمدة العشرات</span><div class='rods-wrap' id='rodsBox'></div></div>" +
       "</div>" +
       "<div class='lab-ctrls'>" +
         "<button class='btn btn-gold' id='tPlus' type='button'>+ عشرة</button>" +
