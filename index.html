@@ -45,13 +45,17 @@
   .meter-box{background:#fefce8;border-color:#fde047}
   .meter-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
   .meter-title{font-size:17px;font-weight:900;color:#713f12}
-  .dots{display:flex;gap:8px;flex-wrap:wrap}
+  .dots{display:flex;gap:10px;flex-wrap:wrap}
   .dot{
-    width:38px;height:38px;border-radius:50%;
+    width:42px;height:42px;border-radius:50%;
     border:2.5px solid #92400e;display:flex;align-items:center;justify-content:center;
-    font-weight:900;font-size:16px;color:#713f12;background:#fff;
+    font-weight:900;font-size:17px;color:#713f12;background:#fff;
+    transition:transform .25s ease,background .25s ease,box-shadow .25s ease;
   }
-  .dot.done{background:#16a34a;border-color:#15803d;color:#fff}
+  .dot.done{
+    background:#16a34a;border-color:#15803d;color:#fff;
+    box-shadow:0 4px 10px rgba(22,163,74,.25);transform:scale(1.04);
+  }
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:12px}
   .tab{
@@ -244,7 +248,6 @@
     box-shadow:0 6px 14px rgba(3,105,161,.22);
   }
 
-  /* جدول الكتاب للآحاد والعشرات: الآحاد يمين والعشرات يسار */
   .book-table{
     display:grid;grid-template-columns:1fr 1.25fr;
     max-width:660px;margin:10px auto;
@@ -345,12 +348,12 @@
   <div class="top">
     <div>
       <div class="title">الرياضيات تتحدى فارس</div>
-      <div class="sub">الأروع — ٣ فرص لكل لعبة • مقياس ٥ أيام • إدارة الشركة</div>
+      <div class="sub">الأروع — ٣ فرص لكل لعبة • مقياس ٤ أيام • إدارة الشركة</div>
     </div>
     <div class="top-pills">
       <span class="pill" id="st">⭐ ٠</span>
       <span class="pill hearts" id="hp">❤️ ٣</span>
-      <span class="pill" id="dy">📅 اليوم ٠ / ٥</span>
+      <span class="pill" id="dy">📅 اليوم ٠ / ٤</span>
       <span class="pill" id="qn">سؤال ١ / ٥</span>
       <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
@@ -358,11 +361,11 @@
 
   <div class="card meter-box">
     <div class="meter-row">
-      <div class="meter-title">مقياس الجائزة: <span id="riyalTxt">٠ / ٥</span> ريالات</div>
+      <div class="meter-title">مقياس الجائزة: <span id="riyalTxt">٠ / ٤</span> ريالات</div>
       <div class="dots" id="dots"></div>
     </div>
     <div class="actions">
-      <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٥ ريالات</button>
+      <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
   </div>
@@ -385,7 +388,7 @@
         <div style="font-size:38px">🏆</div>
         <h2>بطاقة الجائزة الثمينة</h2>
         <p style="font-weight:900;font-size:18px;margin:8px 0">الرياضيات تتحدى فارس</p>
-        <p style="font-size:16px;font-weight:700;margin:6px 0">قيمة الجائزة: <span id="certVal">٥ ريالات</span></p>
+        <p style="font-size:16px;font-weight:700;margin:6px 0">قيمة الجائزة: <span id="certVal">٤ ريالات</span></p>
         <p style="font-size:15px;font-weight:900;color:#0f766e;margin:10px 0">🏅 وسام حب الوالد</p>
         <p style="font-size:13px;color:#475569;margin-top:8px" id="certDate"></p>
       </div>
@@ -430,6 +433,7 @@
 (function(){
   var PIN = "1078608260";
   var KEY = "faris_plus_state_v2";
+  var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
   var GAMES = [
@@ -501,7 +505,7 @@
     if(validIds.indexOf(base.curGame) === -1) base.curGame = "add";
     base.qIdx = Math.max(1, Math.min(TOTAL_Q, Number(base.qIdx) || 1));
     base.lives = Math.max(1, Math.min(3, Number(base.lives) || 3));
-    base.days = Math.max(0, Math.min(5, Number(base.days) || 0));
+    base.days = Math.max(0, Math.min(MAX_DAYS, Number(base.days) || 0));
     base.stars = Math.max(0, Number(base.stars) || 0);
     return base;
   }
@@ -554,14 +558,14 @@
       if(tEl) tEl.textContent = "الرياضيات تتحدى فارس";
       document.getElementById("st").textContent = "⭐ " + ar(state.stars);
       document.getElementById("hp").textContent = "❤️ " + ar(state.lives);
-      document.getElementById("dy").textContent = "📅 اليوم " + ar(state.days) + " / ٥";
+      document.getElementById("dy").textContent = "📅 اليوم " + ar(state.days) + " / " + ar(MAX_DAYS);
       document.getElementById("qn").textContent = "سؤال " + ar(state.qIdx) + " / " + ar(TOTAL_Q);
-      document.getElementById("riyalTxt").textContent = ar(state.days) + " / ٥";
+      document.getElementById("riyalTxt").textContent = ar(state.days) + " / " + ar(MAX_DAYS);
       document.getElementById("snd").textContent = state.sound ? "🔊 الصوت: يعمل" : "🔇 الصوت: صامت";
 
       var dots = document.getElementById("dots");
       dots.innerHTML = "";
-      for(var i=1;i<=5;i++){
+      for(var i=1;i<=MAX_DAYS;i++){
         var d = document.createElement("div");
         d.className = "dot" + (i<=state.days ? " done" : "");
         d.textContent = ar(i);
@@ -662,7 +666,7 @@
     var extraSub = "";
 
     if(allDone){
-      if(state.days < 5) state.days += 1;
+      if(state.days < MAX_DAYS) state.days += 1;
       state.doneToday = {};
       extraSub = "اكتملت الألعاب الستة لليوم وحصلت على يوم جديد + وسام حب الوالد!";
       setMsg("✓ " + bannerText + " — " + extraSub, "ok");
@@ -697,7 +701,7 @@
         var certBtn = document.createElement("button");
         certBtn.type = "button";
         certBtn.className = "btn btn-gold";
-        certBtn.textContent = "🏆 فتح بطاقة الـ ٥ ريالات";
+        certBtn.textContent = "🏆 فتح بطاقة الـ ٤ ريالات";
         certBtn.onclick = function(){ document.getElementById("btnCard").click(); };
         act.appendChild(certBtn);
 
@@ -1218,7 +1222,7 @@
   document.getElementById("snd").onclick = function(){ state.sound = !state.sound; saveState(); renderTop(); };
 
   document.getElementById("btnCard").onclick = function(){
-    document.getElementById("certVal").textContent = ar(state.days) + " ريالات (الهدف: ٥ ريالات)";
+    document.getElementById("certVal").textContent = ar(state.days) + " ريالات (الهدف: ٤ ريالات)";
     document.getElementById("certDate").textContent = "التاريخ: " + new Date().toLocaleDateString("ar-SA");
     document.getElementById("certModal").classList.add("show");
   };
@@ -1253,7 +1257,7 @@
     state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"), days:state.days, stars:state.stars});
     state.doneToday = {}; saveState(); renderArchive(); renderTop();
   };
-  document.getElementById("btnAddDay").onclick = function(){ if(state.days < 5) state.days += 1; saveState(); renderTop(); };
+  document.getElementById("btnAddDay").onclick = function(){ if(state.days < MAX_DAYS) state.days += 1; saveState(); renderTop(); };
   document.getElementById("btnResetAll").onclick = function(){
     state.days = 0; state.stars = 0; state.doneToday = {}; state.qIdx = 1; state.lives = 3;
     saveState(); renderTop(); renderGame();
