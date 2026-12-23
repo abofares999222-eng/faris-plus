@@ -60,34 +60,60 @@
   }
   .tab.active{background:#0f766e;border-color:#0f766e;color:#fff}
   .tab.ok{border-color:#16a34a;background:#dcfce7;color:#166534}
-  .q-box{text-align:center;padding:12px 0}
+  .q-card{
+    border-radius:18px;padding:18px;border:2.5px solid #bae6fd;
+    background:linear-gradient(180deg,#f0f9ff 0%,#fdf4ff 100%);
+  }
+  .q-box{text-align:center;padding:6px 0}
+  .q-badge{
+    display:inline-block;padding:4px 12px;border-radius:999px;
+    font-size:12px;font-weight:900;margin-bottom:8px;
+    background:#dbeafe;color:#1e3a8a;border:1.5px solid #93c5fd;
+  }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
   .vert{
     display:inline-flex;flex-direction:column;align-items:flex-end;
-    font-size:38px;font-weight:900;line-height:1.25;
-    border-bottom:4px solid #0f172a;padding:6px 20px;margin:8px auto 16px;
+    font-size:40px;font-weight:900;line-height:1.25;
+    border-bottom:4px solid #0f172a;padding:10px 24px;margin:6px auto 16px;
     font-variant-numeric:tabular-nums;letter-spacing:4px;
+    background:#fff;border-radius:16px 16px 0 0;
+    box-shadow:0 6px 14px rgba(15,23,42,.06);
   }
   .vert-op{display:flex;align-items:center;gap:16px}
-  .cmp-box{display:flex;justify-content:center;align-items:center;gap:18px;font-size:36px;font-weight:900;margin:14px 0}
-  .cmp-q{width:54px;height:54px;border:3px dashed #0369a1;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#0369a1}
+  .op-sign{color:#db2777}
+  .d-tens{color:#0369a1}
+  .d-ones{color:#0f766e}
+  .cmp-box{
+    display:flex;justify-content:center;align-items:center;gap:16px;
+    font-size:36px;font-weight:900;margin:14px 0;
+    background:#fff;padding:14px 18px;border-radius:16px;
+    border:2px solid #e9d5ff;
+  }
+  .cmp-num{padding:4px 12px;border-radius:12px;background:#fef3c7;color:#92400e}
+  .cmp-q{width:56px;height:56px;border:3px dashed #7c3aed;background:#f3e8ff;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:#6d28d9}
+  .pv-num{display:inline-block;padding:2px 10px;border-radius:10px;background:#dcfce7;color:#166534;border:2px solid #86efac}
+  .pv-target{display:inline-block;padding:2px 10px;border-radius:10px;background:#fce7f3;color:#be185d;border:2px solid #f9a8d4}
   .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:460px;margin:12px auto 0}
   .opt{
     padding:14px;border-radius:14px;border:2.5px solid #cbd5e1;
-    background:#f8fafc;font-size:24px;font-weight:900;cursor:pointer;
-    font-family:inherit;color:#0f172a;
+    background:#fff;font-size:24px;font-weight:900;cursor:pointer;
+    font-family:inherit;color:#0f172a;transition:.15s;
   }
-  .opt.good{background:#dcfce7;border-color:#16a34a;color:#166534}
-  .opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .opt:nth-child(4n+1){border-color:#7dd3fc;background:#f0f9ff}
+  .opt:nth-child(4n+2){border-color:#86efac;background:#f0fdf4}
+  .opt:nth-child(4n+3){border-color:#fde047;background:#fefce8}
+  .opt:nth-child(4n+4){border-color:#f9a8d4;background:#fdf2f8}
+  .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
+  .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
   .cols-wrap{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin:12px 0}
-  .col-grid{display:flex;flex-direction:column;gap:8px;min-width:120px}
+  .col-grid{display:flex;flex-direction:column;gap:8px;min-width:125px}
   .c-item{
     padding:12px 16px;border-radius:12px;border:3px solid #cbd5e1;
     font-size:20px;font-weight:900;cursor:pointer;background:#fff;
     transition:.2s;
   }
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
-  .c-item.matched{opacity:.85;cursor:default}
+  .c-item.matched{opacity:.9;cursor:default}
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
   .msg.no{color:#b91c1c}
@@ -146,7 +172,9 @@
   <div class="tabs" id="tabs"></div>
 
   <div class="card">
-    <div class="q-box" id="game"></div>
+    <div class="q-card">
+      <div class="q-box" id="game"></div>
+    </div>
     <div class="msg" id="msg" style="text-align:center"></div>
   </div>
 </div>
@@ -218,6 +246,12 @@
   function ar(n){
     return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
   }
+  function colorNum(n){
+    var s = String(n);
+    if(s.length === 1) return "<span class='d-ones'>" + ar(s) + "</span>";
+    var tens = s.slice(0, -1), ones = s.slice(-1);
+    return "<span class='d-tens'>" + ar(tens) + "</span><span class='d-ones'>" + ar(ones) + "</span>";
+  }
   function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
   function shuffle(arr){
     var a=arr.slice();
@@ -225,6 +259,22 @@
       var j=rand(0,i),t=a[i];a[i]=a[j];a[j]=t;
     }
     return a;
+  }
+
+  // توليد جمع رأسي بدون حمل (مجموع الآحاد < 10)
+  function genAddNoCarry(){
+    var t1 = rand(1,5), t2 = rand(1,3);
+    var o1 = rand(0,8), o2 = rand(0, 9 - o1);
+    return { a: t1*10 + o1, b: t2*10 + o2 };
+  }
+
+  // توليد طرح رأسي بدون استلاف (آحاد الأول >= آحاد الثاني والأول >= الثاني)
+  function genSubNoBorrow(){
+    var t1 = rand(2,8), t2 = rand(1, t1);
+    var o1 = rand(0,9), o2 = rand(0, o1);
+    var a = t1*10 + o1, b = t2*10 + o2;
+    if(b > a){ var tmp=a; a=b; b=tmp; }
+    return { a:a, b:b };
   }
 
   var state = loadState();
@@ -369,16 +419,17 @@
     box.innerHTML = "";
     var g = state.curGame;
     if(g==="add" || g==="sub"){
-      var a = rand(12,48), b = rand(10,35);
-      if(g==="sub" && b>a){ var t=a;a=b;b=t; }
+      var pair = g==="add" ? genAddNoCarry() : genSubNoBorrow();
+      var a = pair.a, b = pair.b;
       var ans = g==="add" ? a+b : a-b;
       var op = g==="add" ? "+" : "−";
       var opts = shuffle([ans, ans+1, ans-1, ans+10].filter(function(v,i,s){return v>=0 && s.indexOf(v)===i;}));
       while(opts.length<4) opts.push(ans+opts.length+2);
       opts = shuffle(opts);
       box.innerHTML =
+        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عشرات أزرق / آحاد أخضر":"طرح بلا استلاف • عشرات أزرق / آحاد أخضر") + "</div>" +
         "<div class='q-prompt'>" + (g==="add"?"أوجد ناتج الجمع الرأسي:":"أوجد ناتج الطرح الرأسي:") + "</div>" +
-        "<div class='vert'><div>"+ar(a)+"</div><div class='vert-op'><span>"+op+"</span><span>"+ar(b)+"</span></div></div>" +
+        "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
         "<div class='opts' id='opts'></div>";
       var ob = document.getElementById("opts");
       opts.forEach(function(v){
@@ -391,8 +442,9 @@
       var x = rand(1,99), y = rand(1,99);
       var right = x>y ? ">" : (x<y ? "<" : "=");
       box.innerHTML =
+        "<div class='q-badge'>مقارنة الأعداد</div>" +
         "<div class='q-prompt'>اختر الإشارة المناسبة للمقارنة:</div>" +
-        "<div class='cmp-box'><span>"+ar(x)+"</span><span class='cmp-q'>؟</span><span>"+ar(y)+"</span></div>" +
+        "<div class='cmp-box'><span class='cmp-num'>"+ar(x)+"</span><span class='cmp-q'>؟</span><span class='cmp-num'>"+ar(y)+"</span></div>" +
         "<div class='opts' id='opts' style='grid-template-columns:repeat(3,1fr)'></div>";
       var ob = document.getElementById("opts");
       [">","=","<"].forEach(function(sym){
@@ -411,7 +463,8 @@
       while(opts.length<4) opts.push(ans+opts.length+3);
       opts = shuffle(opts);
       box.innerHTML =
-        "<div class='q-prompt'>ما القيمة المنزلية للرقم <span style='color:#0369a1'>"+ar(askTens?tens:ones)+"</span> في العدد <span style='color:#0f766e'>"+ar(n)+"</span>؟</div>" +
+        "<div class='q-badge'>القيمة المنزلية</div>" +
+        "<div class='q-prompt'>ما القيمة المنزلية للرقم <span class='pv-target'>"+ar(askTens?tens:ones)+"</span> في العدد <span class='pv-num'>"+ar(n)+"</span>؟</div>" +
         "<div class='opts' id='opts'></div>";
       var ob = document.getElementById("opts");
       opts.forEach(function(v){
@@ -428,14 +481,18 @@
   function renderColumns(box){
     var pairs = [];
     while(pairs.length<4){
-      var a=rand(1,9), b=rand(1,9), s=a+b;
-      if(!pairs.some(function(p){return p.s===s;})) pairs.push({q:ar(a)+" + "+ar(b), a:ar(s), s:s});
+      var p = genAddNoCarry();
+      var a = p.a % 10, b = p.b % 10, s = a + b;
+      if(a>0 && b>0 && !pairs.some(function(x){return x.s===s;})){
+        pairs.push({q:ar(a)+" + "+ar(b), a:ar(s), s:s});
+      }
     }
     var left = shuffle(pairs.map(function(p,i){return {id:i, txt:p.q};}));
     var right = shuffle(pairs.map(function(p,i){return {id:i, txt:p.a};}));
     var selL = null, matched = 0;
 
     box.innerHTML =
+      "<div class='q-badge'>العمودان • ألوان متطابقة</div>" +
       "<div class='q-prompt'>صل كل مسألة في العمود الأول بناتجها في العمود الثاني:</div>" +
       "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
     var cL = document.getElementById("cL"), cR = document.getElementById("cR");
