@@ -244,55 +244,55 @@
     box-shadow:0 6px 14px rgba(3,105,161,.22);
   }
 
+  /* جدول الكتاب للآحاد والعشرات: عمودان متجاوران دائماً لمنع التباس العناوين */
   .book-table{
-    display:grid;grid-template-columns:1.35fr .95fr;
+    display:grid;grid-template-columns:1.25fr 1fr;
     max-width:660px;margin:10px auto;
     border:3px solid #1f2937;background:#fff;
-  }
-  @media (max-width:600px){
-    .book-table{grid-template-columns:1fr}
+    border-radius:12px;overflow:hidden;
   }
   .book-cell-hdr{
-    padding:10px;font-weight:900;font-size:19px;color:#0f172a;
+    padding:10px 6px;font-weight:900;font-size:17px;color:#0f172a;
     border-bottom:3px solid #1f2937;text-align:center;
   }
-  .book-cell-hdr.tens-hdr{background:#f4d09c;border-left:3px solid #1f2937}
-  .book-cell-hdr.ones-hdr{background:#cfe5cf}
-  @media (max-width:600px){
-    .book-cell-hdr.tens-hdr{border-left:none;border-bottom:3px solid #1f2937}
-  }
+  .book-cell-hdr.tens-hdr{background:#f4d09c;border-left:3px solid #1f2937;color:#78350f}
+  .book-cell-hdr.ones-hdr{background:#cfe5cf;color:#14532d}
   .book-cell-body{
-    padding:14px 10px;min-height:178px;background:#fff;
-    display:flex;align-items:center;justify-content:center;
+    padding:12px 8px;min-height:178px;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
   }
-  .book-cell-body.tens-body{border-left:3px solid #1f2937}
-  @media (max-width:600px){
-    .book-cell-body.tens-body{border-left:none;border-bottom:3px solid #1f2937}
+  .book-cell-body.tens-body{border-left:3px solid #1f2937;background:#fffbeb}
+  .book-cell-body.ones-body{background:#f0fdf4}
+  .zone-tag{
+    font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;
+    opacity:.9;
   }
+  .zone-tag.tens-tag{background:#fde68a;color:#92400e;border:1px solid #d97706}
+  .zone-tag.ones-tag{background:#dcfce7;color:#166534;border:1px solid #16a34a}
   .rods-wrap{
     display:flex;justify-content:center;align-items:flex-end;
-    gap:6px;flex-wrap:wrap;min-height:116px;
+    gap:5px;flex-wrap:wrap;min-height:112px;
   }
   .rod{
-    width:18px;height:116px;
+    width:16px;height:110px;
     border:2px solid #7c3f00;border-radius:2px;
     background:repeating-linear-gradient(
       to bottom,
       #ea7b08 0px,
-      #ea7b08 9.6px,
-      #7c3f00 9.6px,
-      #7c3f00 11.6px
+      #ea7b08 9px,
+      #7c3f00 9px,
+      #7c3f00 11px
     );
     box-shadow:inset 2px 0 0 rgba(255,255,255,.25);
   }
   .cubes-wrap{
-    display:grid;grid-template-columns:repeat(3,22px);gap:6px;
-    justify-content:center;align-content:center;min-height:116px;
+    display:grid;grid-template-columns:repeat(3,20px);gap:5px;
+    justify-content:center;align-content:center;min-height:112px;
   }
   .cube{
-    width:22px;height:22px;border-radius:2px;
-    background:linear-gradient(180deg,#f59e0b,#d97706);
-    border:2px solid #7c3f00;
+    width:20px;height:20px;border-radius:2px;
+    background:linear-gradient(180deg,#22c55e,#15803d);
+    border:2px solid #14532d;
     box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);
   }
   .lab-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
@@ -908,13 +908,13 @@
       "<div class='book-table'>" +
         "<div class='book-cell-hdr tens-hdr'>عَشَرات (<span id='tLbl'>٠</span>)</div>" +
         "<div class='book-cell-hdr ones-hdr'>آحاد (<span id='oLbl'>٠</span>)</div>" +
-        "<div class='book-cell-body tens-body'><div class='rods-wrap' id='rodsBox'></div></div>" +
-        "<div class='book-cell-body'><div class='cubes-wrap' id='cubesBox'></div></div>" +
+        "<div class='book-cell-body tens-body'><span class='zone-tag tens-tag'>أعمدة العشرات</span><div class='rods-wrap' id='rodsBox'></div></div>" +
+        "<div class='book-cell-body ones-body'><span class='zone-tag ones-tag'>مكعبات الآحاد</span><div class='cubes-wrap' id='cubesBox'></div></div>" +
       "</div>" +
       "<div class='lab-ctrls'>" +
         "<button class='btn btn-gold' id='tPlus' type='button'>+ عشرة</button>" +
         "<button class='btn' id='tMinus' type='button'>− عشرة</button>" +
-        "<button class='btn' style='background:#d97706;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
+        "<button class='btn' style='background:#15803d;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
         "<button class='btn' id='oMinus' type='button'>− آحاد</button>" +
         "<button class='btn btn-main' id='chkTens' type='button'>✓ تحقق</button>" +
       "</div>";
