@@ -123,7 +123,7 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* العمودان مع انتقال كل الأسئلة وفرز متسلسل بطيء */
+  /* العمودان: إخفاء التصحيح حتى اكتمال الأربع مسائل ثم التوضيح والفرز المتسلسل */
   .cols-wrap{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0}
   .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:255px}
   .c-item{
@@ -681,11 +681,11 @@
     }
     var left = shuffle(pairs.map(function(p,i){return {id:i, txt:p.q};}));
     var right = shuffle(pairs.map(function(p,i){return {id:i, txt:p.a};}));
-    var selL = null, placedCount = 0, wrongCount = 0, sortingLock = false;
+    var selL = null, placedCount = 0, wrongCount = 0, rightCount = 0, sortingLock = false;
 
     box.innerHTML =
-      "<div class='q-badge'>العمودان • انتقال كل الأسئلة وفرز متسلسل</div>" +
-      "<div class='q-prompt'>اختر المسألة ثم اضغط أي ناتج لتنتقل إليه:</div>" +
+      "<div class='q-badge'>العمودان • التصحيح بعد اكتمال الجميع</div>" +
+      "<div class='q-prompt'>وصّل كل المسائل الأربع ثم شاهد التصحيح والفرز:</div>" +
       "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
     var cL = document.getElementById("cL"), cR = document.getElementById("cR");
 
@@ -708,8 +708,47 @@
       cL.appendChild(d);
     });
 
-    function runSlowSequentialSort(){
+    function revealResultsThenSort(){
       sortingLock = true;
+      setMsg("⏳ انتهيت من جميع الأسئلة! جاري توضيح الحلول...", "");
+      var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+      var idx = 0;
+
+      function revealNext(){
+        if(idx >= items.length){
+          if(rightCount > 0) state.stars += rightCount;
+          if(wrongCount > 0) state.lives = Math.max(0, state.lives - wrongCount);
+          saveState();
+          renderTop();
+
+          setMsg("النتيجة: " + ar(rightCount) + " صحيحة • " + ar(wrongCount) + " غير مطابقة — جاري الفرز...", wrongCount === 0 ? "ok" : "no");
+          setTimeout(runSlowSequentialSort, 850);
+          return;
+        }
+        var el = items[idx];
+        var isRight = (el.dataset.chosenId === el.dataset.id);
+        el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
+        el.textContent = el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗");
+        if(isRight){
+          rightCount += 1;
+          soundGood();
+        }else{
+          wrongCount += 1;
+          el.classList.add("wrong-placed");
+          soundBad();
+        }
+        el.classList.add("sort-highlight");
+        setTimeout(function(){
+          el.classList.remove("sort-highlight");
+          idx += 1;
+          revealNext();
+        }, 620);
+      }
+
+      setTimeout(revealNext, 500);
+    }
+
+    function runSlowSequentialSort(){
       setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
       var order = [0, 1, 2, 3];
       var step = 0;
@@ -717,8 +756,17 @@
       function sortNext(){
         if(step >= order.length){
           setTimeout(function(){
-            state.stars += (wrongCount === 0 ? 3 : 1);
-            completeCurrentGame();
+            if(state.lives <= 0){
+              setMsg("✗ استراحة البطل! نعيد العمودان من البداية.", "no");
+              state.lives = 3;
+              state.qIdx = 1;
+              saveState();
+              renderTop();
+              setTimeout(function(){ setMsg("", ""); renderGame(); }, 1100);
+            }else{
+              state.stars += (wrongCount === 0 ? 3 : 1);
+              completeCurrentGame();
+            }
           }, 700);
           return;
         }
@@ -761,7 +809,7 @@
         }
       }
 
-      setTimeout(sortNext, 550);
+      setTimeout(sortNext, 500);
     }
 
     right.forEach(function(it){
@@ -773,15 +821,15 @@
       d.dataset.a = it.txt;
       d.onclick = function(){
         if(sortingLock || d.classList.contains("matched") || !selL) return;
-        var isRight = (selL.dataset.id === d.dataset.id);
         var cid = Number(selL.dataset.id);
 
-        // انتقال السؤال ولونه إلى الناتج المختار في جميع الحالات
+        // نقل السؤال ولونه وإطاره الأصلي بدون كشف صح أو خطأ الآن
         d.style.background = COL_PALETTE[cid];
-        d.style.borderColor = isRight ? "#16a34a" : "#dc2626";
-        d.textContent = selL.dataset.q + " = " + d.dataset.a + (isRight ? " ✓" : " ✗");
+        d.style.borderColor = COL_BORDERS[cid];
+        d.dataset.chosenId = selL.dataset.id;
+        d.dataset.chosenQ = selL.dataset.q;
+        d.textContent = selL.dataset.q + " = " + d.dataset.a;
         d.classList.add("matched");
-        if(!isRight) d.classList.add("wrong-placed");
 
         // ترك مكان السؤال فارغاً مع الحفاظ على الترتيب
         selL.classList.remove("sel");
@@ -794,29 +842,10 @@
         selL = null;
         placedCount += 1;
 
-        if(isRight){
-          soundGood();
-          state.stars += 1;
-          setMsg("✓ انتقلت المسألة إلى ناتجها!", "ok");
+        if(placedCount < pairs.length){
+          setMsg("تم الوضع (" + ar(placedCount) + " / ٤) — أكمل باقي الأسئلة", "");
         }else{
-          soundBad();
-          wrongCount += 1;
-          state.lives -= 1;
-          setMsg("✗ انتقلت المسألة لكن الناتج غير مطابق", "no");
-        }
-        saveState();
-        renderTop();
-
-        if(placedCount === pairs.length){
-          runSlowSequentialSort();
-        }else if(state.lives <= 0){
-          sortingLock = true;
-          setMsg("✗ استراحة البطل! نعيد العمودان من البداية.", "no");
-          state.lives = 3;
-          state.qIdx = 1;
-          saveState();
-          renderTop();
-          setTimeout(function(){ setMsg("", ""); renderGame(); }, 1100);
+          revealResultsThenSort();
         }
       };
       cR.appendChild(d);
