@@ -63,7 +63,13 @@
   .q-card{
     border-radius:18px;padding:18px;border:2.5px solid #bae6fd;
     background:linear-gradient(180deg,#f0f9ff 0%,#fdf4ff 100%);
+    transition:background .25s,border-color .25s;
   }
+  .q-card.theme-0{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#38bdf8}
+  .q-card.theme-1{background:linear-gradient(180deg,#fdf4ff 0%,#fae8ff 100%);border-color:#c084fc}
+  .q-card.theme-2{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b}
+  .q-card.theme-3{background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%);border-color:#4ade80}
+  .q-card.theme-4{background:linear-gradient(180deg,#fff1f2 0%,#ffe4e6 100%);border-color:#fb7185}
   .q-box{text-align:center;padding:6px 0}
   .q-badge{
     display:inline-block;padding:4px 12px;border-radius:999px;
@@ -111,7 +117,6 @@
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f172a}
   .c-item.matched{opacity:.9;cursor:default}
 
-  /* مختبر الآحاد والعشرات حتى ٩ أعمدة */
   .pv-board{
     display:grid;grid-template-columns:1.35fr .95fr;gap:12px;
     max-width:660px;margin:10px auto;
@@ -150,7 +155,13 @@
     display:inline-block;background:#fef3c7;color:#92400e;
     border:2px solid #f59e0b;border-radius:999px;
     padding:4px 14px;font-weight:900;font-size:16px;margin-bottom:8px;
+    transition:background .25s,color .25s,border-color .25s;
   }
+  .word-chip.chip-0{background:#e0f2fe;color:#0c4a6e;border-color:#0284c7}
+  .word-chip.chip-1{background:#fae8ff;color:#6b21a8;border-color:#a855f7}
+  .word-chip.chip-2{background:#fef3c7;color:#92400e;border-color:#d97706}
+  .word-chip.chip-3{background:#dcfce7;color:#166534;border-color:#16a34a}
+  .word-chip.chip-4{background:#ffe4e6;color:#9f1239;border-color:#e11d48}
 
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
@@ -204,7 +215,7 @@
   <div class="tabs" id="tabs"></div>
 
   <div class="card">
-    <div class="q-card">
+    <div class="q-card" id="qCard">
       <div class="q-box" id="game"></div>
     </div>
     <div class="msg" id="msg" style="text-align:center"></div>
@@ -265,6 +276,7 @@
   var PIN = "1078608260";
   var KEY = "faris_plus_state_v2";
   var TOTAL_Q = 5;
+  var THEME_COUNT = 5;
   var GAMES = [
     {id:"add",  name:"الجمع الرأسي"},
     {id:"sub",  name:"الطرح"},
@@ -318,6 +330,26 @@
   }
 
   var state = loadState();
+  var qToneStep = 0;
+  var lastTheme = -1;
+
+  function nextThemeIndex(){
+    var idx = (state.qIdx - 1 + qToneStep) % THEME_COUNT;
+    if(idx === lastTheme) idx = (idx + 1) % THEME_COUNT;
+    lastTheme = idx;
+    qToneStep += 1;
+    return idx;
+  }
+
+  function applyQuestionTheme(){
+    var card = document.getElementById("qCard");
+    if(!card) return;
+    var idx = nextThemeIndex();
+    for(var i=0;i<THEME_COUNT;i++) card.classList.remove("theme-" + i);
+    card.classList.add("theme-" + idx);
+    return idx;
+  }
+
   function defaultState(){
     return {stars:0, days:0, sound:true, doneToday:{}, curGame:"add", qIdx:1, lives:3, archive:[]};
   }
@@ -451,6 +483,7 @@
   }
 
   function renderGame(){
+    var themeIdx = applyQuestionTheme();
     var box = document.getElementById("game");
     box.innerHTML = "";
     var g = state.curGame;
@@ -520,11 +553,11 @@
     }else if(g==="col"){
       renderColumns(box);
     }else if(g==="tens"){
-      renderTensLab(box);
+      renderTensLab(box, themeIdx);
     }
   }
 
-  function renderTensLab(box){
+  function renderTensLab(box, themeIdx){
     var target = rand(11, 99);
     var tTarget = Math.floor(target / 10);
     var oTarget = target % 10;
@@ -532,7 +565,7 @@
 
     box.innerHTML =
       "<div class='q-badge'>مختبر الآحاد والعشرات • حتى ٩ أعمدة (٩٩)</div>" +
-      "<div class='word-chip'>أقرأ: " + numToArabicWords(target) + " — أكتب: " + ar(target) + "</div>" +
+      "<div class='word-chip chip-" + themeIdx + "'>أقرأ: " + numToArabicWords(target) + " — أكتب: " + ar(target) + "</div>" +
       "<div class='q-prompt'>مثّل العدد على اللوحة ثم اضغط «تحقق»</div>" +
       "<div class='pv-board'>" +
         "<div class='pv-col tens-col'>" +
