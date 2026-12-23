@@ -295,7 +295,17 @@
     border:2px solid #14532d;
     box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);
   }
-  .lab-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+  .lab-grid{
+    display:grid;grid-template-columns:1fr 1.25fr;
+    gap:10px;max-width:660px;margin:12px auto 0;align-items:stretch;
+  }
+  .lab-col{
+    display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    padding:8px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;
+  }
+  .lab-check-row{
+    grid-column:1 / -1;display:flex;justify-content:center;margin-top:4px;
+  }
   .word-chip{
     display:inline-block;background:#fef3c7;color:#92400e;
     border:2px solid #f59e0b;border-radius:999px;
@@ -911,12 +921,18 @@
         "<div class='book-cell-body ones-body'><span class='zone-tag ones-tag'>مكعبات الآحاد</span><div class='cubes-wrap' id='cubesBox'></div></div>" +
         "<div class='book-cell-body tens-body'><span class='zone-tag tens-tag'>أعمدة العشرات</span><div class='rods-wrap' id='rodsBox'></div></div>" +
       "</div>" +
-      "<div class='lab-ctrls'>" +
-        "<button class='btn btn-gold' id='tPlus' type='button'>+ عشرة</button>" +
-        "<button class='btn' id='tMinus' type='button'>− عشرة</button>" +
-        "<button class='btn' style='background:#15803d;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
-        "<button class='btn' id='oMinus' type='button'>− آحاد</button>" +
-        "<button class='btn btn-main' id='chkTens' type='button'>✓ تحقق</button>" +
+      "<div class='lab-grid'>" +
+        "<div class='lab-col'>" +
+          "<button class='btn' style='background:#15803d;color:#fff' id='oPlus' type='button'>+ آحاد</button>" +
+          "<button class='btn' id='oMinus' type='button'>− آحاد</button>" +
+        "</div>" +
+        "<div class='lab-col'>" +
+          "<button class='btn btn-gold' id='tPlus' type='button'>+ عشرة</button>" +
+          "<button class='btn' id='tMinus' type='button'>− عشرة</button>" +
+        "</div>" +
+        "<div class='lab-check-row'>" +
+          "<button class='btn btn-main' id='chkTens' type='button'>✓ تحقق</button>" +
+        "</div>" +
       "</div>";
 
     function drawBoard(){
