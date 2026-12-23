@@ -79,7 +79,6 @@
   }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
 
-  /* بطاقة الإنجاز الثابتة بلا رجوع تلقائي للسؤال الأول */
   .done-banner{
     background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);
     border:3px solid #16a34a;border-radius:20px;
@@ -117,10 +116,12 @@
     font-size:40px;font-weight:900;line-height:1.25;
     border-bottom:4px solid #0f172a;padding:4px 14px 10px;
     font-variant-numeric:tabular-nums;letter-spacing:4px;
-    min-width:130px;
+    min-width:146px;
   }
-  .vert-op{display:flex;align-items:center;gap:16px}
-  .op-sign{color:#db2777}
+  .vert-op{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
+  .op-sign{min-width:34px;text-align:center;display:inline-block;font-weight:900}
+  .op-sign.op-add{color:#15803d}
+  .op-sign.op-sub{color:#e11d48}
   .d-tens{color:#b45309}
   .d-ones{color:#15803d}
   .ans-slot{
@@ -139,7 +140,7 @@
   }
   .counter-ctrl{
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-    gap:10px;max-width:480px;margin:10px auto 0;
+    gap:10px;max-width:500px;margin:10px auto 0;
   }
   .cnt-btn{
     min-width:68px;padding:12px 14px;border-radius:14px;
@@ -147,13 +148,20 @@
     cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
     box-shadow:0 3px 8px rgba(15,23,42,.08);
   }
-  .cnt-btn.plus,
-  .cnt-btn.minus{
+  .num-dir{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .cnt-btn.plus-ones{
     background:#dcfce7;border-color:#15803d;color:#15803d;
   }
-  .cnt-btn.jump{
-    font-size:17px;min-width:66px;
+  .cnt-btn.minus-ones{
+    background:#ffe4e6;border-color:#e11d48;color:#be123c;
+  }
+  .cnt-btn.plus-tens{
+    font-size:17px;min-width:68px;
     background:#fef3c7;border-color:#b45309;color:#b45309;
+  }
+  .cnt-btn.minus-tens{
+    font-size:17px;min-width:68px;
+    background:#fce7f3;border-color:#be185d;color:#9d174d;
   }
   .cnt-check{
     padding:12px 24px;border-radius:14px;border:none;
@@ -733,6 +741,7 @@
         var a = pair.a, b = pair.b;
         var ans = g==="add" ? a+b : a-b;
         var op = g==="add" ? "+" : "−";
+        var opClass = g==="add" ? "op-add" : "op-sub";
         var curVal = 0;
         var locked = false;
 
@@ -740,14 +749,14 @@
           "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عدّاد مباشر":"طرح بلا استلاف • عدّاد مباشر") + "</div>" +
           "<div class='q-prompt'>" + (g==="add"?"اضبط ناتج الجمع بالعداد ثم اضغط «تحقق»:":"اضبط ناتج الطرح بالعداد ثم اضغط «تحقق»:") + "</div>" +
           "<div class='vert-wrap'>" +
-            "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
+            "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign " + opClass + "'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
             "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
           "</div>" +
           "<div class='counter-ctrl'>" +
-            "<button class='cnt-btn jump' id='minus10' type='button'>−١٠</button>" +
-            "<button class='cnt-btn minus' id='minus1' type='button'>−</button>" +
-            "<button class='cnt-btn plus' id='plus1' type='button'>+</button>" +
-            "<button class='cnt-btn jump' id='plus10' type='button'>+١٠</button>" +
+            "<button class='cnt-btn plus-tens' id='plus10' type='button'><span class='num-dir'>+" + ar(10) + "</span></button>" +
+            "<button class='cnt-btn plus-ones' id='plus1' type='button'>+</button>" +
+            "<button class='cnt-btn minus-ones' id='minus1' type='button'>−</button>" +
+            "<button class='cnt-btn minus-tens' id='minus10' type='button'><span class='num-dir'>−" + ar(10) + "</span></button>" +
             "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
           "</div>";
 
