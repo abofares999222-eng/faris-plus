@@ -78,18 +78,56 @@
     background:#dbeafe;color:#1e3a8a;border:1.5px solid #93c5fd;
   }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
+  .vert-wrap{
+    display:inline-flex;flex-direction:column;align-items:center;
+    background:#fff;border-radius:18px;padding:14px 26px 16px;
+    margin:6px auto 14px;box-shadow:0 6px 16px rgba(15,23,42,.08);
+    border:2px solid #e2e8f0;
+  }
   .vert{
     display:inline-flex;flex-direction:column;align-items:flex-end;
     font-size:40px;font-weight:900;line-height:1.25;
-    border-bottom:4px solid #0f172a;padding:10px 24px;margin:6px auto 16px;
+    border-bottom:4px solid #0f172a;padding:4px 14px 10px;
     font-variant-numeric:tabular-nums;letter-spacing:4px;
-    background:#fff;border-radius:16px 16px 0 0;
-    box-shadow:0 6px 14px rgba(15,23,42,.06);
+    min-width:130px;
   }
   .vert-op{display:flex;align-items:center;gap:16px}
   .op-sign{color:#db2777}
   .d-tens{color:#b45309}
   .d-ones{color:#15803d}
+  .ans-slot{
+    margin-top:12px;min-width:128px;padding:8px 18px;
+    border-radius:14px;border:3px dashed #0369a1;
+    background:#f0f9ff;font-size:38px;font-weight:900;
+    text-align:center;letter-spacing:4px;
+    transition:background .2s,border-color .2s,box-shadow .2s;
+  }
+  .ans-slot.good{
+    border-style:solid;border-color:#16a34a;background:#dcfce7;
+    box-shadow:0 0 0 4px rgba(34,197,94,.22);
+  }
+  .ans-slot.bad{
+    border-style:solid;border-color:#dc2626;background:#fee2e2;
+  }
+  .counter-ctrl{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:10px;max-width:460px;margin:10px auto 0;
+  }
+  .cnt-btn{
+    min-width:68px;padding:12px 14px;border-radius:14px;
+    border:2.5px solid #0f172a;font-size:20px;font-weight:900;
+    cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
+  }
+  .cnt-btn.plus{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
+  .cnt-btn.minus{background:#fef3c7;border-color:#d97706;color:#92400e}
+  .cnt-btn.jump{font-size:15px;min-width:58px;background:#f8fafc;border-color:#64748b}
+  .cnt-check{
+    padding:12px 24px;border-radius:14px;border:none;
+    font-size:19px;font-weight:900;cursor:pointer;font-family:inherit;
+    background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;
+    box-shadow:0 6px 14px rgba(3,105,161,.2);
+  }
+
   .cmp-box{
     display:flex;justify-content:center;align-items:center;gap:16px;
     font-size:36px;font-weight:900;margin:14px 0;
@@ -124,7 +162,6 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* العمودان: ١٢ سؤالاً في ٣ جولات + زر انتقال يدوي بعد الفرز */
   .cols-wrap{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px 0}
   .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:270px}
   .c-item{
@@ -159,7 +196,6 @@
     box-shadow:0 6px 14px rgba(3,105,161,.22);
   }
 
-  /* جدول الكتاب للآحاد والعشرات (حتى ٩ أعمدة) */
   .book-table{
     display:grid;grid-template-columns:1.35fr .95fr;
     max-width:660px;margin:10px auto;
@@ -553,21 +589,53 @@
       var a = pair.a, b = pair.b;
       var ans = g==="add" ? a+b : a-b;
       var op = g==="add" ? "+" : "−";
-      var opts = shuffle([ans, ans+1, ans-1, ans+10].filter(function(v,i,s){return v>=0 && s.indexOf(v)===i;}));
-      while(opts.length<4) opts.push(ans+opts.length+2);
-      opts = shuffle(opts);
+      var curVal = 0;
+      var locked = false;
+
       box.innerHTML =
-        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عشرات / آحاد":"طرح بلا استلاف • عشرات / آحاد") + "</div>" +
-        "<div class='q-prompt'>" + (g==="add"?"أوجد ناتج الجمع الرأسي:":"أوجد ناتج الطرح الرأسي:") + "</div>" +
-        "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
-        "<div class='opts' id='opts'></div>";
-      var ob = document.getElementById("opts");
-      opts.forEach(function(v){
-        var btn = document.createElement("button");
-        btn.className = "opt"; btn.textContent = ar(v);
-        btn.onclick = function(){ handleAnswer(v===ans, btn); };
-        ob.appendChild(btn);
-      });
+        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عدّاد مباشر":"طرح بلا استلاف • عدّاد مباشر") + "</div>" +
+        "<div class='q-prompt'>" + (g==="add"?"اضبط ناتج الجمع بالعداد ثم اضغط «تحقق»:":"اضبط ناتج الطرح بالعداد ثم اضغط «تحقق»:") + "</div>" +
+        "<div class='vert-wrap'>" +
+          "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
+          "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
+        "</div>" +
+        "<div class='counter-ctrl'>" +
+          "<button class='cnt-btn jump' id='minus10' type='button'>−١٠</button>" +
+          "<button class='cnt-btn minus' id='minus1' type='button'>−</button>" +
+          "<button class='cnt-btn plus' id='plus1' type='button'>+</button>" +
+          "<button class='cnt-btn jump' id='plus10' type='button'>+١٠</button>" +
+          "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
+        "</div>";
+
+      var slot = document.getElementById("ansSlot");
+      var chkBtn = document.getElementById("chkCounter");
+      function syncSlot(){
+        slot.innerHTML = colorNum(curVal);
+      }
+      function stepVal(delta){
+        if(locked) return;
+        curVal = Math.max(0, Math.min(99, curVal + delta));
+        slot.classList.remove("bad");
+        syncSlot();
+      }
+      document.getElementById("plus1").onclick = function(){ stepVal(1); };
+      document.getElementById("minus1").onclick = function(){ stepVal(-1); };
+      document.getElementById("plus10").onclick = function(){ stepVal(10); };
+      document.getElementById("minus10").onclick = function(){ stepVal(-10); };
+      chkBtn.onclick = function(){
+        if(locked) return;
+        var isRight = (curVal === ans);
+        if(isRight){
+          locked = true;
+          chkBtn.disabled = true;
+          slot.classList.remove("bad");
+          slot.classList.add("good");
+          handleAnswer(true, null);
+        }else{
+          slot.classList.add("bad");
+          handleAnswer(false, null);
+        }
+      };
     }else if(g==="cmp"){
       var x = rand(1,99), y = rand(1,99);
       var right = x>y ? ">" : (x<y ? "<" : "=");
