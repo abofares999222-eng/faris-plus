@@ -437,9 +437,34 @@
     return { a:a, b:b };
   }
 
+  function defaultState(){
+    return {stars:0, days:0, sound:true, doneToday:{}, curGame:"add", qIdx:1, lives:3, archive:[]};
+  }
+  function loadState(){
+    var base = defaultState();
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if(s && typeof s === "object"){
+        base = Object.assign(base, s);
+      }
+    }catch(e){}
+    if(!base.doneToday || typeof base.doneToday !== "object") base.doneToday = {};
+    if(!Array.isArray(base.archive)) base.archive = [];
+    var validIds = GAMES.map(function(x){return x.id;});
+    if(validIds.indexOf(base.curGame) === -1) base.curGame = "add";
+    base.qIdx = Math.max(1, Math.min(TOTAL_Q, Number(base.qIdx) || 1));
+    base.lives = Math.max(1, Math.min(3, Number(base.lives) || 3));
+    base.days = Math.max(0, Math.min(5, Number(base.days) || 0));
+    base.stars = Math.max(0, Number(base.stars) || 0);
+    return base;
+  }
   var state = loadState();
   var qToneStep = 0;
   var lastTheme = -1;
+
+  function saveState(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
 
   function nextThemeIndex(){
     var idx = (state.qIdx - 1 + qToneStep) % THEME_COUNT;
@@ -451,25 +476,11 @@
 
   function applyQuestionTheme(){
     var card = document.getElementById("qCard");
-    if(!card) return;
+    if(!card) return 0;
     var idx = nextThemeIndex();
     for(var i=0;i<THEME_COUNT;i++) card.classList.remove("theme-" + i);
     card.classList.add("theme-" + idx);
     return idx;
-  }
-
-  function defaultState(){
-    return {stars:0, days:0, sound:true, doneToday:{}, curGame:"add", qIdx:1, lives:3, archive:[]};
-  }
-  function loadState(){
-    try{
-      var s=JSON.parse(localStorage.getItem(KEY));
-      if(s && typeof s==="object") return Object.assign(defaultState(), s);
-    }catch(e){}
-    return defaultState();
-  }
-  function saveState(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
   }
 
   var audioCtx = null;
@@ -490,47 +501,52 @@
   function soundBad(){ beep(220,.2,"sawtooth"); setTimeout(function(){beep(170,.25,"sawtooth");},180); }
 
   function renderTop(){
-    document.title = "الرياضيات تتحدى فارس";
-    var tEl = document.querySelector(".top .title");
-    if(tEl) tEl.textContent = "الرياضيات تتحدى فارس";
-    document.getElementById("st").textContent = "⭐ " + ar(state.stars);
-    document.getElementById("hp").textContent = "❤️ " + ar(state.lives);
-    document.getElementById("dy").textContent = "📅 اليوم " + ar(state.days) + " / ٥";
-    document.getElementById("qn").textContent = "سؤال " + ar(state.qIdx) + " / " + ar(TOTAL_Q);
-    document.getElementById("riyalTxt").textContent = ar(state.days) + " / ٥";
-    document.getElementById("snd").textContent = state.sound ? "🔊 الصوت: يعمل" : "🔇 الصوت: صامت";
+    try{
+      document.title = "الرياضيات تتحدى فارس";
+      var tEl = document.querySelector(".top .title");
+      if(tEl) tEl.textContent = "الرياضيات تتحدى فارس";
+      document.getElementById("st").textContent = "⭐ " + ar(state.stars);
+      document.getElementById("hp").textContent = "❤️ " + ar(state.lives);
+      document.getElementById("dy").textContent = "📅 اليوم " + ar(state.days) + " / ٥";
+      document.getElementById("qn").textContent = "سؤال " + ar(state.qIdx) + " / " + ar(TOTAL_Q);
+      document.getElementById("riyalTxt").textContent = ar(state.days) + " / ٥";
+      document.getElementById("snd").textContent = state.sound ? "🔊 الصوت: يعمل" : "🔇 الصوت: صامت";
 
-    var dots = document.getElementById("dots");
-    dots.innerHTML = "";
-    for(var i=1;i<=5;i++){
-      var d = document.createElement("div");
-      d.className = "dot" + (i<=state.days ? " done" : "");
-      d.textContent = ar(i);
-      dots.appendChild(d);
+      var dots = document.getElementById("dots");
+      dots.innerHTML = "";
+      for(var i=1;i<=5;i++){
+        var d = document.createElement("div");
+        d.className = "dot" + (i<=state.days ? " done" : "");
+        d.textContent = ar(i);
+        dots.appendChild(d);
+      }
+
+      var tabs = document.getElementById("tabs");
+      tabs.innerHTML = "";
+      GAMES.forEach(function(g){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (state.curGame===g.id ? " active" : "") + (state.doneToday[g.id] ? " ok" : "");
+        b.textContent = (state.doneToday[g.id] ? "✓ " : "") + g.name;
+        b.onclick = function(){
+          state.curGame = g.id;
+          state.qIdx = 1;
+          state.lives = 3;
+          setMsg("", "");
+          saveState();
+          renderTop();
+          renderGame();
+        };
+        tabs.appendChild(b);
+      });
+    }catch(e){
+      setMsg("تعذر تحديث الشريط العلوي، أعد تحميل الصفحة.", "no");
     }
-
-    var tabs = document.getElementById("tabs");
-    tabs.innerHTML = "";
-    GAMES.forEach(function(g){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "tab" + (state.curGame===g.id ? " active" : "") + (state.doneToday[g.id] ? " ok" : "");
-      b.textContent = (state.doneToday[g.id] ? "✓ " : "") + g.name;
-      b.onclick = function(){
-        state.curGame = g.id;
-        state.qIdx = 1;
-        state.lives = 3;
-        setMsg("", "");
-        saveState();
-        renderTop();
-        renderGame();
-      };
-      tabs.appendChild(b);
-    });
   }
 
   function setMsg(txt, cls){
     var m = document.getElementById("msg");
+    if(!m) return;
     m.textContent = txt;
     m.className = "msg" + (cls ? " " + cls : "");
   }
@@ -581,7 +597,8 @@
       state.doneToday = {};
       setMsg("✓ بطل! أنهيت الألعاب الستة وحصلت على يوم جديد + وسام حب الوالد!", "ok");
     }else{
-      setMsg("✓ ممتاز! أنهيت لعبة " + GAMES.find(function(x){return x.id===state.curGame;}).name, "ok");
+      var found = GAMES.find(function(x){return x.id===state.curGame;});
+      setMsg("✓ ممتاز! أنهيت لعبة " + (found ? found.name : ""), "ok");
     }
     state.qIdx = 1;
     state.lives = 3;
@@ -591,167 +608,172 @@
   }
 
   function renderGame(){
-    var themeIdx = applyQuestionTheme();
     var box = document.getElementById("game");
-    box.innerHTML = "";
-    var g = state.curGame;
-    if(g==="add" || g==="sub"){
-      var pair = g==="add" ? genAddNoCarry() : genSubNoBorrow();
-      var a = pair.a, b = pair.b;
-      var ans = g==="add" ? a+b : a-b;
-      var op = g==="add" ? "+" : "−";
-      var curVal = 0;
-      var locked = false;
+    if(!box) return;
+    try{
+      var themeIdx = applyQuestionTheme();
+      box.innerHTML = "";
+      var g = state.curGame;
+      if(g==="add" || g==="sub"){
+        var pair = g==="add" ? genAddNoCarry() : genSubNoBorrow();
+        var a = pair.a, b = pair.b;
+        var ans = g==="add" ? a+b : a-b;
+        var op = g==="add" ? "+" : "−";
+        var curVal = 0;
+        var locked = false;
 
-      box.innerHTML =
-        "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عدّاد مباشر":"طرح بلا استلاف • عدّاد مباشر") + "</div>" +
-        "<div class='q-prompt'>" + (g==="add"?"اضبط ناتج الجمع بالعداد ثم اضغط «تحقق»:":"اضبط ناتج الطرح بالعداد ثم اضغط «تحقق»:") + "</div>" +
-        "<div class='vert-wrap'>" +
-          "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
-          "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
-        "</div>" +
-        "<div class='counter-ctrl'>" +
-          "<button class='cnt-btn jump' id='minus10' type='button'>−١٠</button>" +
-          "<button class='cnt-btn minus' id='minus1' type='button'>−</button>" +
-          "<button class='cnt-btn plus' id='plus1' type='button'>+</button>" +
-          "<button class='cnt-btn jump' id='plus10' type='button'>+١٠</button>" +
-          "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
-        "</div>";
+        box.innerHTML =
+          "<div class='q-badge'>" + (g==="add"?"جمع بلا حمل • عدّاد مباشر":"طرح بلا استلاف • عدّاد مباشر") + "</div>" +
+          "<div class='q-prompt'>" + (g==="add"?"اضبط ناتج الجمع بالعداد ثم اضغط «تحقق»:":"اضبط ناتج الطرح بالعداد ثم اضغط «تحقق»:") + "</div>" +
+          "<div class='vert-wrap'>" +
+            "<div class='vert'><div>"+colorNum(a)+"</div><div class='vert-op'><span class='op-sign'>"+op+"</span><span>"+colorNum(b)+"</span></div></div>" +
+            "<div class='ans-slot' id='ansSlot'>" + colorNum(curVal) + "</div>" +
+          "</div>" +
+          "<div class='counter-ctrl'>" +
+            "<button class='cnt-btn jump' id='minus10' type='button'>−١٠</button>" +
+            "<button class='cnt-btn minus' id='minus1' type='button'>−</button>" +
+            "<button class='cnt-btn plus' id='plus1' type='button'>+</button>" +
+            "<button class='cnt-btn jump' id='plus10' type='button'>+١٠</button>" +
+            "<button class='cnt-check' id='chkCounter' type='button'>✓ تحقق</button>" +
+          "</div>";
 
-      var slot = document.getElementById("ansSlot");
-      var chkBtn = document.getElementById("chkCounter");
-      function syncSlot(){
-        slot.innerHTML = colorNum(curVal);
-      }
-      function stepVal(delta){
-        if(locked) return;
-        curVal = Math.max(0, Math.min(99, curVal + delta));
-        slot.classList.remove("bad");
-        syncSlot();
-      }
-      document.getElementById("plus1").onclick = function(){ stepVal(1); };
-      document.getElementById("minus1").onclick = function(){ stepVal(-1); };
-      document.getElementById("plus10").onclick = function(){ stepVal(10); };
-      document.getElementById("minus10").onclick = function(){ stepVal(-10); };
-      chkBtn.onclick = function(){
-        if(locked) return;
-        var isRight = (curVal === ans);
-        if(isRight){
-          locked = true;
-          chkBtn.disabled = true;
-          slot.classList.remove("bad");
-          slot.classList.add("good");
-          handleAnswer(true, null);
-        }else{
-          slot.classList.add("bad");
-          handleAnswer(false, null);
-        }
-      };
-    }else if(g==="cmp"){
-      var x = rand(1,99), y = rand(1,99);
-      var right = x>y ? ">" : (x<y ? "<" : "=");
-      var chosenSym = null;
-      var chosenBtn = null;
-      var locked = false;
-
-      box.innerHTML =
-        "<div class='q-badge'>مقارنة الأعداد • اختر ثم تحقق</div>" +
-        "<div class='q-prompt'>اختر الإشارة لتوضع مكان «؟» ثم اضغط «تحقق»:</div>" +
-        "<div class='cmp-box'>" +
-          "<span class='cmp-num'>"+ar(x)+"</span>" +
-          "<span class='cmp-q' id='cmpSlot'>؟</span>" +
-          "<span class='cmp-num'>"+ar(y)+"</span>" +
-        "</div>" +
-        "<div class='opts' id='opts' style='grid-template-columns:repeat(3,1fr)'></div>" +
-        "<div class='cmp-actions'>" +
-          "<button class='cnt-check' id='chkCmp' type='button'>✓ تحقق</button>" +
-        "</div>";
-
-      var slot = document.getElementById("cmpSlot");
-      var ob = document.getElementById("opts");
-      var chkCmp = document.getElementById("chkCmp");
-
-      [">","=","<"].forEach(function(sym){
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "opt";
-        btn.textContent = sym;
-        btn.onclick = function(){
+        var slot = document.getElementById("ansSlot");
+        var chkBtn = document.getElementById("chkCounter");
+        function syncSlot(){ slot.innerHTML = colorNum(curVal); }
+        function stepVal(delta){
           if(locked) return;
-          ob.querySelectorAll(".opt").forEach(function(b){ b.classList.remove("selected-sym"); });
-          btn.classList.add("selected-sym");
-          chosenSym = sym;
-          chosenBtn = btn;
-          slot.textContent = sym;
-          slot.classList.remove("cmp-no");
-          slot.classList.add("filled");
-          setMsg("تم وضع «" + sym + "» — اضغط «تحقق»", "");
+          curVal = Math.max(0, Math.min(99, curVal + delta));
+          slot.classList.remove("bad");
+          syncSlot();
+        }
+        document.getElementById("plus1").onclick = function(){ stepVal(1); };
+        document.getElementById("minus1").onclick = function(){ stepVal(-1); };
+        document.getElementById("plus10").onclick = function(){ stepVal(10); };
+        document.getElementById("minus10").onclick = function(){ stepVal(-10); };
+        chkBtn.onclick = function(){
+          if(locked) return;
+          var isRight = (curVal === ans);
+          if(isRight){
+            locked = true;
+            chkBtn.disabled = true;
+            slot.classList.remove("bad");
+            slot.classList.add("good");
+            handleAnswer(true, null);
+          }else{
+            slot.classList.add("bad");
+            handleAnswer(false, null);
+          }
         };
-        ob.appendChild(btn);
-      });
+      }else if(g==="cmp"){
+        var x = rand(1,99), y = rand(1,99);
+        var right = x>y ? ">" : (x<y ? "<" : "=");
+        var chosenSym = null;
+        var chosenBtn = null;
+        var locked = false;
 
-      chkCmp.onclick = function(){
-        if(locked) return;
-        if(!chosenSym){
-          soundBad();
-          setMsg("اختر إشارة أولاً لتوضع مكان «؟»", "no");
-          return;
-        }
-        var isRight = (chosenSym === right);
-        if(isRight){
-          locked = true;
-          chkCmp.disabled = true;
-          ob.querySelectorAll(".opt").forEach(function(b){ b.disabled = true; });
-          slot.classList.remove("filled", "cmp-no");
-          slot.classList.add("cmp-ok");
-          handleAnswer(true, chosenBtn);
-        }else{
-          slot.classList.remove("filled");
-          slot.classList.add("cmp-no");
-          handleAnswer(false, chosenBtn);
-          setTimeout(function(){
-            if(state.lives > 0 && !locked){
-              slot.classList.remove("cmp-no");
-              slot.textContent = "؟";
-              if(chosenBtn) chosenBtn.classList.remove("selected-sym", "bad");
-              chosenSym = null;
-              chosenBtn = null;
-            }
-          }, 550);
-        }
-      };
-    }else if(g==="pv"){
-      var n, tens, ones;
-      do {
-        n = rand(12, 98);
-        tens = Math.floor(n / 10);
-        ones = n % 10;
-      } while (tens === ones || ones === 0);
-      var askTens = Math.random() >= 0.5;
-      var ans = askTens ? tens * 10 : ones;
-      var distractors = [askTens ? tens : ones * 10, tens + ones, askTens ? ones : tens * 10, ans + 10 > 90 ? ans - 10 : ans + 10];
-      var pool = [ans];
-      distractors.forEach(function(d){ if(d > 0 && d !== ans && pool.indexOf(d) === -1 && pool.length < 4) pool.push(d); });
-      var fb = 1;
-      while(pool.length < 4){ var cand = ans + fb; if(cand !== ans && pool.indexOf(cand) === -1) pool.push(cand); fb += 1; }
-      var opts = shuffle(pool);
-      var coloredNumber = "<span class='d-tens'>" + ar(tens) + "</span><span class='d-ones'>" + ar(ones) + "</span>";
-      var targetDigit = askTens ? "<span class='pv-target d-tens'>" + ar(tens) + "</span>" : "<span class='pv-target d-ones'>" + ar(ones) + "</span>";
-      box.innerHTML =
-        "<div class='q-badge'>القيمة المنزلية • خانات مختلفة</div>" +
-        "<div class='q-prompt'>ما القيمة المنزلية للرقم " + targetDigit + " في العدد <span class='pv-num'>" + coloredNumber + "</span>؟</div>" +
-        "<div class='opts' id='opts'></div>";
-      var ob = document.getElementById("opts");
-      opts.forEach(function(v){
-        var btn = document.createElement("button");
-        btn.className = "opt"; btn.textContent = ar(v);
-        btn.onclick = function(){ handleAnswer(v === ans, btn); };
-        ob.appendChild(btn);
-      });
-    }else if(g==="col"){
-      renderColumns(box);
-    }else if(g==="tens"){
-      renderTensLab(box, themeIdx);
+        box.innerHTML =
+          "<div class='q-badge'>مقارنة الأعداد • اختر ثم تحقق</div>" +
+          "<div class='q-prompt'>اختر الإشارة لتوضع مكان «؟» ثم اضغط «تحقق»:</div>" +
+          "<div class='cmp-box'>" +
+            "<span class='cmp-num'>"+ar(x)+"</span>" +
+            "<span class='cmp-q' id='cmpSlot'>؟</span>" +
+            "<span class='cmp-num'>"+ar(y)+"</span>" +
+          "</div>" +
+          "<div class='opts' id='opts' style='grid-template-columns:repeat(3,1fr)'></div>" +
+          "<div class='cmp-actions'>" +
+            "<button class='cnt-check' id='chkCmp' type='button'>✓ تحقق</button>" +
+          "</div>";
+
+        var slot = document.getElementById("cmpSlot");
+        var ob = document.getElementById("opts");
+        var chkCmp = document.getElementById("chkCmp");
+
+        [">","=","<"].forEach(function(sym){
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          btn.textContent = sym;
+          btn.onclick = function(){
+            if(locked) return;
+            ob.querySelectorAll(".opt").forEach(function(b){ b.classList.remove("selected-sym"); });
+            btn.classList.add("selected-sym");
+            chosenSym = sym;
+            chosenBtn = btn;
+            slot.textContent = sym;
+            slot.classList.remove("cmp-no");
+            slot.classList.add("filled");
+            setMsg("تم وضع «" + sym + "» — اضغط «تحقق»", "");
+          };
+          ob.appendChild(btn);
+        });
+
+        chkCmp.onclick = function(){
+          if(locked) return;
+          if(!chosenSym){
+            soundBad();
+            setMsg("اختر إشارة أولاً لتوضع مكان «؟»", "no");
+            return;
+          }
+          var isRight = (chosenSym === right);
+          if(isRight){
+            locked = true;
+            chkCmp.disabled = true;
+            ob.querySelectorAll(".opt").forEach(function(b){ b.disabled = true; });
+            slot.classList.remove("filled", "cmp-no");
+            slot.classList.add("cmp-ok");
+            handleAnswer(true, chosenBtn);
+          }else{
+            slot.classList.remove("filled");
+            slot.classList.add("cmp-no");
+            handleAnswer(false, chosenBtn);
+            setTimeout(function(){
+              if(state.lives > 0 && !locked){
+                slot.classList.remove("cmp-no");
+                slot.textContent = "؟";
+                if(chosenBtn) chosenBtn.classList.remove("selected-sym", "bad");
+                chosenSym = null;
+                chosenBtn = null;
+              }
+            }, 550);
+          }
+        };
+      }else if(g==="pv"){
+        var n, tens, ones;
+        do {
+          n = rand(12, 98);
+          tens = Math.floor(n / 10);
+          ones = n % 10;
+        } while (tens === ones || ones === 0);
+        var askTens = Math.random() >= 0.5;
+        var ans = askTens ? tens * 10 : ones;
+        var distractors = [askTens ? tens : ones * 10, tens + ones, askTens ? ones : tens * 10, ans + 10 > 90 ? ans - 10 : ans + 10];
+        var pool = [ans];
+        distractors.forEach(function(d){ if(d > 0 && d !== ans && pool.indexOf(d) === -1 && pool.length < 4) pool.push(d); });
+        var fb = 1;
+        while(pool.length < 4){ var cand = ans + fb; if(cand !== ans && pool.indexOf(cand) === -1) pool.push(cand); fb += 1; }
+        var opts = shuffle(pool);
+        var coloredNumber = "<span class='d-tens'>" + ar(tens) + "</span><span class='d-ones'>" + ar(ones) + "</span>";
+        var targetDigit = askTens ? "<span class='pv-target d-tens'>" + ar(tens) + "</span>" : "<span class='pv-target d-ones'>" + ar(ones) + "</span>";
+        box.innerHTML =
+          "<div class='q-badge'>القيمة المنزلية • خانات مختلفة</div>" +
+          "<div class='q-prompt'>ما القيمة المنزلية للرقم " + targetDigit + " في العدد <span class='pv-num'>" + coloredNumber + "</span>؟</div>" +
+          "<div class='opts' id='opts'></div>";
+        var ob = document.getElementById("opts");
+        opts.forEach(function(v){
+          var btn = document.createElement("button");
+          btn.className = "opt"; btn.textContent = ar(v);
+          btn.onclick = function(){ handleAnswer(v === ans, btn); };
+          ob.appendChild(btn);
+        });
+      }else if(g==="col"){
+        renderColumns(box);
+      }else if(g==="tens"){
+        renderTensLab(box, themeIdx);
+      }
+    }catch(e){
+      box.innerHTML = "<div class='q-prompt'>حدث خطأ مؤقت في عرض السؤال</div><button class='btn btn-main' type='button' id='retryRender'>إعادة تحميل السؤال</button>";
+      var rBtn = document.getElementById("retryRender");
+      if(rBtn) rBtn.onclick = function(){ renderGame(); };
     }
   }
 
@@ -874,4 +896,238 @@
       function showRoundActionButton(){
         var bar = document.getElementById("nextRoundBar");
         var note = document.getElementById("nextRoundNote");
-        var btn = document.get
+        var btn = document.getElementById("btnNextRound");
+        if(!bar || !note || !btn) return;
+
+        var isLastRound = (roundIdx + 1 >= totalRounds);
+        if(state.lives <= 0){
+          note.textContent = "استنفدت الفرص في هذه الجولة — اضغط لإعادة المحاولة.";
+          btn.textContent = "🔄 إعادة العمودان من البداية";
+          btn.onclick = function(){
+            btn.disabled = true;
+            state.lives = 3;
+            state.qIdx = 1;
+            saveState();
+            renderTop();
+            setMsg("", "");
+            renderGame();
+          };
+        }else if(!isLastRound){
+          note.textContent = "راجع الأخطاء إن وُجدت، ثم انتقل للجولة " + ar(roundIdx + 2) + " من " + ar(totalRounds) + ".";
+          btn.textContent = "➡️ الانتقال إلى الجولة التالية";
+          btn.onclick = function(){
+            btn.disabled = true;
+            roundIdx += 1;
+            saveState();
+            renderTop();
+            setMsg("", "");
+            renderRound();
+          };
+        }else{
+          note.textContent = "أنهيت الجولات الثلاث (١٢ سؤالاً) — راجع النتائج ثم اضغط للإنهاء.";
+          btn.textContent = "🏆 إنهاء وإكمال العمودان";
+          btn.onclick = function(){
+            btn.disabled = true;
+            state.stars += (totalWrong === 0 ? 4 : 2);
+            setMsg("✓ أنهيت الـ ١٢ سؤالاً! (" + ar(totalRight) + " صحيحة)", "ok");
+            completeCurrentGame();
+          };
+        }
+        bar.style.display = "flex";
+      }
+
+      function revealResultsThenSort(){
+        sortingLock = true;
+        setMsg("⏳ انتهت الجولة " + ar(roundIdx + 1) + "! جاري توضيح الحلول...", "");
+        var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+        var idx = 0;
+
+        function revealNext(){
+          if(idx >= items.length){
+            totalRight += roundRight;
+            totalWrong += roundWrong;
+            if(roundRight > 0) state.stars += roundRight;
+            if(roundWrong > 0) state.lives = Math.max(0, state.lives - roundWrong);
+            saveState();
+            renderTop();
+
+            setMsg("الجولة " + ar(roundIdx + 1) + ": " + ar(roundRight) + " صحيحة • " + ar(roundWrong) + " غير مطابقة — جاري الفرز...", roundWrong === 0 ? "ok" : "no");
+            setTimeout(runSlowSequentialSort, 850);
+            return;
+          }
+          var el = items[idx];
+          var isRight = (el.dataset.chosenId === el.dataset.id);
+          el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
+          el.textContent = el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗");
+          if(isRight){
+            roundRight += 1;
+            soundGood();
+          }else{
+            roundWrong += 1;
+            el.classList.add("wrong-placed");
+            soundBad();
+          }
+          el.classList.add("sort-highlight");
+          setTimeout(function(){
+            el.classList.remove("sort-highlight");
+            idx += 1;
+            revealNext();
+          }, 580);
+        }
+
+        setTimeout(revealNext, 500);
+      }
+
+      function runSlowSequentialSort(){
+        setMsg("⏳ جاري فرز الإجابات بالتسلسل من الأعلى إلى الأسفل...", "ok");
+        var order = [0, 1, 2, 3];
+        var step = 0;
+
+        function sortNext(){
+          if(step >= order.length){
+            setMsg("تم الفرز! راجع الأخطاء ثم اضغط زر الانتقال بالأسفل.", roundWrong === 0 ? "ok" : "no");
+            showRoundActionButton();
+            return;
+          }
+          var targetId = order[step];
+          var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+          var targetEl = null;
+          for(var k=0;k<items.length;k++){
+            if(Number(items[k].dataset.id) === targetId){ targetEl = items[k]; break; }
+          }
+          var currentSlot = items[step];
+
+          if(targetEl && currentSlot && targetEl !== currentSlot){
+            targetEl.classList.add("sort-highlight");
+            currentSlot.classList.add("sort-highlight");
+            setTimeout(function(){
+              var nextSib = currentSlot.nextSibling;
+              if(nextSib === targetEl){
+                cR.insertBefore(targetEl, currentSlot);
+              }else{
+                cR.insertBefore(targetEl, currentSlot);
+                if(nextSib) cR.insertBefore(currentSlot, nextSib);
+                else cR.appendChild(currentSlot);
+              }
+            }, 220);
+            setTimeout(function(){
+              targetEl.classList.remove("sort-highlight");
+              currentSlot.classList.remove("sort-highlight");
+              step += 1;
+              sortNext();
+            }, 580);
+          }else{
+            if(targetEl){
+              targetEl.classList.add("sort-highlight");
+              setTimeout(function(){
+                targetEl.classList.remove("sort-highlight");
+                step += 1;
+                sortNext();
+              }, 380);
+            }else{
+              step += 1;
+              sortNext();
+            }
+          }
+        }
+
+        setTimeout(sortNext, 480);
+      }
+
+      right.forEach(function(it){
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "c-item";
+        d.textContent = it.txt;
+        d.dataset.id = it.id;
+        d.dataset.a = it.txt;
+        d.onclick = function(){
+          if(sortingLock || d.classList.contains("matched") || !selL) return;
+          var selId = Number(selL.dataset.id);
+          var palIdx = (start + selId) % COL_PALETTE.length;
+
+          d.style.background = COL_PALETTE[palIdx];
+          d.style.borderColor = COL_BORDERS[palIdx];
+          d.dataset.chosenId = selL.dataset.id;
+          d.dataset.chosenQ = selL.dataset.q;
+          d.textContent = selL.dataset.q + " = " + d.dataset.a;
+          d.classList.add("matched");
+
+          selL.classList.remove("sel");
+          selL.classList.add("empty-slot");
+          selL.textContent = "";
+          selL.style.background = "";
+          selL.style.borderColor = "";
+          selL.disabled = true;
+
+          selL = null;
+          placedCount += 1;
+
+          if(placedCount < pairs.length){
+            setMsg("تم الوضع (" + ar(placedCount) + " / ٤) — أكمل باقي مسائل الجولة", "");
+          }else{
+            revealResultsThenSort();
+          }
+        };
+        cR.appendChild(d);
+      });
+    }
+
+    renderRound();
+  }
+
+  window.closeModals = function(){
+    document.getElementById("certModal").classList.remove("show");
+    document.getElementById("adminModal").classList.remove("show");
+  };
+
+  document.getElementById("snd").onclick = function(){ state.sound = !state.sound; saveState(); renderTop(); };
+
+  document.getElementById("btnCard").onclick = function(){
+    document.getElementById("certVal").textContent = ar(state.days) + " ريالات (الهدف: ٥ ريالات)";
+    document.getElementById("certDate").textContent = "التاريخ: " + new Date().toLocaleDateString("ar-SA");
+    document.getElementById("certModal").classList.add("show");
+  };
+
+  document.getElementById("btnAdmin").onclick = function(){
+    document.getElementById("adminLock").style.display = "block";
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("pinInp").value = "";
+    document.getElementById("pinMsg").textContent = "";
+    document.getElementById("adminModal").classList.add("show");
+  };
+
+  document.getElementById("btnPinOk").onclick = function(){
+    if(document.getElementById("pinInp").value.trim() === PIN){
+      document.getElementById("adminLock").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      renderArchive();
+    }else{
+      document.getElementById("pinMsg").textContent = "الرمز غير صحيح";
+    }
+  };
+
+  function renderArchive(){
+    var el = document.getElementById("archiveList");
+    if(!state.archive.length){ el.textContent = "لا توجد سجلات مؤرشفة بعد."; return; }
+    el.innerHTML = state.archive.map(function(a){
+      return "<div>• " + a.date + " — أيام: " + ar(a.days) + " | نجوم: " + ar(a.stars) + "</div>";
+    }).join("");
+  }
+
+  document.getElementById("btnArchive").onclick = function(){
+    state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"), days:state.days, stars:state.stars});
+    state.doneToday = {}; saveState(); renderArchive(); renderTop();
+  };
+  document.getElementById("btnAddDay").onclick = function(){ if(state.days < 5) state.days += 1; saveState(); renderTop(); };
+  document.getElementById("btnResetAll").onclick = function(){
+    state.days = 0; state.stars = 0; state.doneToday = {}; state.qIdx = 1; state.lives = 3;
+    saveState(); renderTop(); renderGame();
+  };
+
+  renderTop();
+  renderGame();
+})();
+</script>
+</body>
+</html>
