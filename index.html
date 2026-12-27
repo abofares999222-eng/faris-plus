@@ -213,14 +213,14 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* استعادة تصميم لعبة العمودان السابق بدقة */
+  /* العمودان: المسائل في اليمين والنواتج في اليسار */
   .cols-wrap{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px;
     max-width:660px;
     margin:12px auto 0;
-    direction:ltr;
+    direction:rtl;
   }
   .col-grid{
     display:flex;
@@ -697,14 +697,50 @@
     document.getElementById("chkTens").onclick=function(){handleAnswer(tCur===tTarget&&oCur===oTarget,document.getElementById("chkTens"));};
   }
 
+  /* العمودان: المسائل في اليمين والنواتج في اليسار + فرز النتائج بعد اكتمال التوصيلات الأربع */
   function renderColumns(box){
     var pairs=[];
     for(var i=0;i<4;i++){var a=rand(1,9),b=rand(1,9);pairs.push({id:i,q:ar(a)+" + "+ar(b),a:ar(a+b)});}
-    var left=shuffle(pairs),right=shuffle(pairs),selL=null,placed=0;
-    box.innerHTML = buddyHtml()+"<div class='q-badge'>العمودان</div><div class='q-prompt'>وصّل كل مسألة في اليمين بناتجها في اليسار:</div><div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>";
-    var cL=document.getElementById("cL"),cR=document.getElementById("cR");
-    left.forEach(function(it,idx){var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.q;d.dataset.id=it.id;d.style.background=COL_PALETTE[idx%8];d.style.borderColor=COL_BORDERS[idx%8];d.onclick=function(){if(d.classList.contains("empty-slot"))return;cL.querySelectorAll(".c-item").forEach(function(x){x.classList.remove("sel");});d.classList.add("sel");selL=d;};cL.appendChild(d);});
-    right.forEach(function(it){var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.a;d.onclick=function(){if(!selL||d.classList.contains("matched"))return;var ok=selL.dataset.id===String(it.id);d.classList.add("matched");d.style.borderColor=ok?"#16a34a":"#dc2626";d.textContent=selL.textContent+" = "+it.a+(ok?" ✓":" ✗");selL.classList.add("empty-slot");selL.disabled=true;selL=null;placed++;if(ok){soundGood();state.stars++;}else{soundBad();state.lives=Math.max(1,state.lives-1);}saveState();renderTop();if(placed===4){setTimeout(function(){if(state.qIdx>=TOTAL_Q)completeCurrentGame();else{state.qIdx++;renderGame();}},900);}};cR.appendChild(d);});
+    var left=shuffle(pairs),right=shuffle(pairs),selL=null,picks=[],graded=false;
+    box.innerHTML = buddyHtml()+"<div class='q-badge'>العمودان</div><div class='q-prompt'>وصّل كل مسألة في اليمين بناتجها في اليسار، ثم افرز النتائج:</div><div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div><div class='cmp-actions' style='gap:10px;flex-wrap:wrap'><button class='cnt-check' id='btnGradeCols' type='button' disabled>📊 فرز النتائج (٠ / ٤)</button><button class='btn' id='btnResetCols' type='button'>🔄 إعادة التوصيل</button></div>";
+    var cL=document.getElementById("cL"),cR=document.getElementById("cR"),btnGrade=document.getElementById("btnGradeCols"),btnReset=document.getElementById("btnResetCols");
+    function updateGradeBtn(){ btnGrade.textContent="📊 فرز النتائج ("+ar(picks.length)+" / ٤)"; btnGrade.disabled=(picks.length<4||graded); }
+    left.forEach(function(it,idx){
+      var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.q;d.dataset.id=it.id;
+      d.style.background=COL_PALETTE[idx%8];d.style.borderColor=COL_BORDERS[idx%8];
+      d.onclick=function(){
+        if(graded||d.classList.contains("empty-slot"))return;
+        cL.querySelectorAll(".c-item").forEach(function(x){x.classList.remove("sel");});
+        d.classList.add("sel");selL=d;
+      };
+      cL.appendChild(d);
+    });
+    right.forEach(function(it){
+      var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.a;d.dataset.ansId=it.id;
+      d.onclick=function(){
+        if(graded||!selL||d.classList.contains("matched"))return;
+        picks.push({qEl:selL,aEl:d,qText:selL.textContent,aText:it.a,ok:(selL.dataset.id===String(it.id))});
+        d.classList.add("matched");d.style.borderColor="#0284c7";d.style.background="#e0f2fe";
+        d.textContent=selL.textContent+" ↔ "+it.a;
+        selL.classList.remove("sel");selL.classList.add("empty-slot");selL.disabled=true;selL=null;
+        updateGradeBtn();
+      };
+      cR.appendChild(d);
+    });
+    btnGrade.onclick=function(){
+      if(picks.length<4||graded)return;
+      graded=true;btnGrade.disabled=true;
+      var rightCount=0;
+      picks.forEach(function(p){
+        if(p.ok){rightCount++;p.aEl.style.borderColor="#16a34a";p.aEl.style.background="#dcfce7";p.aEl.textContent=p.qText+" = "+p.aText+" ✓";}
+        else{p.aEl.style.borderColor="#dc2626";p.aEl.style.background="#fee2e2";p.aEl.textContent=p.qText+" = "+p.aText+" ✗";}
+      });
+      if(rightCount===4){soundGood();state.stars+=4;realm.rightCount+=4;realm.mood="🤩";realm.moodText="ممتاز! ٤ من ٤ في العمودان";setMsg("✓ نتيجة الفرز: ٤ / ٤ — أحسنت يا فارس!","ok");}
+      else{soundBad();state.stars+=rightCount;state.lives=Math.max(1,state.lives-1);realm.mood="💪";realm.moodText="نتيجة الفرز: "+ar(rightCount)+" من ٤";setMsg("نتيجة الفرز: "+ar(rightCount)+" / ٤ — راجع الأخطاء","no");}
+      saveRealm();saveState();renderTop();
+      setTimeout(function(){if(state.qIdx>=TOTAL_Q)completeCurrentGame();else{state.qIdx++;renderGame();}},1600);
+    };
+    btnReset.onclick=function(){renderColumns(box);setMsg("","");};
   }
 
   /* منطق لعبة الأحرف الإنجليزية (عمودان) */
