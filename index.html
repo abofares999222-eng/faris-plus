@@ -213,7 +213,6 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* العمودان: المسائل في اليمين والنواتج في اليسار */
   .cols-wrap{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -277,7 +276,7 @@
   .msg.no{color:#b91c1c}
   .modal{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
   .modal.show{display:flex}
-  .modal-card{background:#fff;border-radius:22px;padding:20px;max-width:640px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
+  .modal-card{background:#fff;border-radius:22px;padding:20px;max-width:660px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
   .cert{border:4px double #b45309;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#0f172a}
   .cert h2{margin:4px 0;color:#92400e;font-size:22px}
   .medals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
@@ -295,20 +294,37 @@
   .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
 
-  /* لعبة الأحرف الإنجليزية: عمودان مبهجان */
-  .letters-progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0 4px}
-  .letters-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0284c7,#22c55e);transition:width .25s ease}
+  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً */
+  .letters-stages{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+  .l-stage-btn{
+    border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;
+    border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900;
+    cursor:pointer;font-family:inherit;
+  }
+  .l-stage-btn.active{background:#0284c7;border-color:#0369a1;color:#fff}
+  .l-stage-btn.done{background:#dcfce7;border-color:#16a34a;color:#14532d}
+  .letters-map{
+    display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr;
+    background:#f1f5f9;border:2px solid #cbd5e1;border-radius:14px;padding:8px;margin-top:8px;
+  }
+  .l-chip{
+    width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:900;
+    display:inline-grid;place-items:center;background:#fff;color:#475569;border:1.5px solid #cbd5e1;
+  }
+  .l-chip.done{background:#16a34a;color:#fff;border-color:#14532d}
+  .letters-progress{height:11px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .letters-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0284c7,#7c3aed,#22c55e);transition:width .25s ease}
   .letters-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;margin-top:8px}
-  .letters-col.upper-col{background:linear-gradient(180deg,#eff6ff,#dbeafe);border:2.5px solid #3b82f6;border-radius:18px;padding:10px;display:grid;gap:8px}
-  .letters-col.lower-col{background:linear-gradient(180deg,#fdf2f8,#fce7f3);border:2.5px solid #ec4899;border-radius:18px;padding:10px;display:grid;gap:8px}
+  .letters-col.upper-col{background:linear-gradient(180deg,#eff6ff,#dbeafe);border:2.5px solid #2563eb;border-radius:18px;padding:10px;display:grid;gap:8px}
+  .letters-col.lower-col{background:linear-gradient(180deg,#fefce8,#fef08a);border:2.5px solid #ca8a04;border-radius:18px;padding:10px;display:grid;gap:8px}
   .letters-col h4{margin:0 0 4px;text-align:center;font-size:15px;font-weight:900;color:#0f172a}
   .l-card{
-    border:3px solid #475569;background:#fff;color:#0f172a;
-    border-radius:15px;padding:12px;font-size:29px;font-weight:900;
+    border:3px solid #334155;background:#fff;color:#0f172a;
+    border-radius:15px;padding:11px;font-size:28px;font-weight:900;
     text-align:center;cursor:pointer;font-family:inherit;touch-action:manipulation;
     box-shadow:0 3px 0 rgba(15,23,42,.12);
   }
-  .l-card.sel{border-color:#d97706;background:#fef08a;color:#78350f;transform:scale(1.03)}
+  .l-card.sel{border-color:#7c3aed;background:#ede9fe;color:#4c1d95;transform:scale(1.03)}
   .l-card.ok{border-color:#15803d;background:#bbf7d0;color:#14532d;cursor:default;box-shadow:none}
   .l-card.err{border-color:#dc2626;background:#fecaca;color:#991b1b}
 
@@ -349,7 +365,7 @@
     </div>
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
-      <button class="btn btn-letters" id="btnLetters" type="button">🔤 أحرف فارس (A ↔ a)</button>
+      <button class="btn btn-letters" id="btnLetters" type="button">🔤 أحرف فارس (A–Z)</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
   </div>
@@ -383,16 +399,17 @@
   </div>
 </div>
 
-<!-- لعبة الأحرف الإنجليزية: عمودان -->
+<!-- لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً -->
 <div class="modal" id="lettersModal">
   <div class="modal-card">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <h3 style="margin:0">🔤 جسر الأحرف لفارس (CAPITAL ↔ small)</h3>
+      <h3 style="margin:0">🔤 جسر الأحرف لفارس (بدون صوت • A–Z)</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-gold" id="btnLettersNext" type="button">جولة جديدة</button>
+        <button class="btn btn-gold" id="btnLettersReset" type="button">🔄 إعادة الـ ٢٦ حرفاً</button>
         <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
       </div>
     </div>
+    <div class="letters-stages" id="lettersStages"></div>
     <div class="letters-progress">
       <div class="letters-progress-fill" id="lettersBar"></div>
     </div>
@@ -407,6 +424,7 @@
         <div id="lettersLower" style="display:grid;gap:8px"></div>
       </div>
     </div>
+    <div class="letters-map" id="lettersMap"></div>
   </div>
 </div>
 
@@ -444,6 +462,7 @@
   var PIN = "1078608260";
   var KEY = "faris_plus_state_v2";
   var REALM_KEY = "faris_kingdom_v1";
+  var LETTERS_KEY = "faris_letters_26_v1";
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
@@ -697,7 +716,6 @@
     document.getElementById("chkTens").onclick=function(){handleAnswer(tCur===tTarget&&oCur===oTarget,document.getElementById("chkTens"));};
   }
 
-  /* العمودان: 3 أعداد بناتج <= 30 + نواتج غير مكررة + علامة (=) + ثبات الفرز حتى ينقر فارس */
   function renderColumns(box){
     var pairs=[], usedSums={}, usedQuestions={};
     while(pairs.length < 4){
@@ -755,87 +773,143 @@
     btnReset.onclick=function(){renderColumns(box);setMsg("","");};
   }
 
-  /* منطق لعبة الأحرف الإنجليزية (عمودان) */
+  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على جميع الأحرف (A–Z) */
   var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  var lRound = [], lSelected = null, lMatched = {}, lWrong = null;
-  function speakEn(letter){
-    if(!state.sound || !("speechSynthesis" in window)) return;
+  var LETTER_STAGES = [
+    {label:"١) A–G", letters:"ABCDEFG".split("")},
+    {label:"٢) H–N", letters:"HIJKLMN".split("")},
+    {label:"٣) O–T", letters:"OPQRST".split("")},
+    {label:"٤) U–Z", letters:"UVWXYZ".split("")}
+  ];
+  function loadLettersProgress(){
+    var def = {stage:0, mastered:{}};
     try{
-      var u = new SpeechSynthesisUtterance(letter);
-      u.lang = "en-US"; u.rate = 0.85;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      var p = JSON.parse(localStorage.getItem(LETTERS_KEY));
+      if(p && typeof p==="object"){
+        def.stage = Math.max(0, Math.min(LETTER_STAGES.length-1, Number(p.stage)||0));
+        if(p.mastered && typeof p.mastered==="object") def.mastered = p.mastered;
+      }
     }catch(e){}
+    return def;
   }
-  function startLettersRound(){
-    lRound = shuffle(ALPHABET).slice(0, 6);
-    lSelected = null; lMatched = {}; lWrong = null;
-    document.getElementById("lettersStatus").textContent = "اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير";
-    renderLettersRound();
+  var lProg = loadLettersProgress();
+  function saveLettersProgress(){ try{ localStorage.setItem(LETTERS_KEY, JSON.stringify(lProg)); }catch(e){} }
+
+  var lSelected = null, lWrong = null, lLowerOrder = [];
+  function buildLowerOrder(){
+    var stg = LETTER_STAGES[lProg.stage].letters;
+    lLowerOrder = shuffle(stg);
   }
-  function renderLettersRound(){
-    var upperBox = document.getElementById("lettersUpper");
-    var lowerBox = document.getElementById("lettersLower");
-    var bar = document.getElementById("lettersBar");
-    upperBox.innerHTML = ""; lowerBox.innerHTML = "";
+  function renderLettersUI(){
+    var stagesEl = document.getElementById("lettersStages");
+    var upperEl = document.getElementById("lettersUpper");
+    var lowerEl = document.getElementById("lettersLower");
+    var mapEl = document.getElementById("lettersMap");
+    var barEl = document.getElementById("lettersBar");
+    var statusEl = document.getElementById("lettersStatus");
 
-    var doneCount = Object.keys(lMatched).length;
-    bar.style.width = Math.round((doneCount / Math.max(1, lRound.length)) * 100) + "%";
-
-    lRound.forEach(function(ch){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "l-card" + (lMatched[ch] ? " ok" : "") + (lSelected === ch ? " sel" : "");
-      b.textContent = ch;
-      b.disabled = !!lMatched[ch];
+    stagesEl.innerHTML = LETTER_STAGES.map(function(s, idx){
+      var allDone = s.letters.every(function(ch){ return !!lProg.mastered[ch]; });
+      var cls = "l-stage-btn" + (idx===lProg.stage?" active":"") + (allDone?" done":"");
+      return "<button type='button' class='"+cls+"' data-s='"+idx+"'>"+(allDone?"✓ ":"")+s.label+"</button>";
+    }).join("");
+    stagesEl.querySelectorAll(".l-stage-btn").forEach(function(b){
       b.onclick = function(){
-        lSelected = ch; lWrong = null;
-        speakEn(ch);
-        document.getElementById("lettersStatus").textContent = "اخترت " + ch + " — ابحث عن " + ch.toLowerCase();
-        renderLettersRound();
+        lProg.stage = Number(b.getAttribute("data-s"));
+        lSelected = null; lWrong = null;
+        buildLowerOrder(); saveLettersProgress();
+        statusEl.textContent = "اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير";
+        renderLettersUI();
       };
-      upperBox.appendChild(b);
     });
 
-    shuffle(lRound).forEach(function(ch){
+    var totalDone = ALPHABET.filter(function(ch){ return !!lProg.mastered[ch]; }).length;
+    barEl.style.width = Math.round((totalDone / ALPHABET.length) * 100) + "%";
+
+    var stgLetters = LETTER_STAGES[lProg.stage].letters;
+    upperEl.innerHTML = "";
+    lowerEl.innerHTML = "";
+
+    stgLetters.forEach(function(ch){
+      var done = !!lProg.mastered[ch];
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "l-card" + (lMatched[ch] ? " ok" : "") + (lWrong === ch ? " err" : "");
+      b.className = "l-card" + (done?" ok":"") + (lSelected===ch?" sel":"");
+      b.textContent = ch;
+      b.disabled = done;
+      b.onclick = function(){
+        lSelected = ch; lWrong = null;
+        statusEl.textContent = "اخترت " + ch + " — ابحث عن " + ch.toLowerCase();
+        renderLettersUI();
+      };
+      upperEl.appendChild(b);
+    });
+
+    lLowerOrder.forEach(function(ch){
+      var done = !!lProg.mastered[ch];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "l-card" + (done?" ok":"") + (lWrong===ch?" err":"");
       b.textContent = ch.toLowerCase();
-      b.disabled = !!lMatched[ch];
+      b.disabled = done;
       b.onclick = function(){
         if(!lSelected){
-          document.getElementById("lettersStatus").textContent = "ابدأ أولاً باختيار حرف كبير من عمود CAPITAL";
+          statusEl.textContent = "ابدأ أولاً باختيار حرف كبير من عمود CAPITAL";
           return;
         }
         if(lSelected === ch){
-          lMatched[ch] = true; lSelected = null; lWrong = null;
-          speakEn(ch); soundGood();
-          var nowDone = Object.keys(lMatched).length;
-          if(nowDone === lRound.length){
-            state.stars += 1; realm.rightCount += 1;
-            saveState(); saveRealm(); renderTop();
-            document.getElementById("lettersStatus").textContent = "✓ كفو يا فارس! أكملت الجولة وحصلت على نجمة ⭐";
+          lProg.mastered[ch] = true;
+          lSelected = null; lWrong = null;
+          state.stars += 1; realm.rightCount += 1;
+          saveLettersProgress(); saveState(); saveRealm(); renderTop();
+
+          var nowTotal = ALPHABET.filter(function(x){ return !!lProg.mastered[x]; }).length;
+          if(nowTotal === ALPHABET.length){
+            statusEl.textContent = "🏆 بطل! أتممت جميع الأحرف الـ ٢٦ وحصلت على نجمة ⭐";
           }else{
-            document.getElementById("lettersStatus").textContent = "✓ ممتاز! " + ch + " يطابق " + ch.toLowerCase();
+            var stageDone = stgLetters.every(function(x){ return !!lProg.mastered[x]; });
+            if(stageDone){
+              var nextStage = (lProg.stage + 1) % LETTER_STAGES.length;
+              lProg.stage = nextStage;
+              buildLowerOrder();
+              saveLettersProgress();
+              statusEl.textContent = "✓ أحسنت! انتقلت إلى مجموعة " + LETTER_STAGES[nextStage].label;
+            }else{
+              statusEl.textContent = "✓ ممتاز! " + ch + " يطابق " + ch.toLowerCase() + " (" + ar(nowTotal) + " / ٢٦)";
+            }
           }
         }else{
-          lWrong = ch; soundBad();
+          lWrong = ch;
           state.lives = Math.max(1, state.lives - 1);
           saveState(); renderTop();
-          document.getElementById("lettersStatus").textContent = "✗ ليس مطابقاً لـ " + lSelected + " — حاول مرة أخرى";
-          setTimeout(function(){ lWrong = null; renderLettersRound(); }, 350);
+          statusEl.textContent = "✗ ليس مطابقاً لـ " + lSelected + " — حاول مرة أخرى";
+          setTimeout(function(){ lWrong = null; renderLettersUI(); }, 350);
         }
-        renderLettersRound();
+        renderLettersUI();
       };
-      lowerBox.appendChild(b);
+      lowerEl.appendChild(b);
     });
+
+    mapEl.innerHTML = ALPHABET.map(function(ch){
+      return "<span class='l-chip"+(lProg.mastered[ch]?" done":"")+"'>"+ch+"</span>";
+    }).join("");
   }
+
   document.getElementById("btnLetters").onclick = function(){
     closeModals();
+    lSelected = null; lWrong = null;
+    if(!lLowerOrder.length) buildLowerOrder();
+    document.getElementById("lettersStatus").textContent = "اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير";
+    renderLettersUI();
     document.getElementById("lettersModal").classList.add("show");
-    startLettersRound();
   };
-  document.getElementById("btnLettersNext").onclick = startLettersRound;
+  document.getElementById("btnLettersReset").onclick = function(){
+    lProg = {stage:0, mastered:{}};
+    lSelected = null; lWrong = null;
+    buildLowerOrder(); saveLettersProgress();
+    document.getElementById("lettersStatus").textContent = "تمت إعادة الـ ٢٦ حرفاً — ابدأ من A–G";
+    renderLettersUI();
+  };
 
   window.closeModals = function(){
     document.getElementById("certModal").classList.remove("show");
@@ -852,7 +926,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};lProg={stage:0,mastered:{}};saveLettersProgress();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
