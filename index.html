@@ -83,6 +83,10 @@
     background:linear-gradient(135deg,#eef2ff,#e0e7ff);
     color:#312e81;border-color:#6366f1;
   }
+  .btn-words{
+    background:linear-gradient(135deg,#fef3c7,#fde68a);
+    color:#78350f;border-color:#d97706;
+  }
   .card{
     background:#fff;border-radius:22px;padding:16px;margin-top:12px;
     border:2.5px solid #cbd5e1;box-shadow:0 8px 20px rgba(15,23,42,.06);
@@ -294,7 +298,13 @@
   .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
 
-  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً */
+  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً + جائزة */
+  .letters-reward-banner{
+    background:linear-gradient(135deg,#fef3c7,#fef08a);
+    border:2.5px solid #d97706;border-radius:16px;padding:10px 14px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    font-size:13px;font-weight:900;color:#78350f;margin-top:8px;
+  }
   .letters-stages{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
   .l-stage-btn{
     border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;
@@ -327,6 +337,36 @@
   .l-card.sel{border-color:#7c3aed;background:#ede9fe;color:#4c1d95;transform:scale(1.03)}
   .l-card.ok{border-color:#15803d;background:#bbf7d0;color:#14532d;cursor:default;box-shadow:none}
   .l-card.err{border-color:#dc2626;background:#fecaca;color:#991b1b}
+
+  /* لعبة الكلمة وضدها: عمودان */
+  .ant-hdr-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;
+  }
+  .ant-hdr{
+    padding:9px;border-radius:14px;text-align:center;font-weight:900;font-size:15px;
+    border:2.5px solid;
+  }
+  .ant-hdr.word-h{background:#eff6ff;border-color:#0284c7;color:#0c4a6e}
+  .ant-hdr.opp-h{background:#fdf2f8;border-color:#db2777;color:#831843}
+  .ant-cols{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;
+  }
+  .ant-col{display:flex;flex-direction:column;gap:9px}
+  .ant-item{
+    width:100%;min-height:54px;padding:10px 12px;border-radius:15px;
+    border:2.5px solid #cbd5e1;background:#fff;color:#0f172a;
+    font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    box-shadow:0 3px 0 rgba(15,23,42,.08);
+  }
+  .ant-item.sel{border-color:#7c3aed;background:#ede9fe;color:#4c1d95;transform:scale(1.02)}
+  .ant-item.picked{border-color:#0284c7;background:#e0f2fe;color:#0c4a6e;cursor:default}
+  .ant-item.ok{border-color:#15803d;background:#dcfce7;color:#14532d;cursor:default}
+  .ant-item.err{border-color:#dc2626;background:#fee2e2;color:#991b1b;cursor:default}
+  .ant-item.empty-slot{
+    background:rgba(241,245,249,.7)!important;border:2.5px dashed #94a3b8!important;
+    color:transparent!important;pointer-events:none;box-shadow:none;
+  }
 
   @media print{
     @page{size:A4 portrait;margin:10mm}
@@ -366,6 +406,7 @@
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
       <button class="btn btn-letters" id="btnLetters" type="button">🔤 أحرف فارس (A–Z)</button>
+      <button class="btn btn-words" id="btnAntonyms" type="button">📖 الكلمة وضدها</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
   </div>
@@ -399,7 +440,7 @@
   </div>
 </div>
 
-<!-- لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً -->
+<!-- لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً + جائزة -->
 <div class="modal" id="lettersModal">
   <div class="modal-card">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
@@ -408,6 +449,10 @@
         <button class="btn btn-gold" id="btnLettersReset" type="button">🔄 إعادة الـ ٢٦ حرفاً</button>
         <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
       </div>
+    </div>
+    <div class="letters-reward-banner">
+      <span id="lettersBadge">🏅 الجائزة: +٢ نجمة لكل مجموعة • +٥ نجوم ووسام فارس الحروف عند إتمام الـ ٢٦</span>
+      <span id="lettersCount">٠ / ٢٦</span>
     </div>
     <div class="letters-stages" id="lettersStages"></div>
     <div class="letters-progress">
@@ -425,6 +470,37 @@
       </div>
     </div>
     <div class="letters-map" id="lettersMap"></div>
+  </div>
+</div>
+
+<!-- لعبة الكلمة وضدها: عمودان -->
+<div class="modal" id="antModal">
+  <div class="modal-card">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+      <h3 style="margin:0">📖 الكلمة وضدها لفارس</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gold" id="btnAntLevel" type="button">مجموعة أخرى</button>
+        <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="letters-reward-banner">
+      <span id="antSetName">المجموعة ١ • جائزة الجولة: +٢ نجمة ⭐</span>
+      <span id="antProgress">٠ / ٤</span>
+    </div>
+    <div class="msg" id="antStatus" style="text-align:center">اختر كلمة من اليمين ثم طابقها بضدها في اليسار</div>
+    <div class="ant-hdr-grid">
+      <div class="ant-hdr word-h">الكلمة</div>
+      <div class="ant-hdr opp-h">الضد (العكس)</div>
+    </div>
+    <div class="ant-cols">
+      <div class="ant-col" id="antWords"></div>
+      <div class="ant-col" id="antOpposites"></div>
+    </div>
+    <div class="actions" style="justify-content:center;margin-top:14px">
+      <button class="cnt-check" id="btnGradeAnt" type="button" disabled>📊 فرز النتائج (٠ / ٤)</button>
+      <button class="btn" id="btnResetAnt" type="button">🔄 إعادة المحاولة</button>
+      <button class="btn btn-go-next" id="btnNextAnt" type="button" style="display:none">➡️ المجموعة التالية</button>
+    </div>
   </div>
 </div>
 
@@ -773,7 +849,7 @@
     btnReset.onclick=function(){renderColumns(box);setMsg("","");};
   }
 
-  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على جميع الأحرف (A–Z) */
+  /* لعبة الأحرف الإنجليزية: بدون صوت + مرور كامل على 26 حرفاً + جائزة */
   var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   var LETTER_STAGES = [
     {label:"١) A–G", letters:"ABCDEFG".split("")},
@@ -782,18 +858,20 @@
     {label:"٤) U–Z", letters:"UVWXYZ".split("")}
   ];
   function loadLettersProgress(){
-    var def = {stage:0, mastered:{}};
+    var def = {stage:0, mastered:{}, stageRewarded:{}, masterRewarded:false};
     try{
       var p = JSON.parse(localStorage.getItem(LETTERS_KEY));
       if(p && typeof p==="object"){
         def.stage = Math.max(0, Math.min(LETTER_STAGES.length-1, Number(p.stage)||0));
         if(p.mastered && typeof p.mastered==="object") def.mastered = p.mastered;
+        if(p.stageRewarded && typeof p.stageRewarded==="object") def.stageRewarded = p.stageRewarded;
+        def.masterRewarded = !!p.masterRewarded;
       }
     }catch(e){}
     return def;
   }
   var lProg = loadLettersProgress();
-  function saveLettersProgress(){ try{ localStorage.setItem(LETTERS_KEY, JSON.stringify(lProg)); }catch(e){} }
+  function saveLettersProgress(){ try{ localStorage.setItem(LETTERS_KEY,JSON.stringify(lProg)); }catch(e){} }
 
   var lSelected = null, lWrong = null, lLowerOrder = [];
   function buildLowerOrder(){
@@ -807,6 +885,8 @@
     var mapEl = document.getElementById("lettersMap");
     var barEl = document.getElementById("lettersBar");
     var statusEl = document.getElementById("lettersStatus");
+    var countEl = document.getElementById("lettersCount");
+    var badgeEl = document.getElementById("lettersBadge");
 
     stagesEl.innerHTML = LETTER_STAGES.map(function(s, idx){
       var allDone = s.letters.every(function(ch){ return !!lProg.mastered[ch]; });
@@ -825,6 +905,10 @@
 
     var totalDone = ALPHABET.filter(function(ch){ return !!lProg.mastered[ch]; }).length;
     barEl.style.width = Math.round((totalDone / ALPHABET.length) * 100) + "%";
+    countEl.textContent = ar(totalDone) + " / ٢٦";
+    badgeEl.textContent = lProg.masterRewarded
+      ? "🏆 تم تحصيل وسام فارس الحروف (+٥ نجوم)"
+      : "🏅 الجائزة: +٢ نجمة لكل مجموعة • +٥ نجوم ووسام فارس الحروف عند إتمام الـ ٢٦";
 
     var stgLetters = LETTER_STAGES[lProg.stage].letters;
     upperEl.innerHTML = "";
@@ -860,23 +944,36 @@
         if(lSelected === ch){
           lProg.mastered[ch] = true;
           lSelected = null; lWrong = null;
-          state.stars += 1; realm.rightCount += 1;
-          saveLettersProgress(); saveState(); saveRealm(); renderTop();
+          realm.rightCount += 1;
+
+          var curStageIdx = lProg.stage;
+          var stageDone = stgLetters.every(function(x){ return !!lProg.mastered[x]; });
+          var bonusMsg = "";
+          if(stageDone && !lProg.stageRewarded[curStageIdx]){
+            lProg.stageRewarded[curStageIdx] = true;
+            state.stars += 2;
+            bonusMsg = " • جائزة المجموعة +٢ نجمة ⭐";
+          }
 
           var nowTotal = ALPHABET.filter(function(x){ return !!lProg.mastered[x]; }).length;
+          if(nowTotal === ALPHABET.length && !lProg.masterRewarded){
+            lProg.masterRewarded = true;
+            state.stars += 5;
+            bonusMsg = " • 🏆 وسام فارس الحروف (+٥ نجوم)!";
+          }
+
+          saveLettersProgress(); saveState(); saveRealm(); renderTop();
+
           if(nowTotal === ALPHABET.length){
-            statusEl.textContent = "🏆 بطل! أتممت جميع الأحرف الـ ٢٦ وحصلت على نجمة ⭐";
+            statusEl.textContent = "🏆 كفو يا فارس! أتممت جميع الأحرف الـ ٢٦" + bonusMsg;
+          }else if(stageDone){
+            var nextStage = (curStageIdx + 1) % LETTER_STAGES.length;
+            lProg.stage = nextStage;
+            buildLowerOrder();
+            saveLettersProgress();
+            statusEl.textContent = "✓ انتقلت إلى " + LETTER_STAGES[nextStage].label + bonusMsg;
           }else{
-            var stageDone = stgLetters.every(function(x){ return !!lProg.mastered[x]; });
-            if(stageDone){
-              var nextStage = (lProg.stage + 1) % LETTER_STAGES.length;
-              lProg.stage = nextStage;
-              buildLowerOrder();
-              saveLettersProgress();
-              statusEl.textContent = "✓ أحسنت! انتقلت إلى مجموعة " + LETTER_STAGES[nextStage].label;
-            }else{
-              statusEl.textContent = "✓ ممتاز! " + ch + " يطابق " + ch.toLowerCase() + " (" + ar(nowTotal) + " / ٢٦)";
-            }
+            statusEl.textContent = "✓ ممتاز! " + ch + " يطابق " + ch.toLowerCase() + " (" + ar(nowTotal) + " / ٢٦)";
           }
         }else{
           lWrong = ch;
@@ -904,16 +1001,184 @@
     document.getElementById("lettersModal").classList.add("show");
   };
   document.getElementById("btnLettersReset").onclick = function(){
-    lProg = {stage:0, mastered:{}};
+    lProg = {stage:0, mastered:{}, stageRewarded:{}, masterRewarded:false};
     lSelected = null; lWrong = null;
     buildLowerOrder(); saveLettersProgress();
     document.getElementById("lettersStatus").textContent = "تمت إعادة الـ ٢٦ حرفاً — ابدأ من A–G";
     renderLettersUI();
   };
 
+  /* لعبة الكلمة وضدها: عمودان (مناسبة لعمر 7 سنوات مع لمسات أرقى) */
+  var ANTONYM_SETS = [
+    {
+      name: "المجموعة ١ • صفات يومية",
+      pairs: [
+        {w:"كبير", o:"صغير"},
+        {w:"سعيد", o:"حزين"},
+        {w:"قريب", o:"بعيد"},
+        {w:"نظيف", o:"متسخ"}
+      ]
+    },
+    {
+      name: "المجموعة ٢ • حركة ووقت",
+      pairs: [
+        {w:"سريع", o:"بطيء"},
+        {w:"نهار", o:"ليل"},
+        {w:"يفتح", o:"يغلق"},
+        {w:"يدخل", o:"يخرج"}
+      ]
+    },
+    {
+      name: "المجموعة ٣ • أرقى قليلاً لفارس",
+      pairs: [
+        {w:"شجاع", o:"جبان"},
+        {w:"واسع", o:"ضيق"},
+        {w:"ثقيل", o:"خفيف"},
+        {w:"مرتفع", o:"منخفض"}
+      ]
+    },
+    {
+      name: "المجموعة ٤ • تحدّي الأبطال",
+      pairs: [
+        {w:"ينجح", o:"يرسب"},
+        {w:"غني", o:"فقير"},
+        {w:"يكسب", o:"يخسر"},
+        {w:"صديق", o:"عدو"}
+      ]
+    }
+  ];
+  var antStageIdx = 0, antSelWord = null, antPicks = [], antGraded = false, antLeft = [], antRight = [];
+
+  function initAntRound(){
+    var setObj = ANTONYM_SETS[antStageIdx];
+    antLeft = shuffle(setObj.pairs.map(function(p, i){ return {id:i, w:p.w, o:p.o}; }));
+    antRight = shuffle(setObj.pairs.map(function(p, i){ return {id:i, o:p.o}; }));
+    antSelWord = null;
+    antPicks = [];
+    antGraded = false;
+    document.getElementById("antSetName").textContent = setObj.name + " • جائزة الجولة: +٢ نجمة ⭐";
+    document.getElementById("antStatus").textContent = "اختر كلمة من اليمين ثم طابقها بضدها في اليسار";
+    document.getElementById("btnNextAnt").style.display = "none";
+    document.getElementById("btnResetAnt").style.display = "inline-flex";
+    renderAntUI();
+  }
+
+  function renderAntUI(){
+    var wBox = document.getElementById("antWords");
+    var oBox = document.getElementById("antOpposites");
+    var progEl = document.getElementById("antProgress");
+    var gradeBtn = document.getElementById("btnGradeAnt");
+
+    progEl.textContent = ar(antPicks.length) + " / ٤";
+    gradeBtn.textContent = "📊 فرز النتائج (" + ar(antPicks.length) + " / ٤)";
+    gradeBtn.disabled = (antPicks.length < 4 || antGraded);
+
+    wBox.innerHTML = "";
+    oBox.innerHTML = "";
+
+    antLeft.forEach(function(it){
+      var picked = antPicks.some(function(p){ return p.wordId === it.id; });
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ant-item" + (picked ? " empty-slot" : "") + (antSelWord && antSelWord.id === it.id ? " sel" : "");
+      b.textContent = it.w;
+      b.disabled = picked || antGraded;
+      b.onclick = function(){
+        if(antGraded || picked) return;
+        antSelWord = it;
+        document.getElementById("antStatus").textContent = "اخترت «" + it.w + "» — ابحث عن ضدها في العمود الأيسر";
+        renderAntUI();
+      };
+      wBox.appendChild(b);
+    });
+
+    antRight.forEach(function(it){
+      var pick = antPicks.find(function(p){ return p.oppId === it.id; });
+      var b = document.createElement("button");
+      b.type = "button";
+      var cls = "ant-item";
+      var label = it.o;
+      if(pick){
+        if(!antGraded){
+          cls += " picked";
+          label = pick.wordText + " ⇄ " + it.o;
+        }else if(pick.ok){
+          cls += " ok";
+          label = pick.wordText + " ⇄ " + it.o + " ✓";
+        }else{
+          cls += " err";
+          label = pick.wordText + " ⇄ " + it.o + " ✗";
+        }
+      }
+      b.className = cls;
+      b.textContent = label;
+      b.disabled = !!pick || antGraded;
+      b.onclick = function(){
+        if(antGraded || !antSelWord || pick) return;
+        antPicks.push({
+          wordId: antSelWord.id,
+          oppId: it.id,
+          wordText: antSelWord.w,
+          oppText: it.o,
+          ok: (antSelWord.id === it.id)
+        });
+        antSelWord = null;
+        document.getElementById("antStatus").textContent =
+          antPicks.length === 4
+            ? "اكتملت التوصيلات الأربع — اضغط «فرز النتائج» للمراجعة"
+            : "تم الربط (" + ar(antPicks.length) + " / ٤)";
+        renderAntUI();
+      };
+      oBox.appendChild(b);
+    });
+  }
+
+  document.getElementById("btnAntonyms").onclick = function(){
+    closeModals();
+    initAntRound();
+    document.getElementById("antModal").classList.add("show");
+  };
+  document.getElementById("btnGradeAnt").onclick = function(){
+    if(antPicks.length < 4 || antGraded) return;
+    antGraded = true;
+    var rightCount = antPicks.filter(function(p){ return p.ok; }).length;
+    if(rightCount === 4){
+      state.stars += 2;
+      realm.rightCount += 4;
+      soundGood();
+      document.getElementById("antStatus").textContent = "✓ ممتاز يا فارس! ٤ / ٤ — حصلت على +٢ نجمة ⭐";
+      document.getElementById("antStatus").className = "msg ok";
+    }else{
+      realm.rightCount += rightCount;
+      state.lives = Math.max(1, state.lives - 1);
+      soundBad();
+      document.getElementById("antStatus").textContent = "نتيجة الفرز: " + ar(rightCount) + " / ٤ — راجع الأخطاء ثم انتقل";
+      document.getElementById("antStatus").className = "msg no";
+    }
+    saveState(); saveRealm(); renderTop();
+    document.getElementById("btnResetAnt").style.display = "none";
+    document.getElementById("btnNextAnt").style.display = "inline-flex";
+    renderAntUI();
+  };
+  document.getElementById("btnResetAnt").onclick = function(){
+    document.getElementById("antStatus").className = "msg";
+    initAntRound();
+  };
+  document.getElementById("btnNextAnt").onclick = function(){
+    antStageIdx = (antStageIdx + 1) % ANTONYM_SETS.length;
+    document.getElementById("antStatus").className = "msg";
+    initAntRound();
+  };
+  document.getElementById("btnAntLevel").onclick = function(){
+    antStageIdx = (antStageIdx + 1) % ANTONYM_SETS.length;
+    document.getElementById("antStatus").className = "msg";
+    initAntRound();
+  };
+
   window.closeModals = function(){
     document.getElementById("certModal").classList.remove("show");
     document.getElementById("lettersModal").classList.remove("show");
+    document.getElementById("antModal").classList.remove("show");
     document.getElementById("adminModal").classList.remove("show");
   };
   document.getElementById("snd").onclick = function(){
@@ -926,7 +1191,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};lProg={stage:0,mastered:{}};saveLettersProgress();saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};lProg={stage:0,mastered:{},stageRewarded:{},masterRewarded:false};saveLettersProgress();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
