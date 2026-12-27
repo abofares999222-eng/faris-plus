@@ -36,98 +36,126 @@
   body{
     margin:0;padding:12px;
     font-family:Tahoma,Arial,sans-serif;
-    background:#f4f7fb;color:#0f172a;
+    background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 38%,#fef9c3 100%);
+    color:#0f172a;
     direction:rtl;text-align:right;
-    padding-bottom:max(16px, env(safe-area-inset-bottom));
+    padding-bottom:max(18px, env(safe-area-inset-bottom));
+    min-height:100dvh;
   }
-  .wrap{max-width:780px;margin:0 auto}
+  .wrap{max-width:800px;margin:0 auto}
   .top{
-    background:linear-gradient(135deg,#0f766e,#0369a1);
-    color:#fff;border-radius:20px;padding:18px;
+    background:linear-gradient(135deg,#0f766e 0%,#0284c7 55%,#7c3aed 100%);
+    color:#fff;border-radius:24px;padding:20px;
     display:flex;flex-direction:column;gap:12px;
-    box-shadow:0 8px 20px rgba(3,105,161,.18);
+    box-shadow:0 12px 26px rgba(2,132,199,.24);
+    border:3px solid rgba(255,255,255,.35);
   }
-  .title{font-size:26px;font-weight:900;margin:0}
-  .sub{font-size:13px;font-weight:700;opacity:.95}
+  .top-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mascot{
+    width:58px;height:58px;border-radius:20px;
+    background:linear-gradient(180deg,#fef08a,#f59e0b);
+    color:#0f172a;display:grid;place-items:center;
+    font-size:28px;font-weight:900;border:3px solid #fff;
+    box-shadow:0 6px 14px rgba(15,23,42,.22);flex-shrink:0;
+  }
+  .title{font-size:26px;font-weight:900;margin:0;text-shadow:0 2px 6px rgba(15,23,42,.25)}
+  .sub{font-size:13px;font-weight:800;opacity:.98}
   .top-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .pill{
     background:#fef08a;color:#0f172a;font-weight:900;
-    padding:6px 12px;border-radius:999px;font-size:14px;
+    padding:7px 13px;border-radius:999px;font-size:14px;
     display:inline-flex;align-items:center;gap:4px;
+    border:2px solid #eab308;
   }
-  .pill.hearts{background:#fee2e2;color:#991b1b}
+  .pill.hearts{background:#ffe4e6;color:#9f1239;border-color:#fb7185}
   .btn{
-    border:none;border-radius:12px;padding:8px 14px;
+    border:2px solid transparent;border-radius:14px;padding:9px 15px;
     font-weight:900;font-size:14px;cursor:pointer;
     background:#e2e8f0;color:#0f172a;font-family:inherit;
+    box-shadow:0 3px 0 rgba(15,23,42,.12);
   }
-  .btn:disabled{opacity:.55;cursor:default}
-  .btn:active:not(:disabled){transform:scale(.97)}
-  .btn-main{background:#0369a1;color:#fff}
-  .btn-gold{background:#b45309;color:#fff}
+  .btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+  .btn:active:not(:disabled){transform:translateY(2px)}
+  .btn-main{background:linear-gradient(135deg,#0284c7,#0f766e);color:#fff}
+  .btn-gold{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff}
   .btn-dark{background:#334155;color:#fff}
-  .btn-realm{background:#ecfeff;color:#0f766e;border:2px solid #99f6e4}
-  .btn-secret{background:#fef3c7;color:#78350f;border:2px solid #f59e0b}
-  .btn-letters{background:#eef2ff;color:#3730a3;border:2px solid #a5b4fc}
-  .card{
-    background:#fff;border-radius:18px;padding:16px;margin-top:12px;
-    border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,.04);
+  .btn-letters{
+    background:linear-gradient(135deg,#eef2ff,#e0e7ff);
+    color:#312e81;border-color:#6366f1;
   }
-  .meter-box{background:#fefce8;border-color:#fde047}
-  .meter-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  .meter-title{font-size:17px;font-weight:900;color:#713f12}
+  .card{
+    background:#fff;border-radius:22px;padding:16px;margin-top:12px;
+    border:2.5px solid #cbd5e1;box-shadow:0 8px 20px rgba(15,23,42,.06);
+  }
+  .meter-box{
+    background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);
+    border-color:#f59e0b;
+  }
+  .meter-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .meter-title{font-size:18px;font-weight:900;color:#78350f}
   .dots{display:flex;gap:10px;flex-wrap:wrap}
   .dot{
-    width:42px;height:42px;border-radius:50%;
-    border:2.5px solid #92400e;display:flex;align-items:center;justify-content:center;
-    font-weight:900;font-size:17px;color:#713f12;background:#fff;
+    width:44px;height:44px;border-radius:50%;
+    border:3px solid #b45309;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:18px;color:#78350f;background:#fff;
     transition:transform .25s ease,background .25s ease,box-shadow .25s ease;
   }
   .dot.done{
-    background:#16a34a;border-color:#15803d;color:#fff;
-    box-shadow:0 4px 10px rgba(22,163,74,.25);transform:scale(1.04);
+    background:linear-gradient(180deg,#22c55e,#15803d);border-color:#14532d;color:#fff;
+    box-shadow:0 5px 12px rgba(22,163,74,.3);transform:scale(1.05);
   }
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:12px}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:12px}
   .tab{
-    border:2px solid #cbd5e1;background:#fff;color:#0f172a;
-    border-radius:14px;padding:10px 8px;font-weight:900;font-size:13px;
+    border:2.5px solid #cbd5e1;background:#fff;color:#0f172a;
+    border-radius:16px;padding:11px 8px;font-weight:900;font-size:13px;
     cursor:pointer;font-family:inherit;text-align:center;
+    box-shadow:0 3px 0 #cbd5e1;
   }
-  .tab.active{background:#0f766e;border-color:#0f766e;color:#fff}
-  .tab.ok{border-color:#16a34a;background:#dcfce7;color:#166534}
+  .tab.active{
+    background:linear-gradient(135deg,#0f766e,#0284c7);
+    border-color:#0f766e;color:#fff;box-shadow:0 3px 0 #115e59;
+  }
+  .tab.ok{border-color:#16a34a;background:#dcfce7;color:#14532d;box-shadow:0 3px 0 #86efac}
   .q-card{
-    border-radius:18px;padding:18px;border:2.5px solid #bae6fd;
+    border-radius:20px;padding:18px;border:3px solid #7dd3fc;
     background:linear-gradient(180deg,#f0f9ff 0%,#fdf4ff 100%);
     transition:background .25s,border-color .25s;
   }
-  .q-card.theme-0{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#38bdf8}
-  .q-card.theme-1{background:linear-gradient(180deg,#fdf4ff 0%,#fae8ff 100%);border-color:#c084fc}
+  .q-card.theme-0{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#0284c7}
+  .q-card.theme-1{background:linear-gradient(180deg,#fdf4ff 0%,#fae8ff 100%);border-color:#a855f7}
   .q-card.theme-2{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b}
-  .q-card.theme-3{background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%);border-color:#4ade80}
-  .q-card.theme-4{background:linear-gradient(180deg,#fff1f2 0%,#ffe4e6 100%);border-color:#fb7185}
+  .q-card.theme-3{background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%);border-color:#16a34a}
+  .q-card.theme-4{background:linear-gradient(180deg,#fff1f2 0%,#ffe4e6 100%);border-color:#e11d48}
   .q-box{text-align:center;padding:6px 0}
   .q-badge{
-    display:inline-block;padding:4px 12px;border-radius:999px;
-    font-size:12px;font-weight:900;margin-bottom:8px;
-    background:#dbeafe;color:#1e3a8a;border:1.5px solid #93c5fd;
+    display:inline-block;padding:5px 14px;border-radius:999px;
+    font-size:13px;font-weight:900;margin-bottom:8px;
+    background:#dbeafe;color:#1e3a8a;border:2px solid #60a5fa;
   }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
 
-  .daily-quote{background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:7px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#334155}
-  .faris-buddy{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid #0f766e;border-radius:999px;padding:5px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0f766e}
+  .daily-quote{
+    background:#fff;border:2px solid #93c5fd;border-radius:14px;
+    padding:8px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#1e3a8a;
+  }
+  .faris-buddy{
+    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:#fff;border:2.5px solid #0f766e;border-radius:999px;
+    padding:6px 16px;margin-bottom:10px;font-size:14px;font-weight:900;color:#0f766e;
+  }
 
-  .done-banner{background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:3px solid #16a34a;border-radius:20px;padding:24px 20px;margin:6px auto;max-width:540px;box-shadow:0 12px 26px rgba(22,163,74,.16)}
-  .done-icon{font-size:48px;line-height:1.1;margin-bottom:8px}
-  .done-title{font-size:23px;font-weight:900;color:#15803d}
-  .done-sub{font-size:14px;font-weight:700;color:#334155;margin-top:6px}
+  .done-banner{background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:3px solid #16a34a;border-radius:22px;padding:24px 20px;margin:6px auto;max-width:560px;box-shadow:0 12px 26px rgba(22,163,74,.18)}
+  .done-icon{font-size:50px;line-height:1.1;margin-bottom:8px}
+  .done-title{font-size:24px;font-weight:900;color:#15803d}
+  .done-sub{font-size:14px;font-weight:800;color:#334155;margin-top:6px}
   .done-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
   .done-chip{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:900;border:1.5px solid #cbd5e1;background:#fff;color:#475569}
   .done-chip.ok{background:#dcfce7;border-color:#16a34a;color:#166534}
   .done-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
   .btn-go-next{background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;padding:12px 22px;border-radius:14px;font-size:15px;font-weight:900;box-shadow:0 6px 14px rgba(3,105,161,.24)}
 
-  .vert-wrap{display:inline-flex;flex-direction:column;align-items:center;background:#fff;border-radius:18px;padding:14px 26px 16px;margin:6px auto 14px;box-shadow:0 6px 16px rgba(15,23,42,.08);border:2px solid #e2e8f0}
+  .vert-wrap{display:inline-flex;flex-direction:column;align-items:center;background:#fff;border-radius:20px;padding:14px 26px 16px;margin:6px auto 14px;box-shadow:0 6px 16px rgba(15,23,42,.08);border:2.5px solid #cbd5e1}
   .vert{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:40px;font-weight:900;line-height:1.25;border-bottom:4px solid #0f172a;padding:4px 14px 10px;font-variant-numeric:tabular-nums;letter-spacing:4px;min-width:146px}
   .vert-op{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
   .op-sign{min-width:34px;text-align:center;display:inline-block;font-weight:900}
@@ -219,9 +247,9 @@
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
   .msg.no{color:#b91c1c}
-  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
   .modal.show{display:flex}
-  .modal-card{background:#fff;border-radius:20px;padding:20px;max-width:620px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
+  .modal-card{background:#fff;border-radius:22px;padding:20px;max-width:640px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
   .cert{border:4px double #b45309;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#0f172a}
   .cert h2{margin:4px 0;color:#92400e;font-size:22px}
   .medals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
@@ -238,20 +266,23 @@
   .medal-badge{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:900;background:#16a34a;color:#fff}
   .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
-  .chest-box{padding:14px;border-radius:16px;border:2.5px dashed #b45309;background:#fffbeb;text-align:center;margin:10px 0}
 
-  /* لعبة الأحرف الإنجليزية: عمودان (CAPITAL و small) */
-  .letters-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;margin-top:10px}
-  .letters-col{background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:10px;display:grid;gap:8px}
+  /* لعبة الأحرف الإنجليزية: عمودان مبهجان */
+  .letters-progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .letters-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0284c7,#22c55e);transition:width .25s ease}
+  .letters-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;margin-top:8px}
+  .letters-col.upper-col{background:linear-gradient(180deg,#eff6ff,#dbeafe);border:2.5px solid #3b82f6;border-radius:18px;padding:10px;display:grid;gap:8px}
+  .letters-col.lower-col{background:linear-gradient(180deg,#fdf2f8,#fce7f3);border:2.5px solid #ec4899;border-radius:18px;padding:10px;display:grid;gap:8px}
   .letters-col h4{margin:0 0 4px;text-align:center;font-size:15px;font-weight:900;color:#0f172a}
   .l-card{
-    border:3px solid #94a3b8;background:#fff;color:#0f172a;
-    border-radius:14px;padding:12px;font-size:28px;font-weight:900;
+    border:3px solid #475569;background:#fff;color:#0f172a;
+    border-radius:15px;padding:12px;font-size:29px;font-weight:900;
     text-align:center;cursor:pointer;font-family:inherit;touch-action:manipulation;
+    box-shadow:0 3px 0 rgba(15,23,42,.12);
   }
-  .l-card.sel{border-color:#b45309;background:#fef3c7;color:#78350f}
-  .l-card.ok{border-color:#16a34a;background:#dcfce7;color:#14532d;cursor:default}
-  .l-card.err{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .l-card.sel{border-color:#d97706;background:#fef08a;color:#78350f;transform:scale(1.03)}
+  .l-card.ok{border-color:#15803d;background:#bbf7d0;color:#14532d;cursor:default;box-shadow:none}
+  .l-card.err{border-color:#dc2626;background:#fecaca;color:#991b1b}
 
   @media print{
     @page{size:A4 portrait;margin:10mm}
@@ -265,16 +296,21 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div>
-      <div class="title">الرياضيات تتحدى فارس</div>
-      <div class="sub">الأروع — ٣ فرص لكل لعبة • مقياس ٤ أيام • مملكة فارس</div>
+    <div class="top-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="mascot">⚔️</div>
+        <div>
+          <div class="title">الرياضيات تتحدى فارس</div>
+          <div class="sub">الأروع — ٣ فرص لكل لعبة • مقياس ٤ أيام • مملكة فارس</div>
+        </div>
+      </div>
+      <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
     <div class="top-pills">
       <span class="pill" id="st">⭐ ٠</span>
       <span class="pill hearts" id="hp">❤️ ٣</span>
       <span class="pill" id="dy">📅 اليوم ٠ / ٤</span>
       <span class="pill" id="qn">سؤال ١ / ٥</span>
-      <button class="btn" id="snd" type="button">🔊 الصوت: يعمل</button>
     </div>
   </div>
 
@@ -285,7 +321,6 @@
     </div>
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
-      <button class="btn btn-realm" id="btnChest" type="button">🎁 الصندوق السري</button>
       <button class="btn btn-letters" id="btnLetters" type="button">🔤 أحرف فارس (A ↔ a)</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
@@ -320,17 +355,6 @@
   </div>
 </div>
 
-<!-- نافذة الصندوق السري -->
-<div class="modal" id="realmModal">
-  <div class="modal-card">
-    <h3 id="realmTitle" style="margin:0 0 8px"></h3>
-    <div id="realmBody"></div>
-    <div class="actions" style="justify-content:center" id="realmActions">
-      <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
-    </div>
-  </div>
-</div>
-
 <!-- لعبة الأحرف الإنجليزية: عمودان -->
 <div class="modal" id="lettersModal">
   <div class="modal-card">
@@ -341,13 +365,16 @@
         <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
       </div>
     </div>
+    <div class="letters-progress">
+      <div class="letters-progress-fill" id="lettersBar"></div>
+    </div>
     <div class="msg" id="lettersStatus" style="text-align:center">اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير</div>
     <div class="letters-cols">
-      <div class="letters-col">
+      <div class="letters-col upper-col">
         <h4>CAPITAL (كبير)</h4>
         <div id="lettersUpper" style="display:grid;gap:8px"></div>
       </div>
-      <div class="letters-col">
+      <div class="letters-col lower-col">
         <h4>small (صغير)</h4>
         <div id="lettersLower" style="display:grid;gap:8px"></div>
       </div>
@@ -472,7 +499,7 @@
   var state = loadState();
 
   function loadRealm(){
-    var def = {rightCount:0,chestOpened:false,mood:"🙂",moodText:"فارس مستعد للتحدي"};
+    var def = {rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};
     try{ var r = JSON.parse(localStorage.getItem(REALM_KEY)); if(r && typeof r==="object") def = Object.assign(def,r); }catch(e){}
     return def;
   }
@@ -652,22 +679,6 @@
     right.forEach(function(it){var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.a;d.onclick=function(){if(!selL||d.classList.contains("matched"))return;var ok=selL.dataset.id===String(it.id);d.classList.add("matched");d.style.borderColor=ok?"#16a34a":"#dc2626";d.textContent=selL.textContent+" = "+it.a+(ok?" ✓":" ✗");selL.classList.add("empty-slot");selL.disabled=true;selL=null;placed++;if(ok){soundGood();state.stars++;}else{soundBad();state.lives=Math.max(1,state.lives-1);}saveState();renderTop();if(placed===4){setTimeout(function(){if(state.qIdx>=TOTAL_Q)completeCurrentGame();else{state.qIdx++;renderGame();}},900);}};cR.appendChild(d);});
   }
 
-  function openRealm(title,html,allowPrint){
-    document.getElementById("realmTitle").textContent = title;
-    document.getElementById("realmBody").innerHTML = allowPrint?("<div id='printArea'>"+html+"</div>"):html;
-    var act=document.getElementById("realmActions");act.innerHTML="";
-    if(allowPrint){var p=document.createElement("button");p.type="button";p.className="btn btn-main";p.textContent="🖨️ طباعة البطاقة";p.onclick=function(){window.print();};act.appendChild(p);}
-    var c=document.createElement("button");c.type="button";c.className="btn";c.textContent="إغلاق";c.onclick=closeModals;act.appendChild(c);
-    document.getElementById("realmModal").classList.add("show");
-  }
-
-  document.getElementById("btnChest").onclick = function(){
-    var need=15, ok=state.stars>=need;
-    openRealm("🎁 الصندوق السري", "<div class='chest-box'><div style='font-size:40px'>"+(realm.chestOpened||ok?"🎁":"🔒")+"</div><p style='font-weight:900'>"+(ok?"المفتاح الذهبي جاهز! رسالة خاصة لفارس: بطل الحساب في مملكة الأرقام.":"اجمع "+ar(need)+" نجوم لفتح الصندوق (لديك "+ar(state.stars)+").")+"</p>"+(ok&&!realm.chestOpened?"<button type='button' class='btn btn-gold' id='btnOpenChest'>فتح الصندوق (+٣ نجوم)</button>":"")+"</div>", false);
-    var b=document.getElementById("btnOpenChest");
-    if(b) b.onclick=function(){realm.chestOpened=true;state.stars+=3;saveRealm();saveState();renderTop();closeModals();};
-  };
-
   /* منطق لعبة الأحرف الإنجليزية (عمودان) */
   var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   var lRound = [], lSelected = null, lMatched = {}, lWrong = null;
@@ -688,7 +699,11 @@
   function renderLettersRound(){
     var upperBox = document.getElementById("lettersUpper");
     var lowerBox = document.getElementById("lettersLower");
+    var bar = document.getElementById("lettersBar");
     upperBox.innerHTML = ""; lowerBox.innerHTML = "";
+
+    var doneCount = Object.keys(lMatched).length;
+    bar.style.width = Math.round((doneCount / Math.max(1, lRound.length)) * 100) + "%";
 
     lRound.forEach(function(ch){
       var b = document.createElement("button");
@@ -719,8 +734,8 @@
         if(lSelected === ch){
           lMatched[ch] = true; lSelected = null; lWrong = null;
           speakEn(ch); soundGood();
-          var doneCount = Object.keys(lMatched).length;
-          if(doneCount === lRound.length){
+          var nowDone = Object.keys(lMatched).length;
+          if(nowDone === lRound.length){
             state.stars += 1; realm.rightCount += 1;
             saveState(); saveRealm(); renderTop();
             document.getElementById("lettersStatus").textContent = "✓ كفو يا فارس! أكملت الجولة وحصلت على نجمة ⭐";
@@ -748,7 +763,6 @@
 
   window.closeModals = function(){
     document.getElementById("certModal").classList.remove("show");
-    document.getElementById("realmModal").classList.remove("show");
     document.getElementById("lettersModal").classList.remove("show");
     document.getElementById("adminModal").classList.remove("show");
   };
@@ -762,7 +776,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,chestOpened:false,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🌟",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
