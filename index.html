@@ -67,6 +67,7 @@
   .btn-gold{background:#b45309;color:#fff}
   .btn-dark{background:#334155;color:#fff}
   .btn-realm{background:#ecfeff;color:#0f766e;border:2px solid #99f6e4}
+  .btn-secret{background:#fef3c7;color:#78350f;border:2px solid #f59e0b}
   .card{
     background:#fff;border-radius:18px;padding:16px;margin-top:12px;
     border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,.04);
@@ -112,6 +113,10 @@
   }
   .q-prompt{font-size:20px;font-weight:900;margin-bottom:14px;color:#0f172a}
 
+  .daily-quote{
+    background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;
+    padding:7px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#334155;
+  }
   .faris-buddy{
     display:inline-flex;align-items:center;gap:8px;
     background:#fff;border:2px solid #0f766e;border-radius:999px;
@@ -365,6 +370,8 @@
   .modal-card{background:#fff;border-radius:20px;padding:20px;max-width:620px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
   .cert{border:4px double #b45309;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#0f172a}
   .cert h2{margin:4px 0;color:#92400e;font-size:22px}
+  .hero-card{border:4px solid #0f766e;border-radius:18px;padding:20px;text-align:center;background:linear-gradient(180deg,#ecfeff 0%,#f0fdf4 100%);color:#0f172a}
+  .hero-card h2{margin:6px 0;color:#0f766e;font-size:24px;font-weight:900}
   .medals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
   .medal-card{border-radius:14px;padding:12px 10px;border:2.5px solid #cbd5e1;background:#fff;text-align:center}
   .medal-card.m-1{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7)}
@@ -419,8 +426,10 @@
     </div>
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
+      <button class="btn btn-realm" id="btnHero" type="button">🎖️ بطل اليوم</button>
       <button class="btn btn-realm" id="btnMap" type="button">🗺️ خريطة المملكة</button>
       <button class="btn btn-realm" id="btnChest" type="button">🎁 الصندوق السري</button>
+      <button class="btn btn-secret" id="btnSecret" type="button">🗝️ غرفة الأسرار</button>
       <button class="btn btn-realm" id="btnMuseum" type="button">🏛️ المتحف</button>
       <button class="btn btn-realm" id="btnIntel" type="button">📊 لوحة الذكاء</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
@@ -456,12 +465,12 @@
   </div>
 </div>
 
-<!-- نافذة مملكة فارس (الخريطة / الصندوق / المتحف / لوحة الذكاء) -->
+<!-- نافذة مملكة فارس (الخريطة / الصندوق / المتحف / لوحة الذكاء / بطل اليوم / الأسرار) -->
 <div class="modal" id="realmModal">
   <div class="modal-card">
     <h3 id="realmTitle" style="margin:0 0 8px"></h3>
     <div id="realmBody"></div>
-    <div class="actions" style="justify-content:center">
+    <div class="actions" style="justify-content:center" id="realmActions">
       <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
     </div>
   </div>
@@ -504,6 +513,12 @@
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
+  var DAILY_QUOTES = [
+    "رسالة اليوم: كل رقم يقترب بك من تاج مملكة فارس.",
+    "رسالة اليوم: هدوء التركيز يفتح أصعب الأبواب.",
+    "رسالة اليوم: خطوة صغيرة في الحساب تصنع بطلاً كبيراً.",
+    "رسالة اليوم: أتمّ التحدي واحتفل بإنجازك اليومي."
+  ];
   var MEDALS = [
     {day:1, icon:"💛", title:"وسام حب الوالد", tip:"انطلاقة رائعة في اليوم الأول", cls:"m-1"},
     {day:2, icon:"🎯", title:"وسام بطل التركيز", tip:"هدوء ودقة في قراءة المسائل", cls:"m-2"},
@@ -616,7 +631,7 @@
   var state = loadState();
 
   function loadRealm(){
-    var def = {rightCount:0, chestOpened:false, mood:"🙂", moodText:"فارس مستعد للتحدي"};
+    var def = {rightCount:0, chestOpened:false, secretDone:false, mood:"🙂", moodText:"فارس مستعد للتحدي"};
     try{
       var r = JSON.parse(localStorage.getItem(REALM_KEY));
       if(r && typeof r === "object") def = Object.assign(def, r);
@@ -628,6 +643,7 @@
 
   var qToneStep = 0;
   var lastTheme = -1;
+  var lastCompletion = null;
 
   function saveState(){
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
@@ -798,9 +814,75 @@
     return null;
   }
 
+  function renderCompletionBanner(info){
+    var chipsHtml = GAMES.map(function(g){
+      var isOk = info.allDone ? true : !!info.chips[g.id];
+      return "<span class='done-chip" + (isOk ? " ok" : "") + "'>" + (isOk ? "✓ " : "") + g.name + "</span>";
+    }).join("");
+
+    var box = document.getElementById("game");
+    if(!box) return;
+    box.innerHTML =
+      "<div class='done-banner'>" +
+        "<div class='done-icon'>🏅</div>" +
+        "<div class='done-title'>" + info.bannerText + "</div>" +
+        "<div class='done-sub'>" + info.extraSub + "</div>" +
+        "<div class='done-chips'>" + chipsHtml + "</div>" +
+        "<div class='done-actions' id='doneActions'></div>" +
+      "</div>";
+
+    var act = document.getElementById("doneActions");
+    var replayBtn = document.createElement("button");
+    replayBtn.type = "button";
+    replayBtn.className = "btn";
+    replayBtn.textContent = "🔁 أعد مشاهدة الإنجاز";
+    replayBtn.onclick = function(){ renderCompletionBanner(info); };
+    act.appendChild(replayBtn);
+
+    if(info.allDone){
+      var certBtn = document.createElement("button");
+      certBtn.type = "button";
+      certBtn.className = "btn btn-gold";
+      certBtn.textContent = "🏆 فتح بطاقة الأوسمة الأربعة";
+      certBtn.onclick = function(){ document.getElementById("btnCard").click(); };
+      act.appendChild(certBtn);
+
+      var freshBtn = document.createElement("button");
+      freshBtn.type = "button";
+      freshBtn.className = "btn btn-go-next";
+      freshBtn.textContent = "➡️ بدء جولة جديدة من الجمع الرأسي";
+      freshBtn.onclick = function(){
+        state.curGame = "add";
+        state.qIdx = 1;
+        state.lives = 3;
+        setMsg("", "");
+        saveState();
+        renderTop();
+        renderGame();
+      };
+      act.appendChild(freshBtn);
+    }else if(info.nextPending){
+      var nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn btn-go-next";
+      nextBtn.textContent = "➡️ الانتقال إلى: " + info.nextPending.name;
+      nextBtn.onclick = function(){
+        state.curGame = info.nextPending.id;
+        state.qIdx = 1;
+        state.lives = 3;
+        setMsg("", "");
+        saveState();
+        renderTop();
+        renderGame();
+      };
+      act.appendChild(nextBtn);
+    }
+  }
+
   function completeCurrentGame(){
     var completedId = state.curGame;
     state.doneToday[completedId] = true;
+    var snapshotChips = Object.assign({}, state.doneToday);
     var allDone = GAMES.every(function(g){ return !!state.doneToday[g.id]; });
     var bannerText = getCompletionMessage(completedId);
     var nextPending = findNextPendingGame(completedId);
@@ -822,66 +904,22 @@
     saveState();
     renderTop();
 
-    var chipsHtml = GAMES.map(function(g){
-      var isOk = allDone ? true : !!state.doneToday[g.id];
-      return "<span class='done-chip" + (isOk ? " ok" : "") + "'>" + (isOk ? "✓ " : "") + g.name + "</span>";
-    }).join("");
-
-    var box = document.getElementById("game");
-    if(box){
-      box.innerHTML =
-        "<div class='done-banner'>" +
-          "<div class='done-icon'>🏅</div>" +
-          "<div class='done-title'>" + bannerText + "</div>" +
-          "<div class='done-sub'>" + extraSub + "</div>" +
-          "<div class='done-chips'>" + chipsHtml + "</div>" +
-          "<div class='done-actions' id='doneActions'></div>" +
-        "</div>";
-
-      var act = document.getElementById("doneActions");
-      if(allDone){
-        var certBtn = document.createElement("button");
-        certBtn.type = "button";
-        certBtn.className = "btn btn-gold";
-        certBtn.textContent = "🏆 فتح بطاقة الأوسمة الأربعة";
-        certBtn.onclick = function(){ document.getElementById("btnCard").click(); };
-        act.appendChild(certBtn);
-
-        var freshBtn = document.createElement("button");
-        freshBtn.type = "button";
-        freshBtn.className = "btn btn-go-next";
-        freshBtn.textContent = "➡️ بدء جولة جديدة من الجمع الرأسي";
-        freshBtn.onclick = function(){
-          state.curGame = "add";
-          state.qIdx = 1;
-          state.lives = 3;
-          setMsg("", "");
-          saveState();
-          renderTop();
-          renderGame();
-        };
-        act.appendChild(freshBtn);
-      }else if(nextPending){
-        var nextBtn = document.createElement("button");
-        nextBtn.type = "button";
-        nextBtn.className = "btn btn-go-next";
-        nextBtn.textContent = "➡️ الانتقال إلى: " + nextPending.name;
-        nextBtn.onclick = function(){
-          state.curGame = nextPending.id;
-          state.qIdx = 1;
-          state.lives = 3;
-          setMsg("", "");
-          saveState();
-          renderTop();
-          renderGame();
-        };
-        act.appendChild(nextBtn);
-      }
-    }
+    lastCompletion = {
+      bannerText: bannerText,
+      extraSub: extraSub,
+      allDone: allDone,
+      chips: snapshotChips,
+      nextPending: nextPending
+    };
+    renderCompletionBanner(lastCompletion);
   }
 
   function buddyHtml(){
-    return "<div class='faris-buddy'><span>" + realm.mood + "</span><span>" + realm.moodText + "</span></div>";
+    var quote = DAILY_QUOTES[state.days % DAILY_QUOTES.length];
+    return (
+      "<div class='daily-quote'>" + quote + "</div>" +
+      "<div class='faris-buddy'><span>" + realm.mood + "</span><span>" + realm.moodText + "</span></div>"
+    );
   }
 
   function renderGame(){
@@ -1363,11 +1401,36 @@
     renderRound();
   }
 
-  function openRealm(title, html){
+  function openRealm(title, html, allowPrint){
     document.getElementById("realmTitle").textContent = title;
-    document.getElementById("realmBody").innerHTML = html;
+    document.getElementById("realmBody").innerHTML = allowPrint ? ("<div id='printArea'>" + html + "</div>") : html;
+    var act = document.getElementById("realmActions");
+    act.innerHTML = "";
+    if(allowPrint){
+      var pBtn = document.createElement("button");
+      pBtn.type = "button"; pBtn.className = "btn btn-main"; pBtn.textContent = "🖨️ طباعة البطاقة";
+      pBtn.onclick = function(){ window.print(); };
+      act.appendChild(pBtn);
+    }
+    var cBtn = document.createElement("button");
+    cBtn.type = "button"; cBtn.className = "btn"; cBtn.textContent = "إغلاق";
+    cBtn.onclick = closeModals;
+    act.appendChild(cBtn);
     document.getElementById("realmModal").classList.add("show");
   }
+
+  document.getElementById("btnHero").onclick = function(){
+    var medalTitle = state.days > 0 ? MEDALS[Math.min(state.days, MAX_DAYS) - 1].title : "فارس الحساب الصاعد";
+    var html =
+      "<div class='hero-card'>" +
+        "<div style='font-size:40px'>🎖️</div>" +
+        "<h2>بطاقة بطل اليوم — فارس</h2>" +
+        "<p style='font-size:18px;font-weight:900;margin:8px 0'>النجوم: " + ar(state.stars) + " • الأيام المكتملة: " + ar(state.days) + " / ٤</p>" +
+        "<p style='font-size:14px;font-weight:800;color:#334155'>الوسام الحالي: " + medalTitle + "</p>" +
+        "<p style='font-size:12px;color:#475569;margin-top:8px'>التاريخ: " + new Date().toLocaleDateString("ar-SA") + "</p>" +
+      "</div>";
+    openRealm("🎖️ بطاقة بطل اليوم", html, true);
+  };
 
   document.getElementById("btnMap").onclick = function(){
     var names = ["جزيرة البداية", "جزيرة التركيز", "جزيرة الأرقام", "جزيرة التاج"];
@@ -1375,15 +1438,48 @@
       var lit = state.days >= (idx + 1);
       return "<div class='island-card" + (lit ? " lit" : "") + "'><div style='font-size:26px'>" + (lit ? "🏝️✨" : "🏝️") + "</div><strong>" + n + "</strong><div class='sub-note'>" + (lit ? "مكتمل ✓" : "اليوم " + ar(idx + 1)) + "</div></div>";
     }).join("") + "</div>";
-    openRealm("🗺️ خريطة مملكة فارس", html);
+    openRealm("🗺️ خريطة مملكة فارس", html, false);
   };
 
   document.getElementById("btnChest").onclick = function(){
     var need = 15, ok = state.stars >= need;
     var html = "<div class='chest-box'><div style='font-size:40px'>" + (realm.chestOpened || ok ? "🎁" : "🔒") + "</div><p style='font-weight:900'>" + (ok ? "المفتاح الذهبي جاهز! رسالة خاصة لفارس: بطل الحساب في مملكة الأرقام." : "اجمع " + ar(need) + " نجوم لفتح الصندوق (لديك الآن " + ar(state.stars) + ").") + "</p>" + (ok && !realm.chestOpened ? "<button type='button' class='btn btn-gold' id='btnOpenChest'>فتح الصندوق (+٣ نجوم)</button>" : "") + "</div>";
-    openRealm("🎁 الصندوق السري", html);
+    openRealm("🎁 الصندوق السري", html, false);
     var b = document.getElementById("btnOpenChest");
     if(b){ b.onclick = function(){ realm.chestOpened = true; state.stars += 3; saveRealm(); saveState(); renderTop(); closeModals(); }; }
+  };
+
+  document.getElementById("btnSecret").onclick = function(){
+    var need = 25, unlocked = state.stars >= need || realm.secretDone;
+    var secretAns = 18;
+    var html =
+      "<div class='chest-box'>" +
+        "<div style='font-size:38px'>" + (unlocked ? "🗝️" : "🔒") + "</div>" +
+        "<p style='font-weight:900'>" + (unlocked ? "مرحباً بك في غرفة الأسرار! لغز البوابة: ما ناتج ٩ + ٩؟" : "اجمع " + ar(need) + " نجماً للحصول على المفتاح الذهبي (لديك الآن " + ar(state.stars) + ").") + "</p>" +
+        (unlocked && !realm.secretDone ?
+          "<div class='actions' style='justify-content:center'>" +
+            "<button type='button' class='btn btn-main' id='sAns16'>١٦</button>" +
+            "<button type='button' class='btn btn-gold' id='sAns18'>١٨</button>" +
+            "<button type='button' class='btn btn-main' id='sAns20'>٢٠</button>" +
+          "</div><div class='msg' id='secretMsg'></div>"
+          : (realm.secretDone ? "<div class='msg ok'>✓ تم فتح غرفة الأسرار وحفظ مكافأتها!</div>" : "")) +
+      "</div>";
+    openRealm("🗝️ أسرار مملكة فارس", html, false);
+    var sBtn = document.getElementById("sAns18");
+    if(sBtn){
+      sBtn.onclick = function(){
+        realm.secretDone = true; state.stars += 5; saveRealm(); saveState(); renderTop();
+        document.getElementById("secretMsg").textContent = "✓ أحسنت! +٥ نجوم إضافية";
+        document.getElementById("secretMsg").className = "msg ok";
+      };
+    }
+    ["sAns16","sAns20"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.onclick = function(){
+        document.getElementById("secretMsg").textContent = "✗ جرّب مرة أخرى";
+        document.getElementById("secretMsg").className = "msg no";
+      };
+    });
   };
 
   document.getElementById("btnMuseum").onclick = function(){
@@ -1391,12 +1487,12 @@
       var ok = state.days >= m.day;
       return "<div class='medal-card " + m.cls + (ok ? "" : " locked") + "'><div class='medal-icon'>" + m.icon + "</div><div class='medal-name'>" + m.title + "</div><span class='medal-badge'>" + (ok ? "مكتسب" : "قادم") + "</span></div>";
     }).join("") + "</div>";
-    openRealm("🏛️ متحف إنجازات فارس", html);
+    openRealm("🏛️ متحف إنجازات فارس", html, false);
   };
 
   document.getElementById("btnIntel").onclick = function(){
     var html = "<div class='intel-grid'><div class='intel-stat'><strong>" + ar(realm.rightCount) + "</strong><div class='sub-note'>إجابات صحيحة</div></div><div class='intel-stat'><strong>" + ar(state.stars) + "</strong><div class='sub-note'>مجموع النجوم</div></div><div class='intel-stat'><strong>" + ar(state.days) + " / ٤</strong><div class='sub-note'>أيام مكتملة</div></div><div class='intel-stat'><strong>" + ar(state.archive.length) + "</strong><div class='sub-note'>سجلات الأرشيف</div></div></div>";
-    openRealm("📊 لوحة ذكاء فارس", html);
+    openRealm("📊 لوحة ذكاء فارس", html, false);
   };
 
   window.closeModals = function(){
