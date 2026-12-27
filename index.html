@@ -213,11 +213,39 @@
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  .cols-wrap{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px 0}
-  .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:270px}
-  .c-item{padding:12px 12px;border-radius:14px;border:3px solid #cbd5e1;font-size:18px;font-weight:900;cursor:pointer;background:#fff;min-height:56px;display:flex;align-items:center;justify-content:center;font-family:inherit;color:#0f172a}
-  .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f766e}
-  .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08);border-width:3.5px}
+  /* استعادة تصميم لعبة العمودان السابق بدقة */
+  .cols-wrap{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    max-width:660px;
+    margin:12px auto 0;
+    direction:ltr;
+  }
+  .col-grid{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-width:0;
+  }
+  .c-item{
+    width:100%;
+    min-height:54px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:2.5px solid #cbd5e1;
+    background:#fff;
+    color:#0f172a;
+    font-size:18px;
+    font-weight:900;
+    cursor:pointer;
+    font-family:inherit;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .c-item.sel{transform:scale(1.02);box-shadow:0 0 0 3px #0f766e}
+  .c-item.matched{cursor:default;border-width:3px;box-shadow:0 4px 10px rgba(15,23,42,.08)}
   .c-item.empty-slot{background:rgba(255,255,255,.35)!important;border:2.5px dashed #94a3b8!important;color:transparent!important;cursor:default;pointer-events:none;box-shadow:none}
 
   .book-table{display:grid;grid-template-columns:1fr 1.25fr;max-width:660px;margin:10px auto;border:3px solid #1f2937;background:#fff;border-radius:12px;overflow:hidden}
