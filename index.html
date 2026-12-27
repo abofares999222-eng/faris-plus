@@ -68,7 +68,7 @@
   .btn-dark{background:#334155;color:#fff}
   .btn-realm{background:#ecfeff;color:#0f766e;border:2px solid #99f6e4}
   .btn-secret{background:#fef3c7;color:#78350f;border:2px solid #f59e0b}
-  .btn-shop{background:#f0fdf4;color:#14532d;border:2px solid #86efac}
+  .btn-letters{background:#eef2ff;color:#3730a3;border:2px solid #a5b4fc}
   .card{
     background:#fff;border-radius:18px;padding:16px;margin-top:12px;
     border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,.04);
@@ -116,7 +116,6 @@
 
   .daily-quote{background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:7px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#334155}
   .faris-buddy{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid #0f766e;border-radius:999px;padding:5px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0f766e}
-  .gear-tag{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
 
   .done-banner{background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:3px solid #16a34a;border-radius:20px;padding:24px 20px;margin:6px auto;max-width:540px;box-shadow:0 12px 26px rgba(22,163,74,.16)}
   .done-icon{font-size:48px;line-height:1.1;margin-bottom:8px}
@@ -225,8 +224,6 @@
   .modal-card{background:#fff;border-radius:20px;padding:20px;max-width:620px;width:100%;border:3px solid #0f172a;max-height:92vh;overflow:auto}
   .cert{border:4px double #b45309;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#0f172a}
   .cert h2{margin:4px 0;color:#92400e;font-size:22px}
-  .hero-card{border:4px solid #0f766e;border-radius:18px;padding:20px;text-align:center;background:linear-gradient(180deg,#ecfeff 0%,#f0fdf4 100%);color:#0f172a}
-  .hero-card h2{margin:6px 0;color:#0f766e;font-size:24px;font-weight:900}
   .medals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
   .medal-card{border-radius:14px;padding:12px 10px;border:2.5px solid #cbd5e1;background:#fff;text-align:center}
   .medal-card.m-1{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7)}
@@ -241,24 +238,20 @@
   .medal-badge{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:900;background:#16a34a;color:#fff}
   .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
-
-  .map-route{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
-  .island-tile{padding:12px;border-radius:16px;border:2.5px solid #cbd5e1;background:#f0f9ff;text-align:center;cursor:pointer;font-family:inherit}
-  .island-tile.unlocked{border-color:#0284c7;background:#e0f2fe}
-  .island-tile.cleared{border-color:#16a34a;background:#f0fdf4}
-  .island-tile.locked{opacity:.65;background:#f1f5f9;cursor:default}
-  .quest-panel{padding:14px;border-radius:16px;border:2.5px solid #0f766e;background:#f8fafc;text-align:center;margin-top:10px}
-  .quest-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
   .chest-box{padding:14px;border-radius:16px;border:2.5px dashed #b45309;background:#fffbeb;text-align:center;margin:10px 0}
-  .intel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-  .intel-stat{padding:10px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;text-align:center}
 
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
-  .shop-item{border:2px solid #cbd5e1;border-radius:16px;padding:12px;background:#f8fafc;text-align:center;display:flex;flex-direction:column;gap:6px}
-  .shop-item.owned{border-color:#0284c7;background:#f0f9ff}
-  .shop-item.equipped{border-color:#16a34a;background:#f0fdf4}
-  .shop-icon{font-size:32px}
-  .shop-price{font-size:13px;font-weight:900;color:#b45309}
+  /* لعبة الأحرف الإنجليزية: عمودان (CAPITAL و small) */
+  .letters-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;margin-top:10px}
+  .letters-col{background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:10px;display:grid;gap:8px}
+  .letters-col h4{margin:0 0 4px;text-align:center;font-size:15px;font-weight:900;color:#0f172a}
+  .l-card{
+    border:3px solid #94a3b8;background:#fff;color:#0f172a;
+    border-radius:14px;padding:12px;font-size:28px;font-weight:900;
+    text-align:center;cursor:pointer;font-family:inherit;touch-action:manipulation;
+  }
+  .l-card.sel{border-color:#b45309;background:#fef3c7;color:#78350f}
+  .l-card.ok{border-color:#16a34a;background:#dcfce7;color:#14532d;cursor:default}
+  .l-card.err{border-color:#dc2626;background:#fee2e2;color:#991b1b}
 
   @media print{
     @page{size:A4 portrait;margin:10mm}
@@ -292,13 +285,8 @@
     </div>
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
-      <button class="btn btn-shop" id="btnShop" type="button">🛍️ خزينة الفارس</button>
-      <button class="btn btn-realm" id="btnHero" type="button">🎖️ بطل اليوم</button>
-      <button class="btn btn-realm" id="btnMap" type="button">🗺️ مغامرة الخريطة</button>
       <button class="btn btn-realm" id="btnChest" type="button">🎁 الصندوق السري</button>
-      <button class="btn btn-secret" id="btnSecret" type="button">🗝️ غرفة الأسرار</button>
-      <button class="btn btn-realm" id="btnMuseum" type="button">🏛️ المتحف</button>
-      <button class="btn btn-realm" id="btnIntel" type="button">📊 لوحة الذكاء</button>
+      <button class="btn btn-letters" id="btnLetters" type="button">🔤 أحرف فارس (A ↔ a)</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
   </div>
@@ -332,13 +320,37 @@
   </div>
 </div>
 
-<!-- نافذة مملكة فارس -->
+<!-- نافذة الصندوق السري -->
 <div class="modal" id="realmModal">
   <div class="modal-card">
     <h3 id="realmTitle" style="margin:0 0 8px"></h3>
     <div id="realmBody"></div>
     <div class="actions" style="justify-content:center" id="realmActions">
       <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- لعبة الأحرف الإنجليزية: عمودان -->
+<div class="modal" id="lettersModal">
+  <div class="modal-card">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+      <h3 style="margin:0">🔤 جسر الأحرف لفارس (CAPITAL ↔ small)</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gold" id="btnLettersNext" type="button">جولة جديدة</button>
+        <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="msg" id="lettersStatus" style="text-align:center">اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير</div>
+    <div class="letters-cols">
+      <div class="letters-col">
+        <h4>CAPITAL (كبير)</h4>
+        <div id="lettersUpper" style="display:grid;gap:8px"></div>
+      </div>
+      <div class="letters-col">
+        <h4>small (صغير)</h4>
+        <div id="lettersLower" style="display:grid;gap:8px"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -385,18 +397,6 @@
     "رسالة اليوم: هدوء التركيز يفتح أصعب الأبواب.",
     "رسالة اليوم: خطوة صغيرة في الحساب تصنع بطلاً كبيراً.",
     "رسالة اليوم: أتمّ التحدي واحتفل بإنجازك اليومي."
-  ];
-  var ISLAND_QUESTS = [
-    {id:0, name:"جزيرة البداية", icon:"🏝️", clue:"مهمة الجمع السريع", q:"ما ناتج ١٢ + ٧ ؟", ans:19, opts:[17,19,21], reward:2},
-    {id:1, name:"جزيرة التركيز", icon:"🧭", clue:"مهمة القيمة المنزلية", q:"ما قيمة الرقم ٦ في العدد ٦٤ ؟", ans:60, opts:[6,16,60], reward:2},
-    {id:2, name:"جزيرة الأرقام", icon:"⛰️", clue:"مهمة الطرح الذكي", q:"ما ناتج ٣٥ − ١٠ ؟", ans:25, opts:[15,25,45], reward:3},
-    {id:3, name:"جزيرة التاج", icon:"👑", clue:"مهمة النقود والكنز", q:"كم ريالاً في ورقتي ٢٠ و١٠ ؟", ans:30, opts:[20,30,50], reward:4}
-  ];
-  var SHOP_ITEMS = [
-    {id:"helm_star",  cat:"خوذة",  name:"خوذة النجم الفضي",   icon:"🪖", price:6},
-    {id:"cloak_oasis",cat:"عباءة", name:"عباءة الواحة الخضراء",icon:"🧥", price:10},
-    {id:"wand_mult",  cat:"أداة",  name:"صولجان الضرب الذهبي",icon:"🪄", price:15},
-    {id:"aura_spark", cat:"هالة",  name:"شعلة التركيز الملكية",icon:"✨", price:22}
   ];
   var MEDALS = [
     {day:1, icon:"💛", title:"وسام حب الوالد", tip:"انطلاقة رائعة في اليوم الأول", cls:"m-1"},
@@ -472,10 +472,8 @@
   var state = loadState();
 
   function loadRealm(){
-    var def = {rightCount:0,chestOpened:false,secretDone:false,clearedIslands:[],activeIsland:0,ownedItems:[],equipped:null,mood:"🙂",moodText:"فارس مستعد للتحدي"};
+    var def = {rightCount:0,chestOpened:false,mood:"🙂",moodText:"فارس مستعد للتحدي"};
     try{ var r = JSON.parse(localStorage.getItem(REALM_KEY)); if(r && typeof r==="object") def = Object.assign(def,r); }catch(e){}
-    if(!Array.isArray(def.clearedIslands)) def.clearedIslands = [];
-    if(!Array.isArray(def.ownedItems)) def.ownedItems = [];
     return def;
   }
   var realm = loadRealm();
@@ -581,9 +579,7 @@
   }
 
   function buddyHtml(){
-    var eq = SHOP_ITEMS.find(function(x){return x.id===realm.equipped;});
-    var gearHtml = eq ? "<span class='gear-tag'>" + eq.icon + " " + eq.name + "</span>" : "";
-    return "<div class='daily-quote'>"+DAILY_QUOTES[state.days%DAILY_QUOTES.length]+"</div><div class='faris-buddy'><span>"+realm.mood+"</span><span>"+realm.moodText+"</span>"+gearHtml+"</div>";
+    return "<div class='daily-quote'>"+DAILY_QUOTES[state.days%DAILY_QUOTES.length]+"</div><div class='faris-buddy'><span>"+realm.mood+"</span><span>"+realm.moodText+"</span></div>";
   }
 
   function renderGame(){
@@ -665,79 +661,6 @@
     document.getElementById("realmModal").classList.add("show");
   }
 
-  function renderShop(){
-    var html =
-      "<div style='font-weight:900;margin-bottom:8px'>رصيدك الحالي: ⭐ " + ar(state.stars) + "</div>" +
-      "<div class='shop-grid'>" + SHOP_ITEMS.map(function(it){
-        var owned = realm.ownedItems.indexOf(it.id) !== -1;
-        var eq = realm.equipped === it.id;
-        var cls = eq ? "equipped" : (owned ? "owned" : "");
-        var btnHtml = eq
-          ? "<button type='button' class='btn' disabled>✓ مجهّز حالياً</button>"
-          : (owned
-              ? "<button type='button' class='btn btn-main shop-eq' data-id='"+it.id+"'>تجهيز</button>"
-              : "<button type='button' class='btn btn-gold shop-buy' data-id='"+it.id+"' "+(state.stars<it.price?"disabled":"")+">شراء ("+ar(it.price)+" ⭐)</button>");
-        return "<div class='shop-item "+cls+"'><div class='shop-icon'>"+it.icon+"</div><strong>"+it.name+"</strong><span class='sub-note'>"+it.cat+"</span><div class='shop-price'>"+ar(it.price)+" نجوم</div>"+btnHtml+"</div>";
-      }).join("") + "</div><div class='msg' id='shopMsg'></div>";
-
-    openRealm("🛍️ خزينة الفارس الملكية", html, false);
-
-    document.querySelectorAll(".shop-buy").forEach(function(btn){
-      btn.onclick = function(){
-        var id = btn.getAttribute("data-id");
-        var item = SHOP_ITEMS.find(function(x){return x.id===id;});
-        if(!item || realm.ownedItems.indexOf(id)!==-1 || state.stars<item.price) return;
-        state.stars -= item.price;
-        realm.ownedItems.push(id);
-        realm.equipped = id;
-        saveState(); saveRealm(); renderTop(); renderGame(); soundGood();
-        renderShop();
-      };
-    });
-    document.querySelectorAll(".shop-eq").forEach(function(btn){
-      btn.onclick = function(){
-        realm.equipped = btn.getAttribute("data-id");
-        saveRealm(); renderGame(); renderShop();
-      };
-    });
-  }
-
-  document.getElementById("btnShop").onclick = renderShop;
-
-  function renderMapAdventure(){
-    var tiles = ISLAND_QUESTS.map(function(q){
-      var cleared = realm.clearedIslands.indexOf(q.id) !== -1;
-      var unlocked = (q.id === 0) || (realm.clearedIslands.indexOf(q.id - 1) !== -1);
-      var cls = cleared ? "cleared" : (unlocked ? "unlocked" : "locked");
-      return "<button type='button' class='island-tile "+cls+"' data-id='"+q.id+"' "+(unlocked?"":"disabled")+"><div style='font-size:26px'>"+(cleared?"🏝️✨":(unlocked?q.icon:"🔒"))+"</div><strong>"+q.name+"</strong><div class='sub-note'>"+(cleared?"مفتوحة ومكتملة ✓":(unlocked?q.clue:"أكمل الجزيرة السابقة"))+"</div></button>";
-    }).join("");
-    var curQ = ISLAND_QUESTS[realm.activeIsland] || ISLAND_QUESTS[0];
-    var isCleared = realm.clearedIslands.indexOf(curQ.id) !== -1;
-    var choices = curQ.opts.map(function(v){ return "<button type='button' class='btn btn-main q-choice' data-v='"+v+"'>"+ar(v)+"</button>"; }).join("");
-    var html = "<div class='map-route'>"+tiles+"</div><div class='quest-panel'><div class='q-badge'>"+curQ.name+" • "+curQ.clue+"</div><div style='font-size:18px;font-weight:900'>"+curQ.q+"</div>"+(isCleared?"<div class='msg ok'>✓ تم إنجاز هذه الجزيرة وفتح المسار التالي!</div>":"<div class='quest-choices'>"+choices+"</div><div class='msg' id='questMsg'></div>")+"</div>";
-    openRealm("🗺️ مغامرة خريطة مملكة فارس", html, false);
-    document.querySelectorAll(".island-tile:not([disabled])").forEach(function(t){t.onclick=function(){realm.activeIsland=Number(t.getAttribute("data-id"));saveRealm();renderMapAdventure();};});
-    document.querySelectorAll(".q-choice").forEach(function(btn){
-      btn.onclick=function(){
-        var v=Number(btn.getAttribute("data-v")), msg=document.getElementById("questMsg");
-        if(v===curQ.ans){
-          if(realm.clearedIslands.indexOf(curQ.id)===-1) realm.clearedIslands.push(curQ.id);
-          realm.activeIsland=Math.min(ISLAND_QUESTS.length-1,curQ.id+1); state.stars+=curQ.reward;
-          saveRealm(); saveState(); renderTop(); soundGood();
-          msg.textContent="✓ أحسنت! +"+ar(curQ.reward)+" نجوم"; msg.className="msg ok";
-          setTimeout(renderMapAdventure,750);
-        }else{ soundBad(); msg.textContent="✗ جرّب مرة أخرى"; msg.className="msg no"; }
-      };
-    });
-  }
-
-  document.getElementById("btnMap").onclick = renderMapAdventure;
-
-  document.getElementById("btnHero").onclick = function(){
-    var medalTitle = state.days>0 ? MEDALS[Math.min(state.days,MAX_DAYS)-1].title : "فارس الحساب الصاعد";
-    openRealm("🎖️ بطاقة بطل اليوم", "<div class='hero-card'><div style='font-size:40px'>🎖️</div><h2>بطاقة بطل اليوم — فارس</h2><p style='font-size:18px;font-weight:900'>النجوم: "+ar(state.stars)+" • الأيام المكتملة: "+ar(state.days)+" / ٤</p><p class='sub-note'>الوسام الحالي: "+medalTitle+"</p></div>", true);
-  };
-
   document.getElementById("btnChest").onclick = function(){
     var need=15, ok=state.stars>=need;
     openRealm("🎁 الصندوق السري", "<div class='chest-box'><div style='font-size:40px'>"+(realm.chestOpened||ok?"🎁":"🔒")+"</div><p style='font-weight:900'>"+(ok?"المفتاح الذهبي جاهز! رسالة خاصة لفارس: بطل الحساب في مملكة الأرقام.":"اجمع "+ar(need)+" نجوم لفتح الصندوق (لديك "+ar(state.stars)+").")+"</p>"+(ok&&!realm.chestOpened?"<button type='button' class='btn btn-gold' id='btnOpenChest'>فتح الصندوق (+٣ نجوم)</button>":"")+"</div>", false);
@@ -745,30 +668,101 @@
     if(b) b.onclick=function(){realm.chestOpened=true;state.stars+=3;saveRealm();saveState();renderTop();closeModals();};
   };
 
-  document.getElementById("btnSecret").onclick = function(){
-    var need=25, unlocked=state.stars>=need||realm.secretDone;
-    openRealm("🗝️ أسرار مملكة فارس", "<div class='chest-box'><div style='font-size:38px'>"+(unlocked?"🗝️":"🔒")+"</div><p style='font-weight:900'>"+(unlocked?"لغز البوابة: ما ناتج ٩ + ٩؟":"اجمع "+ar(need)+" نجماً لفتح غرفة الأسرار (لديك "+ar(state.stars)+").")+"</p>"+(unlocked&&!realm.secretDone?"<div class='quest-choices'><button type='button' class='btn btn-main' id='s16'>١٦</button><button type='button' class='btn btn-gold' id='s18'>١٨</button><button type='button' class='btn btn-main' id='s20'>٢٠</button></div><div class='msg' id='secretMsg'></div>":(realm.secretDone?"<div class='msg ok'>✓ تم فتح غرفة الأسرار!</div>":""))+"</div>", false);
-    var s18=document.getElementById("s18");
-    if(s18) s18.onclick=function(){realm.secretDone=true;state.stars+=5;saveRealm();saveState();renderTop();document.getElementById("secretMsg").textContent="✓ أحسنت! +٥ نجوم";document.getElementById("secretMsg").className="msg ok";};
-    ["s16","s20"].forEach(function(id){var el=document.getElementById(id);if(el)el.onclick=function(){document.getElementById("secretMsg").textContent="✗ جرّب مرة أخرى";document.getElementById("secretMsg").className="msg no";};});
-  };
+  /* منطق لعبة الأحرف الإنجليزية (عمودان) */
+  var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  var lRound = [], lSelected = null, lMatched = {}, lWrong = null;
+  function speakEn(letter){
+    if(!state.sound || !("speechSynthesis" in window)) return;
+    try{
+      var u = new SpeechSynthesisUtterance(letter);
+      u.lang = "en-US"; u.rate = 0.85;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function startLettersRound(){
+    lRound = shuffle(ALPHABET).slice(0, 6);
+    lSelected = null; lMatched = {}; lWrong = null;
+    document.getElementById("lettersStatus").textContent = "اختر حرفاً كبيراً ثم طابقه مع الحرف الصغير";
+    renderLettersRound();
+  }
+  function renderLettersRound(){
+    var upperBox = document.getElementById("lettersUpper");
+    var lowerBox = document.getElementById("lettersLower");
+    upperBox.innerHTML = ""; lowerBox.innerHTML = "";
 
-  document.getElementById("btnMuseum").onclick = function(){
-    openRealm("🏛️ متحف إنجازات فارس", "<div class='medals-grid'>"+MEDALS.map(function(m){var ok=state.days>=m.day;return "<div class='medal-card "+m.cls+(ok?"":" locked")+"'><div class='medal-icon'>"+m.icon+"</div><div class='medal-name'>"+m.title+"</div><span class='medal-badge'>"+(ok?"مكتسب":"قادم")+"</span></div>";}).join("")+"</div>", false);
-  };
+    lRound.forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "l-card" + (lMatched[ch] ? " ok" : "") + (lSelected === ch ? " sel" : "");
+      b.textContent = ch;
+      b.disabled = !!lMatched[ch];
+      b.onclick = function(){
+        lSelected = ch; lWrong = null;
+        speakEn(ch);
+        document.getElementById("lettersStatus").textContent = "اخترت " + ch + " — ابحث عن " + ch.toLowerCase();
+        renderLettersRound();
+      };
+      upperBox.appendChild(b);
+    });
 
-  document.getElementById("btnIntel").onclick = function(){
-    openRealm("📊 لوحة ذكاء فارس", "<div class='intel-grid'><div class='intel-stat'><strong>"+ar(realm.rightCount)+"</strong><div class='sub-note'>إجابات صحيحة</div></div><div class='intel-stat'><strong>"+ar(state.stars)+"</strong><div class='sub-note'>مجموع النجوم</div></div><div class='intel-stat'><strong>"+ar(realm.clearedIslands.length)+" / ٤</strong><div class='sub-note'>جزر مكتملة</div></div><div class='intel-stat'><strong>"+ar(realm.ownedItems.length)+" / "+ar(SHOP_ITEMS.length)+"</strong><div class='sub-note'>مقتنيات الخزينة</div></div></div>", false);
+    shuffle(lRound).forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "l-card" + (lMatched[ch] ? " ok" : "") + (lWrong === ch ? " err" : "");
+      b.textContent = ch.toLowerCase();
+      b.disabled = !!lMatched[ch];
+      b.onclick = function(){
+        if(!lSelected){
+          document.getElementById("lettersStatus").textContent = "ابدأ أولاً باختيار حرف كبير من عمود CAPITAL";
+          return;
+        }
+        if(lSelected === ch){
+          lMatched[ch] = true; lSelected = null; lWrong = null;
+          speakEn(ch); soundGood();
+          var doneCount = Object.keys(lMatched).length;
+          if(doneCount === lRound.length){
+            state.stars += 1; realm.rightCount += 1;
+            saveState(); saveRealm(); renderTop();
+            document.getElementById("lettersStatus").textContent = "✓ كفو يا فارس! أكملت الجولة وحصلت على نجمة ⭐";
+          }else{
+            document.getElementById("lettersStatus").textContent = "✓ ممتاز! " + ch + " يطابق " + ch.toLowerCase();
+          }
+        }else{
+          lWrong = ch; soundBad();
+          state.lives = Math.max(1, state.lives - 1);
+          saveState(); renderTop();
+          document.getElementById("lettersStatus").textContent = "✗ ليس مطابقاً لـ " + lSelected + " — حاول مرة أخرى";
+          setTimeout(function(){ lWrong = null; renderLettersRound(); }, 350);
+        }
+        renderLettersRound();
+      };
+      lowerBox.appendChild(b);
+    });
+  }
+  document.getElementById("btnLetters").onclick = function(){
+    closeModals();
+    document.getElementById("lettersModal").classList.add("show");
+    startLettersRound();
   };
+  document.getElementById("btnLettersNext").onclick = startLettersRound;
 
-  window.closeModals = function(){ document.getElementById("certModal").classList.remove("show"); document.getElementById("realmModal").classList.remove("show"); document.getElementById("adminModal").classList.remove("show"); };
-  document.getElementById("snd").onclick = function(){state.sound=!state.sound;saveState();renderTop();};
+  window.closeModals = function(){
+    document.getElementById("certModal").classList.remove("show");
+    document.getElementById("realmModal").classList.remove("show");
+    document.getElementById("lettersModal").classList.remove("show");
+    document.getElementById("adminModal").classList.remove("show");
+  };
+  document.getElementById("snd").onclick = function(){
+    state.sound=!state.sound;
+    if(!state.sound && "speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    saveState(); renderTop();
+  };
   document.getElementById("btnCard").onclick = function(){document.getElementById("certVal").textContent=ar(state.days)+" / "+ar(MAX_DAYS)+" ريالات";document.getElementById("certDate").textContent="التاريخ: "+new Date().toLocaleDateString("ar-SA");renderMedalsGrid();document.getElementById("certModal").classList.add("show");};
   document.getElementById("btnAdmin").onclick = function(){document.getElementById("adminLock").style.display="block";document.getElementById("adminPanel").style.display="none";document.getElementById("pinInp").value="";document.getElementById("pinMsg").textContent="";document.getElementById("adminModal").classList.add("show");};
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,chestOpened:false,secretDone:false,clearedIslands:[],activeIsland:0,ownedItems:[],equipped:null,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,chestOpened:false,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
