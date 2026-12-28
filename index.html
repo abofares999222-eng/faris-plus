@@ -231,49 +231,32 @@
   .word-chip.chip-3{background:#dcfce7;color:#166534;border-color:#16a34a}
   .word-chip.chip-4{background:#ffe4e6;color:#9f1239;border-color:#e11d48}
 
-  .abc-wrap{max-width:620px;margin:0 auto;direction:ltr}
-  .abc-progress-bar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
-  .abc-dot{
-    width:24px;height:24px;border-radius:7px;border:1.5px solid #cbd5e1;
-    background:#fff;color:#334155;font-size:11px;font-weight:900;
-    cursor:pointer;font-family:Arial,sans-serif;padding:0;
+  .abc-stage{max-width:640px;margin:0 auto}
+  .abc-batches{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+  .abc-batch-btn{
+    padding:6px 12px;border-radius:999px;border:2px solid #cbd5e1;
+    background:#fff;color:#0f172a;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;
   }
-  .abc-dot.cur{border-color:#0369a1;background:#0369a1;color:#fff;transform:scale(1.1)}
-  .abc-dot.done{border-color:#16a34a;background:#dcfce7;color:#166534}
-  .abc-hero{
-    display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    background:#fff;border:3px solid #0f766e;border-radius:20px;padding:16px;
-    box-shadow:0 8px 18px rgba(15,23,42,.08);
-  }
-  .abc-box{border-radius:16px;padding:12px;border:2px solid #e2e8f0}
-  .abc-box.cap{background:#fef3c7;border-color:#d97706;color:#78350f}
-  .abc-box.sml{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
-  .abc-tag{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
-  .abc-glyph{font-size:64px;font-weight:900;line-height:1.15;font-family:Arial,sans-serif}
-  .abc-lab-panel{
-    margin-top:12px;background:#fff;border:2.5px dashed #0369a1;border-radius:18px;padding:14px;
-    direction:rtl;
-  }
-  .abc-clue{font-size:14px;font-weight:900;color:#0f172a;margin-bottom:10px}
-  .abc-builder{
-    display:inline-flex;align-items:center;gap:10px;direction:ltr;
-    background:#f8fafc;border:2px solid #0f766e;border-radius:16px;padding:8px 16px;
-  }
-  .abc-pick-slot{
-    min-width:68px;height:64px;border-radius:12px;border:2.5px dashed #0369a1;
-    background:#e0f2fe;color:#0c4a6e;font-size:42px;font-weight:900;
-    display:inline-flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;
-  }
-  .abc-pick-slot.good{border-style:solid;border-color:#16a34a;background:#dcfce7;color:#166534}
-  .abc-pick-slot.bad{border-style:solid;border-color:#dc2626;background:#fee2e2;color:#991b1b}
-  .abc-bank{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:12px auto 0;direction:ltr}
-  .abc-key{
-    padding:12px 8px;border-radius:14px;border:2.5px solid #cbd5e1;
-    background:#fff;color:#0f172a;font-size:30px;font-weight:900;
+  .abc-batch-btn.active{background:#0369a1;border-color:#0369a1;color:#fff}
+  .abc-batch-btn.done{background:#dcfce7;border-color:#16a34a;color:#166534}
+  .abc-col-headers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px;direction:ltr}
+  .abc-hdr{padding:8px;border-radius:12px;font-weight:900;font-size:14px;text-align:center}
+  .abc-hdr.cap{background:#fef3c7;border:2px solid #d97706;color:#78350f}
+  .abc-hdr.sml{background:#e0f2fe;border:2px solid #0284c7;color:#0c4a6e}
+  .abc-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;direction:ltr}
+  .abc-col{display:flex;flex-direction:column;gap:9px}
+  .abc-tile{
+    min-height:58px;border-radius:16px;border:3px solid #cbd5e1;
+    background:#fff;color:#0f172a;font-size:28px;font-weight:900;
     cursor:pointer;font-family:Arial,sans-serif;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 4px 10px rgba(15,23,42,.06);
+    transition:transform .16s ease,box-shadow .16s ease;
   }
-  .abc-key.active{border-color:#0369a1;background:#e0f2fe;color:#0c4a6e}
-  .abc-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;direction:rtl}
+  .abc-tile.sel{transform:scale(1.04);box-shadow:0 0 0 3.5px #0f766e}
+  .abc-tile.empty{background:rgba(255,255,255,.35)!important;border:2.5px dashed #94a3b8!important;color:transparent!important;pointer-events:none;box-shadow:none}
+  .abc-tile.ok{border-color:#16a34a!important;background:#dcfce7!important;color:#166534!important}
+  .abc-tile.bad{border-color:#dc2626!important;background:#fee2e2!important;color:#991b1b!important}
 
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
@@ -430,35 +413,6 @@
   var TENS_WORDS = ["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
   var TEENS_WORDS = {11:"أحد عشر",12:"اثنا عشر",13:"ثلاثة عشر",14:"أربعة عشر",15:"خمسة عشر",16:"ستة عشر",17:"سبعة عشر",18:"ثمانية عشر",19:"تسعة عشر"};
 
-  var LETTER_CLUES = {
-    A:"لاحظ المثلث في A والمنحنى الصغير في a.",
-    B:"عصا مستقيمة مع قوسين في B وقوس واحد في b.",
-    C:"قوس مفتوح يشبه الهلال في الحالتين.",
-    D:"عصا للأعلى في D، بينما عصا d على اليسار.",
-    E:"ثلاث خطوط أفقية في E، وقوس صغير في e.",
-    F:"خطان أفقيان في F، وانحناء علوي في f.",
-    G:"قوس كبير في G، وذيل هابط في g.",
-    H:"عمودان وجسر في H، وعمود بقوس في h.",
-    I:"خط رأسي في I، ونقطة فوق i.",
-    J:"انحناء سفلي في J، ونقطة فوق j.",
-    K:"عمود وذراعان في K وk.",
-    L:"زاوية قائمة في L، وخط مستقيم في l.",
-    M:"قمتان في M، وقمتان صغيرتان في m.",
-    N:"قمة واحدة في N، وقوس واحد في n.",
-    O:"دائرة كاملة في الحالتين.",
-    P:"قوس علوي في P، وذيل هابط في p.",
-    Q:"دائرة بذيل في Q، وحلقة بذيل في q.",
-    R:"قوس وساق في R، وذراع قصير في r.",
-    S:"موجة متعرجة في الحالتين.",
-    T:"تاج علوي في T، وعصا بتقاطع في t.",
-    U:"وعاء مفتوح في الحالتين.",
-    V:"سبعة حادة في الحالتين.",
-    W:"موجتان حادتان في الحالتين.",
-    X:"تقاطع مائل في الحالتين.",
-    Y:"فرعان وساق في Y وy.",
-    Z:"خطوط متعرجة في الحالتين."
-  };
-
   function numToArabicWords(n){
     if(TEENS_WORDS[n]) return TEENS_WORDS[n];
     var t = Math.floor(n/10), o = n%10;
@@ -529,10 +483,10 @@
   function saveRealm(){ try{ localStorage.setItem(REALM_KEY,JSON.stringify(realm)); }catch(e){} }
 
   function loadAbc(){
-    var def = {idx:0, mastered:{}};
+    var def = {batch:0, doneBatches:{}};
     try{ var a = JSON.parse(localStorage.getItem(ABC_KEY)); if(a && typeof a==="object") def = Object.assign(def,a); }catch(e){}
-    if(!def.mastered || typeof def.mastered!=="object") def.mastered = {};
-    def.idx = Math.max(0, Math.min(25, Number(def.idx)||0));
+    if(!def.doneBatches || typeof def.doneBatches!=="object") def.doneBatches = {};
+    def.batch = Math.max(0, Math.min(4, Number(def.batch)||0));
     return def;
   }
   var abcState = loadAbc();
@@ -689,164 +643,198 @@
       document.getElementById("chkMoney").onclick=function(){if(lockedMoney)return;if(curSum()===targetAmt){lockedMoney=true;walletBox.classList.add("good");handleAnswer(true,null);}else{walletBox.classList.add("bad");handleAnswer(false,null);}};
       renderWallet();
     }else if(g==="abc"){
-      renderAbcGame(box);
+      renderAbcColumnsGame(box);
     }
   }
 
-  function buildLookalikeBank(targetCh, askLower){
-    var confusables = {
-      B:["B","D","P","R","E","F"],
-      D:["D","B","O","P","Q","G"],
-      P:["P","R","B","D","Q","F"],
-      Q:["Q","O","G","D","P","C"],
-      E:["E","F","B","L","H","I"],
-      F:["F","E","T","P","L","I"],
-      M:["M","N","W","V","H","A"],
-      N:["N","M","H","U","V","R"],
-      U:["U","V","O","C","J","D"],
-      V:["V","Y","W","U","A","X"],
-      W:["W","M","V","U","N","X"]
-    };
-    var base = confusables[targetCh] || [targetCh,"B","D","P","O","N"];
-    var uniq = [];
-    [targetCh].concat(base).forEach(function(l){
-      var g = askLower ? l.toLowerCase() : l;
-      if(uniq.indexOf(g) === -1 && uniq.length < 6) uniq.push(g);
-    });
+  function getAbcBatches(){
     var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    var k = 0;
-    while(uniq.length < 6 && k < letters.length){
-      var g2 = askLower ? letters[k].toLowerCase() : letters[k];
-      if(uniq.indexOf(g2) === -1) uniq.push(g2);
-      k += 1;
-    }
-    return shuffle(uniq);
+    return [
+      letters.slice(0, 5),
+      letters.slice(5, 10),
+      letters.slice(10, 15),
+      letters.slice(15, 20),
+      letters.slice(20, 26)
+    ];
   }
 
-  function renderAbcGame(box){
-    var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    var curIdx = abcState.idx;
-    var ch = letters[curIdx];
-    var askLower = (curIdx % 2 === 0);
-    var targetGlyph = askLower ? ch.toLowerCase() : ch;
-    var bank = buildLookalikeBank(ch, askLower);
-    var selectedGlyph = null;
-    var masteredCount = Object.keys(abcState.mastered).filter(function(k){ return !!abcState.mastered[k]; }).length;
-    var lockedAbc = false;
+  function renderAbcColumnsGame(box){
+    var batches = getAbcBatches();
+    var bIdx = abcState.batch;
+    var letters = batches[bIdx] || batches[0];
+    var doneCount = Object.keys(abcState.doneBatches).filter(function(k){ return !!abcState.doneBatches[k]; }).length;
 
-    var dotsHtml = letters.map(function(l, i){
-      var cls = "abc-dot" + (i === curIdx ? " cur" : "") + (abcState.mastered[l] ? " done" : "");
-      return "<button type='button' class='" + cls + "' data-i='" + i + "'>" + l + "</button>";
+    var left = shuffle(letters.slice());
+    var right = shuffle(letters.slice());
+    var selCap = null;
+    var pairings = {}; // capLetter -> smallLetter
+    var locked = false;
+
+    var batchBtns = batches.map(function(arr, i){
+      var cls = "abc-batch-btn" + (i === bIdx ? " active" : "") + (abcState.doneBatches[i] ? " done" : "");
+      return "<button type='button' class='" + cls + "' data-b='" + i + "'>" + (abcState.doneBatches[i] ? "✓ " : "") + arr[0] + "–" + arr[arr.length-1] + "</button>";
     }).join("");
 
     box.innerHTML =
       buddyHtml() +
-      "<div class='q-badge'>مختبر تحويل الحرف • متقن: " + ar(masteredCount) + " / ٢٦</div>" +
-      "<div class='q-prompt'>تأمّل الحرفين ثم ركّب الشكل المقابل للحرف " + (askLower ? "الصغير (small)" : "الكبير (Capital)") + ":</div>" +
-      "<div class='abc-wrap'>" +
-        "<div class='abc-progress-bar' id='abcDots'>" + dotsHtml + "</div>" +
-        "<div class='abc-hero'>" +
-          "<div class='abc-box cap'><div class='abc-tag'>Capital</div><div class='abc-glyph'>" + ch + "</div></div>" +
-          "<div class='abc-box sml'><div class='abc-tag'>small</div><div class='abc-glyph'>" + ch.toLowerCase() + "</div></div>" +
+      "<div class='q-badge'>توصيل الأحرف الإنجليزية • مجموعات مكتملة: " + ar(doneCount) + " / ٥ (٢٦ حرفاً)</div>" +
+      "<div class='q-prompt'>وصّل كل حرف كبير (Capital) بحرفه الصغير (small) ثم اضغط «تحقق»:</div>" +
+      "<div class='abc-stage'>" +
+        "<div class='abc-batches' id='abcBatches'>" + batchBtns + "</div>" +
+        "<div class='abc-col-headers'>" +
+          "<div class='abc-hdr cap'>أحرف كبيرة (Capital)</div>" +
+          "<div class='abc-hdr sml'>أحرف صغيرة (small)</div>" +
         "</div>" +
-        "<div class='abc-lab-panel'>" +
-          "<div class='abc-clue'>💡 " + (LETTER_CLUES[ch] || "قارن الشكل بدقة قبل التحقق.") + "</div>" +
-          "<div class='abc-builder'>" +
-            "<span class='abc-tag'>" + (askLower ? "→ small" : "→ Capital") + "</span>" +
-            "<div class='abc-pick-slot' id='abcSlot'>؟</div>" +
-            "<button type='button' class='cnt-check' id='abcCheck'>✓ تحقق</button>" +
-          "</div>" +
-          "<div class='abc-bank' id='abcBank'></div>" +
+        "<div class='abc-cols'>" +
+          "<div class='abc-col' id='abcCapCol'></div>" +
+          "<div class='abc-col' id='abcSmlCol'></div>" +
         "</div>" +
-        "<div class='abc-nav'>" +
-          "<button type='button' class='btn' id='abcPrev'>◀ السابق</button>" +
-          "<button type='button' class='btn btn-main' id='abcNext'>التالي ▶</button>" +
-          "<button type='button' class='btn btn-gold' id='abcReset'>🔄 إعادة الـ ٢٦ حرفاً</button>" +
+        "<div class='col-footer'>" +
+          "<button type='button' class='btn btn-sort-col' id='abcCheckBtn' disabled>✓ تحقق من التوصيل (٠ / " + ar(letters.length) + ")</button>" +
+          "<span class='sub-note'>لفك أي توصيل: اضغط على البطاقة الموصّلة في العمود الأيسر (↩ فك)</span>" +
         "</div>" +
       "</div>";
 
-    document.querySelectorAll("#abcDots .abc-dot").forEach(function(d){
-      d.onclick = function(){
-        abcState.idx = Number(d.getAttribute("data-i"));
-        saveAbc(); setMsg("", ""); renderAbcGame(box);
+    document.querySelectorAll("#abcBatches .abc-batch-btn").forEach(function(btn){
+      btn.onclick = function(){
+        abcState.batch = Number(btn.getAttribute("data-b"));
+        saveAbc(); setMsg("", ""); renderAbcColumnsGame(box);
       };
     });
 
-    var bankEl = document.getElementById("abcBank");
-    var slotEl = document.getElementById("abcSlot");
-    var chkEl = document.getElementById("abcCheck");
+    var capCol = document.getElementById("abcCapCol");
+    var smlCol = document.getElementById("abcSmlCol");
+    var chkBtn = document.getElementById("abcCheckBtn");
+    var capEls = {}, smlEls = {};
 
-    bank.forEach(function(glyph){
-      var key = document.createElement("button");
-      key.type = "button";
-      key.className = "abc-key";
-      key.textContent = glyph;
-      key.onclick = function(){
-        if(lockedAbc) return;
-        bankEl.querySelectorAll(".abc-key").forEach(function(k){ k.classList.remove("active"); });
-        key.classList.add("active");
-        selectedGlyph = glyph;
-        slotEl.textContent = glyph;
-        slotEl.classList.remove("good", "bad");
-        setMsg("تم وضع «" + glyph + "» — اضغط «تحقق» بعد التأمل.", "");
+    function countPaired(){ return Object.keys(pairings).length; }
+    function syncCheckBtn(){
+      var n = countPaired();
+      chkBtn.textContent = "✓ تحقق من التوصيل (" + ar(n) + " / " + ar(letters.length) + ")";
+      chkBtn.disabled = (n < letters.length) || locked;
+    }
+
+    left.forEach(function(ch, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "abc-tile";
+      b.textContent = ch;
+      b.style.background = COL_PALETTE[idx % 8];
+      b.style.borderColor = COL_BORDERS[idx % 8];
+      b.onclick = function(){
+        if(locked || b.classList.contains("empty")) return;
+        capCol.querySelectorAll(".abc-tile").forEach(function(x){ x.classList.remove("sel"); });
+        b.classList.add("sel");
+        selCap = ch;
+        setMsg("اختر الحرف الصغير المناسب لـ «" + ch + "»", "");
       };
-      bankEl.appendChild(key);
+      capEls[ch] = b;
+      capCol.appendChild(b);
     });
 
-    chkEl.onclick = function(){
-      if(lockedAbc) return;
-      if(!selectedGlyph){
-        soundBad();
-        setMsg("اختر حرفاً من اللوحة المتقاربة أولاً.", "no");
-        return;
-      }
-      if(selectedGlyph === targetGlyph){
-        lockedAbc = true;
-        slotEl.classList.remove("bad");
-        slotEl.classList.add("good");
+    right.forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "abc-tile";
+      b.textContent = ch.toLowerCase();
+      b.onclick = function(){
+        if(locked) return;
+
+        // فك الترابط إذا كانت البطاقة موصّلة
+        if(b.dataset.pairedCap){
+          var capKey = b.dataset.pairedCap;
+          var capBtn = capEls[capKey];
+          if(capBtn){
+            capBtn.classList.remove("empty", "sel");
+            capBtn.disabled = false;
+            capBtn.textContent = capKey;
+          }
+          delete pairings[capKey];
+          delete b.dataset.pairedCap;
+          b.classList.remove("sel");
+          b.style.background = "#fff";
+          b.style.borderColor = "#cbd5e1";
+          b.textContent = ch.toLowerCase();
+          syncCheckBtn();
+          setMsg("تم فك الترابط — أعد التوصيل.", "");
+          return;
+        }
+
+        if(!selCap) return;
+        var capIdx = left.indexOf(selCap);
+        pairings[selCap] = ch;
+        b.dataset.pairedCap = selCap;
+        b.style.background = COL_PALETTE[capIdx % 8];
+        b.style.borderColor = COL_BORDERS[capIdx % 8];
+        b.innerHTML = "<span>" + selCap + " ↔ " + ch.toLowerCase() + "</span><span class='unpair-tag'>↩ فك</span>";
+
+        var capBtn = capEls[selCap];
+        if(capBtn){
+          capBtn.classList.remove("sel");
+          capBtn.classList.add("empty");
+          capBtn.disabled = true;
+          capBtn.textContent = "";
+        }
+        selCap = null;
+        syncCheckBtn();
+        if(countPaired() < letters.length){
+          setMsg("تم التوصيل (" + ar(countPaired()) + " / " + ar(letters.length) + ")", "");
+        }else{
+          setMsg("اكتمل التوصيل! اضغط «تحقق من التوصيل».", "ok");
+        }
+      };
+      smlEls[ch] = b;
+      smlCol.appendChild(b);
+    });
+
+    chkBtn.onclick = function(){
+      if(locked || countPaired() < letters.length) return;
+      locked = true;
+      chkBtn.disabled = true;
+      var rightCount = 0;
+      letters.forEach(function(ch){
+        var chosen = pairings[ch];
+        var targetSml = smlEls[ch];
+        if(chosen === ch){
+          rightCount += 1;
+          if(targetSml){ targetSml.classList.add("ok"); targetSml.innerHTML = "<span>" + ch + " ↔ " + ch.toLowerCase() + " ✓</span>"; }
+        }else{
+          if(targetSml){ targetSml.classList.add("bad"); targetSml.innerHTML = "<span>" + ch + " ↔ " + (chosen ? chosen.toLowerCase() : "؟") + " ✗</span>"; }
+        }
+      });
+
+      if(rightCount === letters.length){
         soundGood();
-        var firstTime = !abcState.mastered[ch];
-        abcState.mastered[ch] = true;
-        if(firstTime) state.stars += 1;
-        realm.rightCount += 1;
+        var firstTime = !abcState.doneBatches[bIdx];
+        abcState.doneBatches[bIdx] = true;
+        if(firstTime) state.stars += 2;
+        realm.rightCount += rightCount;
         realm.mood = "🤩";
-        realm.moodText = "تفكير ذكي يا فارس! أتقنت " + ch;
-        saveRealm(); saveAbc(); saveState(); renderTop();
+        realm.moodText = "ممتاز يا فارس! أتقنت مجموعة " + letters[0] + "–" + letters[letters.length-1];
+        saveAbc(); saveRealm(); saveState(); renderTop();
 
-        var doneAll = letters.every(function(l){ return !!abcState.mastered[l]; });
-        if(doneAll){
+        var allDone = batches.every(function(_, i){ return !!abcState.doneBatches[i]; });
+        if(allDone){
           state.stars += 5;
           state.doneToday.abc = true;
           saveState(); renderTop();
-          setMsg("🏆 مبروك! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
+          setMsg("🏆 بطل الإنجليزية! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
         }else{
-          setMsg("✓ ممتاز! " + ch + " / " + ch.toLowerCase(), "ok");
+          setMsg("✓ أحسنت! تم حفظ المجموعة (+٢ نجوم) — انتقل للمجموعة التالية.", "ok");
           setTimeout(function(){
-            abcState.idx = (curIdx + 1) % 26;
-            saveAbc(); setMsg("", ""); renderAbcGame(box);
-          }, 650);
+            abcState.batch = (bIdx + 1) % batches.length;
+            saveAbc(); setMsg("", ""); renderAbcColumnsGame(box);
+          }, 1100);
         }
       }else{
-        slotEl.classList.add("bad");
         soundBad();
+        state.lives = Math.max(1, state.lives - 1);
         realm.mood = "💪";
-        realm.moodText = "قارن بين العصا والقوس ثم جرّب";
-        saveRealm();
-        setMsg("✗ ليس هذا الشكل — راجع التلميح وأعد المحاولة.", "no");
+        realm.moodText = "راجع التوصيلات الخاطئة ثم جرّب مرة أخرى";
+        saveRealm(); saveState(); renderTop();
+        setMsg("✗ " + ar(rightCount) + " من " + ar(letters.length) + " صحيحة — أعد المحاولة.", "no");
+        setTimeout(function(){ renderAbcColumnsGame(box); }, 1200);
       }
-    };
-
-    document.getElementById("abcPrev").onclick = function(){
-      abcState.idx = (curIdx + 25) % 26;
-      saveAbc(); setMsg("", ""); renderAbcGame(box);
-    };
-    document.getElementById("abcNext").onclick = function(){
-      abcState.idx = (curIdx + 1) % 26;
-      saveAbc(); setMsg("", ""); renderAbcGame(box);
-    };
-    document.getElementById("abcReset").onclick = function(){
-      abcState = {idx:0, mastered:{}};
-      saveAbc(); setMsg("تمت إعادة جولة الأحرف الإنجليزية.", ""); renderAbcGame(box);
     };
   }
 
@@ -1032,7 +1020,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={idx:0,mastered:{}};saveAbc();saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={batch:0,doneBatches:{}};saveAbc();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
