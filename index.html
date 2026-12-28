@@ -668,13 +668,13 @@
     var pairs = [];
     var usedSums = {};
     var guard = 0;
-    while(pairs.length < 4 && guard < 300){
+    while(pairs.length < 4 && guard < 600){
       guard += 1;
-      var a = rand(1, 9), b = rand(1, 9);
-      var s = a + b;
-      if(!usedSums[s]){
+      var a = rand(1, 12), b = rand(1, 12), c = rand(1, 12);
+      var s = a + b + c;
+      if(s >= 6 && s <= 30 && !usedSums[s]){
         usedSums[s] = true;
-        pairs.push({id: pairs.length, q: ar(a) + " + " + ar(b), a: ar(s), sum: s});
+        pairs.push({id: pairs.length, q: ar(a) + " + " + ar(b) + " + " + ar(c), a: ar(s), sum: s});
       }
     }
     return pairs;
