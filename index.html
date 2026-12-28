@@ -231,6 +231,35 @@
   .word-chip.chip-3{background:#dcfce7;color:#166534;border-color:#16a34a}
   .word-chip.chip-4{background:#ffe4e6;color:#9f1239;border-color:#e11d48}
 
+  .abc-wrap{max-width:620px;margin:0 auto;direction:ltr}
+  .abc-progress-bar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
+  .abc-dot{
+    width:24px;height:24px;border-radius:7px;border:1.5px solid #cbd5e1;
+    background:#fff;color:#334155;font-size:11px;font-weight:900;
+    cursor:pointer;font-family:Arial,sans-serif;padding:0;
+  }
+  .abc-dot.cur{border-color:#0369a1;background:#0369a1;color:#fff;transform:scale(1.1)}
+  .abc-dot.done{border-color:#16a34a;background:#dcfce7;color:#166534}
+  .abc-hero{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    background:#fff;border:3px solid #0f766e;border-radius:20px;padding:16px;
+    box-shadow:0 8px 18px rgba(15,23,42,.08);
+  }
+  .abc-box{border-radius:16px;padding:12px;border:2px solid #e2e8f0}
+  .abc-box.cap{background:#fef3c7;border-color:#d97706;color:#78350f}
+  .abc-box.sml{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
+  .abc-tag{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+  .abc-glyph{font-size:64px;font-weight:900;line-height:1.15;font-family:Arial,sans-serif}
+  .abc-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:14px auto 0}
+  .abc-opt{
+    padding:12px;border-radius:14px;border:2.5px solid #cbd5e1;
+    background:#fff;color:#0f172a;font-size:30px;font-weight:900;
+    cursor:pointer;font-family:Arial,sans-serif;
+  }
+  .abc-opt.good{background:#dcfce7;border-color:#16a34a;color:#166534}
+  .abc-opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .abc-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;direction:rtl}
+
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
   .msg.no{color:#b91c1c}
@@ -353,6 +382,7 @@
   var PIN = "1078608260";
   var KEY = "faris_plus_state_v2";
   var REALM_KEY = "faris_kingdom_v1";
+  var ABC_KEY = "faris_abc_v1";
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
@@ -375,7 +405,8 @@
     {id:"pv",    name:"القيمة المنزلية"},
     {id:"col",   name:"العمودان"},
     {id:"tens",  name:"الآحاد والعشرات"},
-    {id:"money", name:"النقود"}
+    {id:"money", name:"النقود"},
+    {id:"abc",   name:"الأحرف الإنجليزية"}
   ];
   var COL_PALETTE = ["#e0f2fe","#dcfce7","#fef3c7","#fce7f3","#ede9fe","#ffedd5","#e0e7ff","#cffafe"];
   var COL_BORDERS = ["#0284c7","#16a34a","#d97706","#db2777","#7c3aed","#ea580c","#4f46e5","#0891b2"];
@@ -452,6 +483,16 @@
   }
   var realm = loadRealm();
   function saveRealm(){ try{ localStorage.setItem(REALM_KEY,JSON.stringify(realm)); }catch(e){} }
+
+  function loadAbc(){
+    var def = {idx:0, mastered:{}};
+    try{ var a = JSON.parse(localStorage.getItem(ABC_KEY)); if(a && typeof a==="object") def = Object.assign(def,a); }catch(e){}
+    if(!def.mastered || typeof def.mastered!=="object") def.mastered = {};
+    def.idx = Math.max(0, Math.min(25, Number(def.idx)||0));
+    return def;
+  }
+  var abcState = loadAbc();
+  function saveAbc(){ try{ localStorage.setItem(ABC_KEY,JSON.stringify(abcState)); }catch(e){} }
 
   var qToneStep = 0, lastTheme = -1, lastCompletion = null, audioCtx = null;
   function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
@@ -546,7 +587,7 @@
     var bannerText = "أحسنت، أكملت لعبة " + (found?found.name:"");
     var nextPending = findNextPendingGame(completedId);
     var extraSub = "تم حفظ إنجازك دون رجوع للسؤال الأول.";
-    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب السبع وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
+    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب الثماني وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
     state.qIdx=1; state.lives=3; saveState(); renderTop();
     lastCompletion = {bannerText:bannerText,extraSub:extraSub,allDone:allDone,chips:snap,nextPending:nextPending};
     renderCompletionBanner(lastCompletion);
@@ -603,7 +644,110 @@
       document.getElementById("btnClearWallet").onclick=function(){if(!lockedMoney){wallet=[];walletBox.classList.remove("good","bad");renderWallet();}};
       document.getElementById("chkMoney").onclick=function(){if(lockedMoney)return;if(curSum()===targetAmt){lockedMoney=true;walletBox.classList.add("good");handleAnswer(true,null);}else{walletBox.classList.add("bad");handleAnswer(false,null);}};
       renderWallet();
+    }else if(g==="abc"){
+      renderAbcGame(box);
     }
+  }
+
+  function renderAbcGame(box){
+    var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    var curIdx = abcState.idx;
+    var ch = letters[curIdx];
+    var askLower = (curIdx % 2 === 0);
+    var targetGlyph = askLower ? ch.toLowerCase() : ch;
+    var pool = letters.filter(function(l){ return l !== ch; });
+    var distractors = shuffle(pool).slice(0, 3).map(function(l){ return askLower ? l.toLowerCase() : l; });
+    var options = shuffle([targetGlyph].concat(distractors));
+    var masteredCount = Object.keys(abcState.mastered).filter(function(k){ return !!abcState.mastered[k]; }).length;
+    var lockedAbc = false;
+
+    var dotsHtml = letters.map(function(l, i){
+      var cls = "abc-dot" + (i === curIdx ? " cur" : "") + (abcState.mastered[l] ? " done" : "");
+      return "<button type='button' class='" + cls + "' data-i='" + i + "'>" + l + "</button>";
+    }).join("");
+
+    box.innerHTML =
+      buddyHtml() +
+      "<div class='q-badge'>الأحرف الإنجليزية • متقن: " + ar(masteredCount) + " / ٢٦</div>" +
+      "<div class='q-prompt'>تعرّف على الحرف الكبير (Capital) والصغير (small) ثم اختر المطابق:</div>" +
+      "<div class='abc-wrap'>" +
+        "<div class='abc-progress-bar' id='abcDots'>" + dotsHtml + "</div>" +
+        "<div class='abc-hero'>" +
+          "<div class='abc-box cap'><div class='abc-tag'>Capital</div><div class='abc-glyph'>" + ch + "</div></div>" +
+          "<div class='abc-box sml'><div class='abc-tag'>small</div><div class='abc-glyph'>" + ch.toLowerCase() + "</div></div>" +
+        "</div>" +
+        "<div class='abc-opts' id='abcOpts'></div>" +
+        "<div class='abc-nav'>" +
+          "<button type='button' class='btn' id='abcPrev'>◀ السابق</button>" +
+          "<button type='button' class='btn btn-main' id='abcNext'>التالي ▶</button>" +
+          "<button type='button' class='btn btn-gold' id='abcReset'>🔄 إعادة الـ ٢٦ حرفاً</button>" +
+        "</div>" +
+      "</div>";
+
+    document.querySelectorAll("#abcDots .abc-dot").forEach(function(d){
+      d.onclick = function(){
+        abcState.idx = Number(d.getAttribute("data-i"));
+        saveAbc(); setMsg("", ""); renderAbcGame(box);
+      };
+    });
+
+    var optsEl = document.getElementById("abcOpts");
+    options.forEach(function(opt){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "abc-opt";
+      btn.textContent = opt;
+      btn.onclick = function(){
+        if(lockedAbc) return;
+        if(opt === targetGlyph){
+          lockedAbc = true;
+          btn.classList.add("good");
+          soundGood();
+          var firstTime = !abcState.mastered[ch];
+          abcState.mastered[ch] = true;
+          if(firstTime) state.stars += 1;
+          realm.rightCount += 1;
+          realm.mood = "🤩";
+          realm.moodText = "رائع يا فارس! أتقنت الحرف " + ch;
+          saveRealm(); saveAbc(); saveState(); renderTop();
+
+          var doneAll = letters.every(function(l){ return !!abcState.mastered[l]; });
+          if(doneAll){
+            state.stars += 5;
+            state.doneToday.abc = true;
+            saveState(); renderTop();
+            setMsg("🏆 مبروك! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
+          }else{
+            setMsg("✓ أحسنت! " + ch + " / " + ch.toLowerCase(), "ok");
+            setTimeout(function(){
+              abcState.idx = (curIdx + 1) % 26;
+              saveAbc(); setMsg("", ""); renderAbcGame(box);
+            }, 650);
+          }
+        }else{
+          btn.classList.add("bad");
+          soundBad();
+          realm.mood = "💪";
+          realm.moodText = "انظر إلى البطاقة وانقر الشكل المطابق";
+          saveRealm();
+          setMsg("✗ جرّب مرة أخرى يا بطل", "no");
+        }
+      };
+      optsEl.appendChild(btn);
+    });
+
+    document.getElementById("abcPrev").onclick = function(){
+      abcState.idx = (curIdx + 25) % 26;
+      saveAbc(); setMsg("", ""); renderAbcGame(box);
+    };
+    document.getElementById("abcNext").onclick = function(){
+      abcState.idx = (curIdx + 1) % 26;
+      saveAbc(); setMsg("", ""); renderAbcGame(box);
+    };
+    document.getElementById("abcReset").onclick = function(){
+      abcState = {idx:0, mastered:{}};
+      saveAbc(); setMsg("تمت إعادة جولة الأحرف الإنجليزية.", ""); renderAbcGame(box);
+    };
   }
 
   function renderTensLab(box,themeIdx){
@@ -788,7 +932,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={idx:0,mastered:{}};saveAbc();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
