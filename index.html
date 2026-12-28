@@ -632,6 +632,55 @@
     }
   }
 
+  function renderFinishedGameNotice(box, opts){
+    setMsg("", "");
+    box.innerHTML =
+      buddyHtml() +
+      "<div class='done-banner'>" +
+        "<div class='done-icon'>🏁</div>" +
+        "<div class='done-title'>" + opts.title + "</div>" +
+        "<div class='done-sub'>" + opts.subtitle + "</div>" +
+        "<div class='done-actions' id='finActions'></div>" +
+      "</div>";
+    var act = document.getElementById("finActions");
+    var goNext = document.createElement("button");
+    goNext.type = "button";
+    goNext.className = "btn btn-go-next";
+    goNext.textContent = "➡️ الانتقال إلى: " + opts.nextName;
+    goNext.onclick = function(){
+      state.curGame = opts.nextId;
+      state.qIdx = 1;
+      state.lives = 3;
+      setMsg("", "");
+      saveState();
+      renderTop();
+      renderGame();
+    };
+    act.appendChild(goNext);
+
+    var goMath = document.createElement("button");
+    goMath.type = "button";
+    goMath.className = "btn btn-gold";
+    goMath.textContent = "➕ الذهاب للجمع الرأسي";
+    goMath.onclick = function(){
+      state.curGame = "add";
+      state.qIdx = 1;
+      state.lives = 3;
+      setMsg("", "");
+      saveState();
+      renderTop();
+      renderGame();
+    };
+    act.appendChild(goMath);
+
+    var replay = document.createElement("button");
+    replay.type = "button";
+    replay.className = "btn";
+    replay.textContent = "🔄 مراجعة / إعادة اللعبة";
+    replay.onclick = opts.onReplay;
+    act.appendChild(replay);
+  }
+
   function completeCurrentGame(){
     var completedId = state.curGame; state.doneToday[completedId] = true;
     var snap = Object.assign({}, state.doneToday);
@@ -711,6 +760,25 @@
       OPP_PAIRS.slice(10, 15),
       OPP_PAIRS.slice(15, 20)
     ];
+    var allDone = batches.every(function(_, i){ return !!oppState.doneBatches[i]; });
+    if(allDone){
+      state.doneToday.opp = true;
+      saveState();
+      renderTop();
+      renderFinishedGameNotice(box, {
+        title: "أحسنت يا فارس! أنهيت لعبة الكلمات وأضدادها",
+        subtitle: "أتممت جميع الكلمات العشرين وأضدادها بنجاح، ولا تحتاج لإعادتها الآن.",
+        nextId: "add",
+        nextName: "الجمع الرأسي",
+        onReplay: function(){
+          oppState = {batch:0, doneBatches:{}};
+          state.doneToday.opp = false;
+          saveOpp(); saveState(); renderTop(); renderOppositesGame(box);
+        }
+      });
+      return;
+    }
+
     var bIdx = oppState.batch;
     var items = batches[bIdx] || batches[0];
     var doneCount = Object.keys(oppState.doneBatches).filter(function(k){ return !!oppState.doneBatches[k]; }).length;
@@ -864,12 +932,12 @@
         realm.moodText = "مبدع يا فارس! أتقنت مجموعة " + ar(bIdx + 1) + " في الأضداد";
         saveOpp(); saveRealm(); saveState(); renderTop();
 
-        var allDone = batches.every(function(_, i){ return !!oppState.doneBatches[i]; });
-        if(allDone){
+        var nowAllDone = batches.every(function(_, i){ return !!oppState.doneBatches[i]; });
+        if(nowAllDone){
           state.stars += 5;
           state.doneToday.opp = true;
           saveState(); renderTop();
-          setMsg("🏆 بطل اللغة العربية! أتممت جميع الكلمات العشرين وأضدادها (+٥ نجوم)!", "ok");
+          setTimeout(function(){ renderOppositesGame(box); }, 1100);
         }else{
           setMsg("✓ أحسنت! تم حفظ المجموعة (+٢ نجوم) — انتقل للمجموعة التالية.", "ok");
           setTimeout(function(){
@@ -902,6 +970,25 @@
 
   function renderAbcColumnsGame(box){
     var batches = getAbcBatches();
+    var allDone = batches.every(function(_, i){ return !!abcState.doneBatches[i]; });
+    if(allDone){
+      state.doneToday.abc = true;
+      saveState();
+      renderTop();
+      renderFinishedGameNotice(box, {
+        title: "أحسنت يا فارس! أنهيت لعبة الأحرف الإنجليزية",
+        subtitle: "أتممت جميع الأحرف الـ ٢٦ (Capital وsmall) بنجاح، انتقل الآن إلى لعبة أخرى.",
+        nextId: "opp",
+        nextName: "الكلمات وأضدادها",
+        onReplay: function(){
+          abcState = {batch:0, doneBatches:{}};
+          state.doneToday.abc = false;
+          saveAbc(); saveState(); renderTop(); renderAbcColumnsGame(box);
+        }
+      });
+      return;
+    }
+
     var bIdx = abcState.batch;
     var letters = batches[bIdx] || batches[0];
     var doneCount = Object.keys(abcState.doneBatches).filter(function(k){ return !!abcState.doneBatches[k]; }).length;
@@ -1054,12 +1141,12 @@
         realm.moodText = "ممتاز يا فارس! أتقنت مجموعة " + letters[0] + "–" + letters[letters.length-1];
         saveAbc(); saveRealm(); saveState(); renderTop();
 
-        var allDone = batches.every(function(_, i){ return !!abcState.doneBatches[i]; });
-        if(allDone){
+        var nowAllDone = batches.every(function(_, i){ return !!abcState.doneBatches[i]; });
+        if(nowAllDone){
           state.stars += 5;
           state.doneToday.abc = true;
           saveState(); renderTop();
-          setMsg("🏆 بطل الإنجليزية! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
+          setTimeout(function(){ renderAbcColumnsGame(box); }, 1100);
         }else{
           setMsg("✓ أحسنت! تم حفظ المجموعة (+٢ نجوم) — انتقل للمجموعة التالية.", "ok");
           setTimeout(function(){
