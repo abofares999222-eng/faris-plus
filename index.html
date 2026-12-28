@@ -257,6 +257,7 @@
   .abc-tile.empty{background:rgba(255,255,255,.35)!important;border:2.5px dashed #94a3b8!important;color:transparent!important;pointer-events:none;box-shadow:none}
   .abc-tile.ok{border-color:#16a34a!important;background:#dcfce7!important;color:#166534!important}
   .abc-tile.bad{border-color:#dc2626!important;background:#fee2e2!important;color:#991b1b!important}
+  .school-a-svg{width:24px;height:28px;display:inline-block;vertical-align:middle}
 
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
@@ -434,6 +435,13 @@
   }
   function genAddNoCarry(){ var t1=rand(1,5),t2=rand(1,3),o1=rand(0,8),o2=rand(0,9-o1); return {a:t1*10+o1,b:t2*10+o2}; }
   function genSubNoBorrow(){ var t1=rand(2,8),t2=rand(1,t1),o1=rand(0,9),o2=rand(0,o1),a=t1*10+o1,b=t2*10+o2; if(b>a){var t=a;a=b;b=t;} return {a:a,b:b}; }
+
+  function renderLetterGlyph(ch, isLower){
+    if(isLower && ch === "A"){
+      return "<svg class='school-a-svg' viewBox='0 0 36 40' aria-label='a'><circle cx='16' cy='23' r='10' fill='none' stroke='currentColor' stroke-width='4.2'/><path d='M26 13 L26 33' stroke='currentColor' stroke-width='4.2' stroke-linecap='round'/></svg>";
+    }
+    return isLower ? ch.toLowerCase() : ch;
+  }
 
   function renderSaudiNoteSvg(val){
     var txt = ar(val);
@@ -667,7 +675,7 @@
     var left = shuffle(letters.slice());
     var right = shuffle(letters.slice());
     var selCap = null;
-    var pairings = {}; // capLetter -> smallLetter
+    var pairings = {};
     var locked = false;
 
     var batchBtns = batches.map(function(arr, i){
@@ -718,7 +726,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "abc-tile";
-      b.textContent = ch;
+      b.innerHTML = renderLetterGlyph(ch, false);
       b.style.background = COL_PALETTE[idx % 8];
       b.style.borderColor = COL_BORDERS[idx % 8];
       b.onclick = function(){
@@ -736,25 +744,24 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "abc-tile";
-      b.textContent = ch.toLowerCase();
+      b.innerHTML = renderLetterGlyph(ch, true);
       b.onclick = function(){
         if(locked) return;
 
-        // فك الترابط إذا كانت البطاقة موصّلة
         if(b.dataset.pairedCap){
           var capKey = b.dataset.pairedCap;
           var capBtn = capEls[capKey];
           if(capBtn){
             capBtn.classList.remove("empty", "sel");
             capBtn.disabled = false;
-            capBtn.textContent = capKey;
+            capBtn.innerHTML = renderLetterGlyph(capKey, false);
           }
           delete pairings[capKey];
           delete b.dataset.pairedCap;
           b.classList.remove("sel");
           b.style.background = "#fff";
           b.style.borderColor = "#cbd5e1";
-          b.textContent = ch.toLowerCase();
+          b.innerHTML = renderLetterGlyph(ch, true);
           syncCheckBtn();
           setMsg("تم فك الترابط — أعد التوصيل.", "");
           return;
@@ -766,14 +773,14 @@
         b.dataset.pairedCap = selCap;
         b.style.background = COL_PALETTE[capIdx % 8];
         b.style.borderColor = COL_BORDERS[capIdx % 8];
-        b.innerHTML = "<span>" + selCap + " ↔ " + ch.toLowerCase() + "</span><span class='unpair-tag'>↩ فك</span>";
+        b.innerHTML = "<span>" + renderLetterGlyph(selCap, false) + " ↔ " + renderLetterGlyph(ch, true) + "</span><span class='unpair-tag'>↩ فك</span>";
 
         var capBtn = capEls[selCap];
         if(capBtn){
           capBtn.classList.remove("sel");
           capBtn.classList.add("empty");
           capBtn.disabled = true;
-          capBtn.textContent = "";
+          capBtn.innerHTML = "";
         }
         selCap = null;
         syncCheckBtn();
@@ -797,9 +804,9 @@
         var targetSml = smlEls[ch];
         if(chosen === ch){
           rightCount += 1;
-          if(targetSml){ targetSml.classList.add("ok"); targetSml.innerHTML = "<span>" + ch + " ↔ " + ch.toLowerCase() + " ✓</span>"; }
+          if(targetSml){ targetSml.classList.add("ok"); targetSml.innerHTML = "<span>" + renderLetterGlyph(ch, false) + " ↔ " + renderLetterGlyph(ch, true) + " ✓</span>"; }
         }else{
-          if(targetSml){ targetSml.classList.add("bad"); targetSml.innerHTML = "<span>" + ch + " ↔ " + (chosen ? chosen.toLowerCase() : "؟") + " ✗</span>"; }
+          if(targetSml){ targetSml.classList.add("bad"); targetSml.innerHTML = "<span>" + renderLetterGlyph(ch, false) + " ↔ " + (chosen ? renderLetterGlyph(chosen, true) : "؟") + " ✗</span>"; }
         }
       });
 
