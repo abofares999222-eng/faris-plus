@@ -250,14 +250,29 @@
   .abc-box.sml{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
   .abc-tag{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
   .abc-glyph{font-size:64px;font-weight:900;line-height:1.15;font-family:Arial,sans-serif}
-  .abc-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:14px auto 0}
-  .abc-opt{
-    padding:12px;border-radius:14px;border:2.5px solid #cbd5e1;
+  .abc-lab-panel{
+    margin-top:12px;background:#fff;border:2.5px dashed #0369a1;border-radius:18px;padding:14px;
+    direction:rtl;
+  }
+  .abc-clue{font-size:14px;font-weight:900;color:#0f172a;margin-bottom:10px}
+  .abc-builder{
+    display:inline-flex;align-items:center;gap:10px;direction:ltr;
+    background:#f8fafc;border:2px solid #0f766e;border-radius:16px;padding:8px 16px;
+  }
+  .abc-pick-slot{
+    min-width:68px;height:64px;border-radius:12px;border:2.5px dashed #0369a1;
+    background:#e0f2fe;color:#0c4a6e;font-size:42px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;
+  }
+  .abc-pick-slot.good{border-style:solid;border-color:#16a34a;background:#dcfce7;color:#166534}
+  .abc-pick-slot.bad{border-style:solid;border-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .abc-bank{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:12px auto 0;direction:ltr}
+  .abc-key{
+    padding:12px 8px;border-radius:14px;border:2.5px solid #cbd5e1;
     background:#fff;color:#0f172a;font-size:30px;font-weight:900;
     cursor:pointer;font-family:Arial,sans-serif;
   }
-  .abc-opt.good{background:#dcfce7;border-color:#16a34a;color:#166534}
-  .abc-opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .abc-key.active{border-color:#0369a1;background:#e0f2fe;color:#0c4a6e}
   .abc-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;direction:rtl}
 
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
@@ -414,6 +429,35 @@
   var ONES_WORDS = ["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
   var TENS_WORDS = ["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
   var TEENS_WORDS = {11:"أحد عشر",12:"اثنا عشر",13:"ثلاثة عشر",14:"أربعة عشر",15:"خمسة عشر",16:"ستة عشر",17:"سبعة عشر",18:"ثمانية عشر",19:"تسعة عشر"};
+
+  var LETTER_CLUES = {
+    A:"لاحظ المثلث في A والمنحنى الصغير في a.",
+    B:"عصا مستقيمة مع قوسين في B وقوس واحد في b.",
+    C:"قوس مفتوح يشبه الهلال في الحالتين.",
+    D:"عصا للأعلى في D، بينما عصا d على اليسار.",
+    E:"ثلاث خطوط أفقية في E، وقوس صغير في e.",
+    F:"خطان أفقيان في F، وانحناء علوي في f.",
+    G:"قوس كبير في G، وذيل هابط في g.",
+    H:"عمودان وجسر في H، وعمود بقوس في h.",
+    I:"خط رأسي في I، ونقطة فوق i.",
+    J:"انحناء سفلي في J، ونقطة فوق j.",
+    K:"عمود وذراعان في K وk.",
+    L:"زاوية قائمة في L، وخط مستقيم في l.",
+    M:"قمتان في M، وقمتان صغيرتان في m.",
+    N:"قمة واحدة في N، وقوس واحد في n.",
+    O:"دائرة كاملة في الحالتين.",
+    P:"قوس علوي في P، وذيل هابط في p.",
+    Q:"دائرة بذيل في Q، وحلقة بذيل في q.",
+    R:"قوس وساق في R، وذراع قصير في r.",
+    S:"موجة متعرجة في الحالتين.",
+    T:"تاج علوي في T، وعصا بتقاطع في t.",
+    U:"وعاء مفتوح في الحالتين.",
+    V:"سبعة حادة في الحالتين.",
+    W:"موجتان حادتان في الحالتين.",
+    X:"تقاطع مائل في الحالتين.",
+    Y:"فرعان وساق في Y وy.",
+    Z:"خطوط متعرجة في الحالتين."
+  };
 
   function numToArabicWords(n){
     if(TEENS_WORDS[n]) return TEENS_WORDS[n];
@@ -649,15 +693,44 @@
     }
   }
 
+  function buildLookalikeBank(targetCh, askLower){
+    var confusables = {
+      B:["B","D","P","R","E","F"],
+      D:["D","B","O","P","Q","G"],
+      P:["P","R","B","D","Q","F"],
+      Q:["Q","O","G","D","P","C"],
+      E:["E","F","B","L","H","I"],
+      F:["F","E","T","P","L","I"],
+      M:["M","N","W","V","H","A"],
+      N:["N","M","H","U","V","R"],
+      U:["U","V","O","C","J","D"],
+      V:["V","Y","W","U","A","X"],
+      W:["W","M","V","U","N","X"]
+    };
+    var base = confusables[targetCh] || [targetCh,"B","D","P","O","N"];
+    var uniq = [];
+    [targetCh].concat(base).forEach(function(l){
+      var g = askLower ? l.toLowerCase() : l;
+      if(uniq.indexOf(g) === -1 && uniq.length < 6) uniq.push(g);
+    });
+    var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    var k = 0;
+    while(uniq.length < 6 && k < letters.length){
+      var g2 = askLower ? letters[k].toLowerCase() : letters[k];
+      if(uniq.indexOf(g2) === -1) uniq.push(g2);
+      k += 1;
+    }
+    return shuffle(uniq);
+  }
+
   function renderAbcGame(box){
     var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     var curIdx = abcState.idx;
     var ch = letters[curIdx];
     var askLower = (curIdx % 2 === 0);
     var targetGlyph = askLower ? ch.toLowerCase() : ch;
-    var pool = letters.filter(function(l){ return l !== ch; });
-    var distractors = shuffle(pool).slice(0, 3).map(function(l){ return askLower ? l.toLowerCase() : l; });
-    var options = shuffle([targetGlyph].concat(distractors));
+    var bank = buildLookalikeBank(ch, askLower);
+    var selectedGlyph = null;
     var masteredCount = Object.keys(abcState.mastered).filter(function(k){ return !!abcState.mastered[k]; }).length;
     var lockedAbc = false;
 
@@ -668,15 +741,23 @@
 
     box.innerHTML =
       buddyHtml() +
-      "<div class='q-badge'>الأحرف الإنجليزية • متقن: " + ar(masteredCount) + " / ٢٦</div>" +
-      "<div class='q-prompt'>تعرّف على الحرف الكبير (Capital) والصغير (small) ثم اختر المطابق:</div>" +
+      "<div class='q-badge'>مختبر تحويل الحرف • متقن: " + ar(masteredCount) + " / ٢٦</div>" +
+      "<div class='q-prompt'>تأمّل الحرفين ثم ركّب الشكل المقابل للحرف " + (askLower ? "الصغير (small)" : "الكبير (Capital)") + ":</div>" +
       "<div class='abc-wrap'>" +
         "<div class='abc-progress-bar' id='abcDots'>" + dotsHtml + "</div>" +
         "<div class='abc-hero'>" +
           "<div class='abc-box cap'><div class='abc-tag'>Capital</div><div class='abc-glyph'>" + ch + "</div></div>" +
           "<div class='abc-box sml'><div class='abc-tag'>small</div><div class='abc-glyph'>" + ch.toLowerCase() + "</div></div>" +
         "</div>" +
-        "<div class='abc-opts' id='abcOpts'></div>" +
+        "<div class='abc-lab-panel'>" +
+          "<div class='abc-clue'>💡 " + (LETTER_CLUES[ch] || "قارن الشكل بدقة قبل التحقق.") + "</div>" +
+          "<div class='abc-builder'>" +
+            "<span class='abc-tag'>" + (askLower ? "→ small" : "→ Capital") + "</span>" +
+            "<div class='abc-pick-slot' id='abcSlot'>؟</div>" +
+            "<button type='button' class='cnt-check' id='abcCheck'>✓ تحقق</button>" +
+          "</div>" +
+          "<div class='abc-bank' id='abcBank'></div>" +
+        "</div>" +
         "<div class='abc-nav'>" +
           "<button type='button' class='btn' id='abcPrev'>◀ السابق</button>" +
           "<button type='button' class='btn btn-main' id='abcNext'>التالي ▶</button>" +
@@ -691,50 +772,69 @@
       };
     });
 
-    var optsEl = document.getElementById("abcOpts");
-    options.forEach(function(opt){
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "abc-opt";
-      btn.textContent = opt;
-      btn.onclick = function(){
-        if(lockedAbc) return;
-        if(opt === targetGlyph){
-          lockedAbc = true;
-          btn.classList.add("good");
-          soundGood();
-          var firstTime = !abcState.mastered[ch];
-          abcState.mastered[ch] = true;
-          if(firstTime) state.stars += 1;
-          realm.rightCount += 1;
-          realm.mood = "🤩";
-          realm.moodText = "رائع يا فارس! أتقنت الحرف " + ch;
-          saveRealm(); saveAbc(); saveState(); renderTop();
+    var bankEl = document.getElementById("abcBank");
+    var slotEl = document.getElementById("abcSlot");
+    var chkEl = document.getElementById("abcCheck");
 
-          var doneAll = letters.every(function(l){ return !!abcState.mastered[l]; });
-          if(doneAll){
-            state.stars += 5;
-            state.doneToday.abc = true;
-            saveState(); renderTop();
-            setMsg("🏆 مبروك! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
-          }else{
-            setMsg("✓ أحسنت! " + ch + " / " + ch.toLowerCase(), "ok");
-            setTimeout(function(){
-              abcState.idx = (curIdx + 1) % 26;
-              saveAbc(); setMsg("", ""); renderAbcGame(box);
-            }, 650);
-          }
-        }else{
-          btn.classList.add("bad");
-          soundBad();
-          realm.mood = "💪";
-          realm.moodText = "انظر إلى البطاقة وانقر الشكل المطابق";
-          saveRealm();
-          setMsg("✗ جرّب مرة أخرى يا بطل", "no");
-        }
+    bank.forEach(function(glyph){
+      var key = document.createElement("button");
+      key.type = "button";
+      key.className = "abc-key";
+      key.textContent = glyph;
+      key.onclick = function(){
+        if(lockedAbc) return;
+        bankEl.querySelectorAll(".abc-key").forEach(function(k){ k.classList.remove("active"); });
+        key.classList.add("active");
+        selectedGlyph = glyph;
+        slotEl.textContent = glyph;
+        slotEl.classList.remove("good", "bad");
+        setMsg("تم وضع «" + glyph + "» — اضغط «تحقق» بعد التأمل.", "");
       };
-      optsEl.appendChild(btn);
+      bankEl.appendChild(key);
     });
+
+    chkEl.onclick = function(){
+      if(lockedAbc) return;
+      if(!selectedGlyph){
+        soundBad();
+        setMsg("اختر حرفاً من اللوحة المتقاربة أولاً.", "no");
+        return;
+      }
+      if(selectedGlyph === targetGlyph){
+        lockedAbc = true;
+        slotEl.classList.remove("bad");
+        slotEl.classList.add("good");
+        soundGood();
+        var firstTime = !abcState.mastered[ch];
+        abcState.mastered[ch] = true;
+        if(firstTime) state.stars += 1;
+        realm.rightCount += 1;
+        realm.mood = "🤩";
+        realm.moodText = "تفكير ذكي يا فارس! أتقنت " + ch;
+        saveRealm(); saveAbc(); saveState(); renderTop();
+
+        var doneAll = letters.every(function(l){ return !!abcState.mastered[l]; });
+        if(doneAll){
+          state.stars += 5;
+          state.doneToday.abc = true;
+          saveState(); renderTop();
+          setMsg("🏆 مبروك! أتممت جميع الأحرف الـ ٢٦ (+٥ نجوم إضافية)!", "ok");
+        }else{
+          setMsg("✓ ممتاز! " + ch + " / " + ch.toLowerCase(), "ok");
+          setTimeout(function(){
+            abcState.idx = (curIdx + 1) % 26;
+            saveAbc(); setMsg("", ""); renderAbcGame(box);
+          }, 650);
+        }
+      }else{
+        slotEl.classList.add("bad");
+        soundBad();
+        realm.mood = "💪";
+        realm.moodText = "قارن بين العصا والقوس ثم جرّب";
+        saveRealm();
+        setMsg("✗ ليس هذا الشكل — راجع التلميح وأعد المحاولة.", "no");
+      }
+    };
 
     document.getElementById("abcPrev").onclick = function(){
       abcState.idx = (curIdx + 25) % 26;
