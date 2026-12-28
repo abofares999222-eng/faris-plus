@@ -69,8 +69,6 @@
   .btn-realm{background:#ecfeff;color:#0f766e;border:2px solid #99f6e4}
   .btn-secret{background:#fef3c7;color:#78350f;border:2px solid #f59e0b}
   .btn-shop{background:#f0fdf4;color:#14532d;border:2px solid #86efac}
-  .btn-reset-safe{background:#e2e8f0;color:#334155;border:1.5px solid #cbd5e1;font-size:13px;opacity:.85}
-  .btn-reset-safe.armed{background:#fef2f2;color:#991b1b;border-color:#ef4444;opacity:1}
   .card{
     background:#fff;border-radius:18px;padding:16px;margin-top:12px;
     border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,.04);
@@ -190,11 +188,28 @@
 
   .cols-wrap{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px 0}
   .col-grid{display:flex;flex-direction:column;gap:10px;min-width:142px;flex:1;max-width:270px}
-  .c-item{padding:12px 12px;border-radius:14px;border:3px solid #cbd5e1;font-size:18px;font-weight:900;cursor:pointer;background:#fff;min-height:56px;display:flex;align-items:center;justify-content:center;font-family:inherit;color:#0f172a}
+  .c-item{
+    padding:10px 10px;border-radius:14px;border:3px solid #cbd5e1;
+    font-size:18px;font-weight:900;cursor:pointer;background:#fff;
+    min-height:56px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+    font-family:inherit;color:#0f172a;transition:transform .2s,box-shadow .2s;
+  }
   .c-item.sel{transform:scale(1.04);box-shadow:0 0 0 3px #0f766e}
-  .c-item.matched{cursor:default;box-shadow:0 4px 10px rgba(15,23,42,.08);border-width:3.5px}
+  .c-item.matched{box-shadow:0 4px 10px rgba(15,23,42,.08);border-width:3.5px}
+  .c-item.sort-highlight{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 4px rgba(15,118,110,.35)}
   .c-item.empty-slot{background:rgba(255,255,255,.35)!important;border:2.5px dashed #94a3b8!important;color:transparent!important;cursor:default;pointer-events:none;box-shadow:none}
-  .col-footer{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
+  .unpair-tag{
+    display:inline-flex;align-items:center;gap:2px;
+    background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;
+    border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;
+  }
+  .col-footer{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+  .btn-sort-col{
+    background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;
+    padding:11px 22px;border-radius:14px;font-size:16px;font-weight:900;
+    box-shadow:0 6px 14px rgba(3,105,161,.2);
+  }
+  .btn-sort-col:disabled{background:#94a3b8;box-shadow:none;opacity:.75}
 
   .book-table{display:grid;grid-template-columns:1fr 1.25fr;max-width:660px;margin:10px auto;border:3px solid #1f2937;background:#fff;border-radius:12px;overflow:hidden}
   .book-cell-hdr{padding:10px 6px;font-weight:900;font-size:17px;color:#0f172a;border-bottom:3px solid #1f2937;text-align:center}
@@ -649,52 +664,170 @@
     document.getElementById("chkTens").onclick=function(){handleAnswer(tCur===tTarget&&oCur===oTarget,document.getElementById("chkTens"));};
   }
 
-  function bindSafeResetButton(resetBtn, getPlacedCount, onConfirmReset){
-    var armed = false;
-    var armTimer = null;
-    function disarm(){
-      armed = false;
-      if(armTimer){ clearTimeout(armTimer); armTimer = null; }
-      resetBtn.textContent = "إعادة التوصيل";
-      resetBtn.classList.remove("armed");
+  function genUniqueColumnPairs(){
+    var pairs = [];
+    var usedSums = {};
+    var guard = 0;
+    while(pairs.length < 4 && guard < 300){
+      guard += 1;
+      var a = rand(1, 9), b = rand(1, 9);
+      var s = a + b;
+      if(!usedSums[s]){
+        usedSums[s] = true;
+        pairs.push({id: pairs.length, q: ar(a) + " + " + ar(b), a: ar(s), sum: s});
+      }
     }
-    resetBtn.type = "button";
-    resetBtn.className = "btn btn-reset-safe";
-    resetBtn.textContent = "إعادة التوصيل";
-    resetBtn.onclick = function(){
-      if(resetBtn.disabled) return;
-      if(getPlacedCount() === 0){
-        setMsg("لا توجد توصيلات لتصفيرها.", "");
-        return;
-      }
-      if(!armed){
-        armed = true;
-        resetBtn.textContent = "⚠️ اضغط مرة أخرى للتصفير";
-        resetBtn.classList.add("armed");
-        setMsg("تنبيه: اضغط «إعادة التوصيل» مرة أخرى خلال ٣ ثوانٍ لتأكيد التصفير.", "");
-        armTimer = setTimeout(disarm, 3000);
-        return;
-      }
-      disarm();
-      onConfirmReset();
-    };
+    return pairs;
   }
 
   function renderColumns(box){
-    var pairs=[];
-    for(var i=0;i<4;i++){var a=rand(1,9),b=rand(1,9);pairs.push({id:i,q:ar(a)+" + "+ar(b),a:ar(a+b)});}
-    var left=shuffle(pairs),right=shuffle(pairs),selL=null,placed=0;
-    function drawBoard(){
-      box.innerHTML = buddyHtml()+"<div class='q-badge'>العمودان</div><div class='q-prompt'>وصّل كل مسألة في اليمين بناتجها في اليسار:</div><div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div><div class='col-footer'><button id='btnResetCol'></button></div>";
-      var cL=document.getElementById("cL"),cR=document.getElementById("cR"),btnReset=document.getElementById("btnResetCol");
-      selL=null; placed=0;
-      left.forEach(function(it,idx){var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.q;d.dataset.id=it.id;d.style.background=COL_PALETTE[idx%8];d.style.borderColor=COL_BORDERS[idx%8];d.onclick=function(){if(d.classList.contains("empty-slot"))return;cL.querySelectorAll(".c-item").forEach(function(x){x.classList.remove("sel");});d.classList.add("sel");selL=d;};cL.appendChild(d);});
-      right.forEach(function(it){var d=document.createElement("button");d.type="button";d.className="c-item";d.textContent=it.a;d.onclick=function(){if(!selL||d.classList.contains("matched"))return;var ok=selL.dataset.id===String(it.id);d.classList.add("matched");d.style.borderColor=ok?"#16a34a":"#dc2626";d.textContent=selL.textContent+" = "+it.a+(ok?" ✓":" ✗");selL.classList.add("empty-slot");selL.disabled=true;selL=null;placed++;if(ok){soundGood();state.stars++;}else{soundBad();state.lives=Math.max(1,state.lives-1);}saveState();renderTop();if(placed===4){setTimeout(function(){if(state.qIdx>=TOTAL_Q)completeCurrentGame();else{state.qIdx++;renderGame();}},900);}};cR.appendChild(d);});
-      bindSafeResetButton(btnReset, function(){ return placed; }, function(){
-        left=shuffle(pairs); right=shuffle(pairs); setMsg("تم تصفير التوصيلات بعد التأكيد.", ""); drawBoard();
-      });
+    var pairs = genUniqueColumnPairs();
+    var left = shuffle(pairs.slice());
+    var right = shuffle(pairs.slice());
+    var selL = null;
+    var placedCount = 0;
+    var locked = false;
+
+    box.innerHTML =
+      buddyHtml() +
+      "<div class='q-badge'>العمودان</div>" +
+      "<div class='q-prompt'>وصّل كل مسألة في اليمين بناتجها في اليسار، ثم اضغط «فرز النتائج»:</div>" +
+      "<div class='cols-wrap'><div class='col-grid' id='cL'></div><div class='col-grid' id='cR'></div></div>" +
+      "<div class='col-footer'>" +
+        "<button type='button' class='btn btn-sort-col' id='btnSortCol' disabled>📊 فرز النتائج (٠ / ٤)</button>" +
+        "<span class='sub-note'>لإلغاء أي توصيل: اضغط على البطاقة الموصّلة في العمود الأيسر (فك)</span>" +
+      "</div>";
+
+    var cL = document.getElementById("cL");
+    var cR = document.getElementById("cR");
+    var btnSort = document.getElementById("btnSortCol");
+    var leftEls = {};
+
+    function updateSortButton(){
+      btnSort.textContent = "📊 فرز النتائج (" + ar(placedCount) + " / ٤)";
+      btnSort.disabled = (placedCount < 4) || locked;
     }
-    drawBoard();
+
+    left.forEach(function(it, idx){
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "c-item";
+      d.textContent = it.q;
+      d.dataset.id = it.id;
+      d.dataset.q = it.q;
+      d.dataset.sum = it.sum;
+      d.dataset.pal = idx;
+      d.style.background = COL_PALETTE[idx % 8];
+      d.style.borderColor = COL_BORDERS[idx % 8];
+      d.onclick = function(){
+        if(locked || d.classList.contains("empty-slot")) return;
+        cL.querySelectorAll(".c-item").forEach(function(x){ x.classList.remove("sel"); });
+        d.classList.add("sel");
+        selL = d;
+        setMsg("اختر الناتج المناسب لـ «" + d.dataset.q + "»", "");
+      };
+      leftEls[it.id] = d;
+      cL.appendChild(d);
+    });
+
+    right.forEach(function(it){
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "c-item";
+      d.textContent = it.a;
+      d.dataset.sum = it.sum;
+      d.dataset.a = it.a;
+      d.onclick = function(){
+        if(locked) return;
+
+        // فك الترابط إذا كانت البطاقة موصّلة بالفعل
+        if(d.classList.contains("matched")){
+          var srcEl = leftEls[d.dataset.chosenId];
+          if(srcEl){
+            srcEl.classList.remove("empty-slot", "sel");
+            srcEl.disabled = false;
+            srcEl.textContent = srcEl.dataset.q;
+            var pIdx = Number(srcEl.dataset.pal);
+            srcEl.style.background = COL_PALETTE[pIdx % 8];
+            srcEl.style.borderColor = COL_BORDERS[pIdx % 8];
+          }
+          d.classList.remove("matched");
+          d.style.background = "#fff";
+          d.style.borderColor = "#cbd5e1";
+          d.textContent = d.dataset.a;
+          delete d.dataset.chosenId;
+          delete d.dataset.chosenSum;
+          delete d.dataset.chosenQ;
+          placedCount = Math.max(0, placedCount - 1);
+          updateSortButton();
+          setMsg("تم فك الترابط — يمكنك اختيار إجابة أخرى.", "");
+          return;
+        }
+
+        if(!selL) return;
+
+        var palIdx = Number(selL.dataset.pal);
+        d.dataset.chosenId = selL.dataset.id;
+        d.dataset.chosenSum = selL.dataset.sum;
+        d.dataset.chosenQ = selL.dataset.q;
+        d.style.background = COL_PALETTE[palIdx % 8];
+        d.style.borderColor = COL_BORDERS[palIdx % 8];
+        d.innerHTML = "<span>" + selL.dataset.q + " = " + d.dataset.a + "</span><span class='unpair-tag'>↩ فك</span>";
+        d.classList.add("matched");
+
+        selL.classList.remove("sel");
+        selL.classList.add("empty-slot");
+        selL.textContent = "";
+        selL.disabled = true;
+        selL = null;
+
+        placedCount += 1;
+        updateSortButton();
+        if(placedCount < 4){
+          setMsg("تم التوصيل (" + ar(placedCount) + " / ٤) — أكمل باقي الأسئلة.", "");
+        }else{
+          setMsg("اكتملت الأسئلة الأربعة! اضغط «فرز النتائج».", "ok");
+        }
+      };
+      cR.appendChild(d);
+    });
+
+    btnSort.onclick = function(){
+      if(locked || placedCount < 4) return;
+      locked = true;
+      btnSort.disabled = true;
+      var items = Array.prototype.slice.call(cR.querySelectorAll(".c-item"));
+      var idx = 0, roundRight = 0, roundWrong = 0;
+
+      function revealNext(){
+        if(idx >= items.length){
+          if(roundRight > 0) state.stars += roundRight;
+          if(roundWrong > 0) state.lives = Math.max(1, state.lives - roundWrong);
+          saveState();
+          renderTop();
+          setMsg("النتيجة: " + ar(roundRight) + " صحيحة • " + ar(roundWrong) + " خاطئة", roundWrong === 0 ? "ok" : "no");
+          setTimeout(function(){
+            if(state.qIdx >= TOTAL_Q) completeCurrentGame();
+            else { state.qIdx += 1; renderGame(); }
+          }, 1200);
+          return;
+        }
+        var el = items[idx];
+        var isRight = Number(el.dataset.chosenSum) === Number(el.dataset.sum);
+        el.style.borderColor = isRight ? "#16a34a" : "#dc2626";
+        el.innerHTML = "<span>" + el.dataset.chosenQ + " = " + el.dataset.a + (isRight ? " ✓" : " ✗") + "</span>";
+        if(isRight){ roundRight += 1; soundGood(); }
+        else { roundWrong += 1; soundBad(); }
+        el.classList.add("sort-highlight");
+        setTimeout(function(){
+          el.classList.remove("sort-highlight");
+          idx += 1;
+          revealNext();
+        }, 550);
+      }
+
+      revealNext();
+    };
   }
 
   function openRealm(title,html,allowPrint){
