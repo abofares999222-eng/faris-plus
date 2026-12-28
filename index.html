@@ -470,7 +470,15 @@
       20:{bg:"#ecfccb",bd:"#4d7c0f",fg:"#1a2e05",icon:"🌐",title:"عِشْرُونَ رِيَالاً"},
       50:{bg:"#dcfce7",bd:"#15803d",fg:"#14532d",icon:"🕌",title:"خَمْسُونَ رِيَالاً"}
     }[val] || {bg:"#e2e8f0",bd:"#475569",fg:"#0f172a",icon:"💵",title:txt};
-    return "<svg width='164' height='84' viewBox='0 0 164 84'><rect x='2' y='2' width='160' height='80' rx='10' fill='"+cfg.bg+"' stroke='"+cfg.bd+"' stroke-width='2.5'/><text x='82' y='44' text-anchor='middle' font-size='22'>"+cfg.icon+"</text><text x='82' y='69' text-anchor='middle' font-size='12' font-weight='900' fill='"+cfg.fg+"'>"+cfg.title+"</text></svg>";
+    return "<svg width='164' height='84' viewBox='0 0 164 84'>" +
+      "<rect x='2' y='2' width='160' height='80' rx='10' fill='"+cfg.bg+"' stroke='"+cfg.bd+"' stroke-width='2.5'/>" +
+      "<circle cx='28' cy='25' r='14' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
+      "<text x='28' y='31' text-anchor='middle' font-size='15' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
+      "<circle cx='136' cy='59' r='14' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
+      "<text x='136' y='65' text-anchor='middle' font-size='15' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
+      "<text x='88' y='41' text-anchor='middle' font-size='21'>"+cfg.icon+"</text>" +
+      "<text x='82' y='69' text-anchor='middle' font-size='12' font-weight='900' fill='"+cfg.fg+"'>"+cfg.title+"</text>" +
+    "</svg>";
   }
 
   function defaultState(){ return {stars:0,days:0,sound:true,doneToday:{},curGame:"add",qIdx:1,lives:3,archive:[]}; }
@@ -740,7 +748,6 @@
       d.onclick = function(){
         if(locked) return;
 
-        // فك الترابط إذا كانت البطاقة موصّلة بالفعل
         if(d.classList.contains("matched")){
           var srcEl = leftEls[d.dataset.chosenId];
           if(srcEl){
