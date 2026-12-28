@@ -272,6 +272,26 @@
     padding:8px;box-shadow:0 4px 10px rgba(15,23,42,.06);
   }
 
+  .lam-stage{max-width:620px;margin:0 auto}
+  .lam-word-card{
+    background:#fff;border:3px solid #0284c7;border-radius:22px;
+    padding:16px;box-shadow:0 8px 20px rgba(15,23,42,.08);margin-bottom:12px;
+  }
+  .lam-word{font-size:44px;font-weight:900;color:#0f172a;letter-spacing:1px}
+  .lam-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .lam-choice{
+    border:3px solid #cbd5e1;border-radius:18px;padding:14px 10px;
+    background:#fff;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-weight:900;font-size:16px;color:#0f172a;
+  }
+  .lam-choice.sel-sun{border-color:#d97706;background:#fef3c7;color:#78350f;box-shadow:0 0 0 3.5px rgba(217,119,6,.28)}
+  .lam-choice.sel-moon{border-color:#0284c7;background:#e0f2fe;color:#0c4a6e;box-shadow:0 0 0 3.5px rgba(2,132,199,.28)}
+  .lam-choice.good{border-color:#16a34a!important;background:#dcfce7!important;color:#14532d!important}
+  .lam-choice.bad{border-color:#dc2626!important;background:#fee2e2!important;color:#991b1b!important}
+  .lam-reason{margin-top:10px;font-size:14px;font-weight:900;color:#0f766e;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:8px 12px;display:none}
+  .lam-reason.show{display:block}
+
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
   .msg.no{color:#b91c1c}
@@ -396,6 +416,7 @@
   var REALM_KEY = "faris_kingdom_v1";
   var ABC_KEY = "faris_abc_v1";
   var OPP_KEY = "faris_opp_v1";
+  var LAM_KEY = "faris_lam_v1";
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
@@ -420,7 +441,8 @@
     {id:"tens",  name:"الآحاد والعشرات"},
     {id:"money", name:"النقود"},
     {id:"abc",   name:"الأحرف الإنجليزية"},
-    {id:"opp",   name:"الكلمات وأضدادها"}
+    {id:"opp",   name:"الكلمات وأضدادها"},
+    {id:"lam",   name:"الـ الشمسية والقمرية"}
   ];
   var OPP_PAIRS = [
     {w:"كَبِير",   a:"صَغِير"},
@@ -443,6 +465,24 @@
     {w:"جَدِيد",    a:"قَدِيم"},
     {w:"عَالٍ",     a:"مُنْخَفِض"},
     {w:"شُجَاع",    a:"جَبَان"}
+  ];
+  var LAM_WORDS = [
+    {word:"الشَّمْسُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ش) مشدّد واللام لا تُنطق."},
+    {word:"التُّفَّاحُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ت) مشدّد."},
+    {word:"السَّمَكُ", type:"sun", reason:"اللام شمسية لأنّ حرف (س) مشدّد."},
+    {word:"الرَّمْلُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ر) مشدّد."},
+    {word:"الْقَمَرُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْبَيْتُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْكِتَابُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْمَاءُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"النُّورُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ن) مشدّد."},
+    {word:"الزَّهْرَةُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ز) مشدّد."},
+    {word:"الطَّيْرُ", type:"sun", reason:"اللام شمسية لأنّ حرف (ط) مشدّد."},
+    {word:"الدِّيكُ", type:"sun", reason:"اللام شمسية لأنّ حرف (د) مشدّد."},
+    {word:"الْجَبَلُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْبَابُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْعَيْنُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."},
+    {word:"الْهَوَاءُ", type:"moon", reason:"اللام قمرية لأنّ عليها سكوناً وتُنطق بوضوح."}
   ];
   var COL_PALETTE = ["#e0f2fe","#dcfce7","#fef3c7","#fce7f3","#ede9fe","#ffedd5","#e0e7ff","#cffafe"];
   var COL_BORDERS = ["#0284c7","#16a34a","#d97706","#db2777","#7c3aed","#ea580c","#4f46e5","#0891b2"];
@@ -472,6 +512,23 @@
   }
   function genAddNoCarry(){ var t1=rand(1,5),t2=rand(1,3),o1=rand(0,8),o2=rand(0,9-o1); return {a:t1*10+o1,b:t2*10+o2}; }
   function genSubNoBorrow(){ var t1=rand(2,8),t2=rand(1,t1),o1=rand(0,9),o2=rand(0,o1),a=t1*10+o1,b=t2*10+o2; if(b>a){var t=a;a=b;b=t;} return {a:a,b:b}; }
+
+  function renderSunSvg(){
+    return "<svg width='56' height='56' viewBox='0 0 64 64' aria-label='شمس'>" +
+      "<circle cx='32' cy='32' r='14' fill='#f59e0b' stroke='#b45309' stroke-width='3'/>" +
+      "<g stroke='#f59e0b' stroke-width='4' stroke-linecap='round'>" +
+        "<line x1='32' y1='4' x2='32' y2='13'/><line x1='32' y1='51' x2='32' y2='60'/>" +
+        "<line x1='4' y1='32' x2='13' y2='32'/><line x1='51' y1='32' x2='60' y2='32'/>" +
+        "<line x1='12' y1='12' x2='18' y2='18'/><line x1='46' y1='46' x2='52' y2='52'/>" +
+        "<line x1='52' y1='12' x2='46' y2='18'/><line x1='18' y1='46' x2='12' y2='52'/>" +
+      "</g></svg>";
+  }
+  function renderMoonSvg(){
+    return "<svg width='56' height='56' viewBox='0 0 64 64' aria-label='قمر'>" +
+      "<path d='M44 12 A21 21 0 1 0 52 46 A17 17 0 1 1 44 12 Z' fill='#38bdf8' stroke='#0369a1' stroke-width='2.8' stroke-linejoin='round'/>" +
+      "<circle cx='49' cy='18' r='3' fill='#fde047'/>" +
+    "</svg>";
+  }
 
   function renderLetterGlyph(ch, isLower){
     if(isLower && ch === "A"){
@@ -546,6 +603,16 @@
   }
   var oppState = loadOpp();
   function saveOpp(){ try{ localStorage.setItem(OPP_KEY,JSON.stringify(oppState)); }catch(e){} }
+
+  function loadLam(){
+    var def = {idx:0, solved:{}};
+    try{ var l = JSON.parse(localStorage.getItem(LAM_KEY)); if(l && typeof l==="object") def = Object.assign(def,l); }catch(e){}
+    if(!def.solved || typeof def.solved!=="object") def.solved = {};
+    def.idx = Math.max(0, Math.min(LAM_WORDS.length-1, Number(def.idx)||0));
+    return def;
+  }
+  var lamState = loadLam();
+  function saveLam(){ try{ localStorage.setItem(LAM_KEY,JSON.stringify(lamState)); }catch(e){} }
 
   var qToneStep = 0, lastTheme = -1, lastCompletion = null, audioCtx = null;
   function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
@@ -689,7 +756,7 @@
     var bannerText = "أحسنت، أكملت لعبة " + (found?found.name:"");
     var nextPending = findNextPendingGame(completedId);
     var extraSub = "تم حفظ إنجازك دون رجوع للسؤال الأول.";
-    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب التسع وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
+    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب العشر وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
     state.qIdx=1; state.lives=3; saveState(); renderTop();
     lastCompletion = {bannerText:bannerText,extraSub:extraSub,allDone:allDone,chips:snap,nextPending:nextPending};
     renderCompletionBanner(lastCompletion);
@@ -750,7 +817,119 @@
       renderAbcColumnsGame(box);
     }else if(g==="opp"){
       renderOppositesGame(box);
+    }else if(g==="lam"){
+      renderLamLabGame(box);
     }
+  }
+
+  function renderLamLabGame(box){
+    var solvedCount = Object.keys(lamState.solved).filter(function(k){ return !!lamState.solved[k]; }).length;
+    if(solvedCount >= LAM_WORDS.length){
+      state.doneToday.lam = true;
+      saveState();
+      renderTop();
+      renderFinishedGameNotice(box, {
+        title: "أحسنت يا فارس! أنهيت مختبر الـ الشمسية والقمرية",
+        subtitle: "أتممت جميع الكلمات الست عشرة (شمسية وقمرية) بنجاح، انتقل الآن إلى لعبة أخرى.",
+        nextId: "add",
+        nextName: "الجمع الرأسي",
+        onReplay: function(){
+          lamState = {idx:0, solved:{}};
+          state.doneToday.lam = false;
+          saveLam(); saveState(); renderTop(); renderLamLabGame(box);
+        }
+      });
+      return;
+    }
+
+    var idx = lamState.idx;
+    var item = LAM_WORDS[idx] || LAM_WORDS[0];
+    var chosenType = null;
+    var locked = false;
+
+    box.innerHTML =
+      buddyHtml() +
+      "<div class='q-badge'>مختبر الـ الشمسية والقمرية • متقن: " + ar(solvedCount) + " / " + ar(LAM_WORDS.length) + "</div>" +
+      "<div class='q-prompt'>اختر شمساً للّام الشمسية أو قمراً للّام القمرية ثم اضغط «تحقق»:</div>" +
+      "<div class='lam-stage'>" +
+        "<div class='lam-word-card'>" +
+          "<div class='lam-word'>" + item.word + "</div>" +
+          "<div class='lam-choices'>" +
+            "<button type='button' class='lam-choice' id='lamSun'>" + renderSunSvg() + "<span>لام شمسية (الـ)</span></button>" +
+            "<button type='button' class='lam-choice' id='lamMoon'>" + renderMoonSvg() + "<span>لام قمرية (الْـ)</span></button>" +
+          "</div>" +
+          "<div class='lam-reason' id='lamReason'>" + item.reason + "</div>" +
+        "</div>" +
+        "<div class='col-footer'>" +
+          "<button type='button' class='btn btn-sort-col' id='lamCheck' disabled>✓ تحقق</button>" +
+        "</div>" +
+      "</div>";
+
+    var sunBtn = document.getElementById("lamSun");
+    var moonBtn = document.getElementById("lamMoon");
+    var chkBtn = document.getElementById("lamCheck");
+    var reasonEl = document.getElementById("lamReason");
+
+    sunBtn.onclick = function(){
+      if(locked) return;
+      chosenType = "sun";
+      sunBtn.classList.add("sel-sun"); moonBtn.classList.remove("sel-moon");
+      chkBtn.disabled = false;
+    };
+    moonBtn.onclick = function(){
+      if(locked) return;
+      chosenType = "moon";
+      moonBtn.classList.add("sel-moon"); sunBtn.classList.remove("sel-sun");
+      chkBtn.disabled = false;
+    };
+
+    chkBtn.onclick = function(){
+      if(locked || !chosenType) return;
+      locked = true;
+      chkBtn.disabled = true;
+      reasonEl.classList.add("show");
+
+      if(chosenType === item.type){
+        soundGood();
+        (chosenType === "sun" ? sunBtn : moonBtn).classList.add("good");
+        var firstTime = !lamState.solved[idx];
+        lamState.solved[idx] = true;
+        if(firstTime) state.stars += 1;
+        realm.rightCount += 1;
+        realm.mood = "🤩";
+        realm.moodText = "ممتاز يا فارس! " + (item.type === "sun" ? "لام شمسية" : "لام قمرية");
+        saveLam(); saveRealm(); saveState(); renderTop();
+
+        var nowSolved = Object.keys(lamState.solved).filter(function(k){ return !!lamState.solved[k]; }).length;
+        if(nowSolved >= LAM_WORDS.length){
+          state.stars += 4;
+          state.doneToday.lam = true;
+          saveState(); renderTop();
+          setMsg("🏆 بطل لغتي! أتممت جميع كلمات الـ الشمسية والقمرية (+٤ نجوم)!", "ok");
+          setTimeout(function(){ renderLamLabGame(box); }, 1350);
+        }else{
+          setMsg("✓ أحسنت!", "ok");
+          setTimeout(function(){
+            var nextIdx = (idx + 1) % LAM_WORDS.length;
+            for(var step = 1; step <= LAM_WORDS.length; step++){
+              var cand = (idx + step) % LAM_WORDS.length;
+              if(!lamState.solved[cand]){ nextIdx = cand; break; }
+            }
+            lamState.idx = nextIdx;
+            saveLam(); setMsg("", ""); renderLamLabGame(box);
+          }, 1250);
+        }
+      }else{
+        soundBad();
+        (chosenType === "sun" ? sunBtn : moonBtn).classList.add("bad");
+        state.lives = Math.max(1, state.lives - 1);
+        realm.mood = "💪";
+        realm.moodText = "اقرأ الشرح أسفل الكلمة ثم جرّب مرة أخرى";
+        saveRealm(); saveState(); renderTop();
+        setMsg("✗ راجع الشرح ثم جرّب مرة أخرى.", "no");
+        setTimeout(function(){ renderLamLabGame(box); }, 1400);
+      }
+    };
   }
 
   function renderOppositesGame(box){
@@ -767,9 +946,9 @@
       renderTop();
       renderFinishedGameNotice(box, {
         title: "أحسنت يا فارس! أنهيت لعبة الكلمات وأضدادها",
-        subtitle: "أتممت جميع الكلمات العشرين وأضدادها بنجاح، ولا تحتاج لإعادتها الآن.",
-        nextId: "add",
-        nextName: "الجمع الرأسي",
+        subtitle: "أتممت جميع الكلمات العشرين وأضدادها بنجاح، انتقل الآن إلى لعبة أخرى.",
+        nextId: "lam",
+        nextName: "الـ الشمسية والقمرية",
         onReplay: function(){
           oppState = {batch:0, doneBatches:{}};
           state.doneToday.opp = false;
@@ -1348,7 +1527,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={batch:0,doneBatches:{}};oppState={batch:0,doneBatches:{}};saveOpp();saveAbc();saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={batch:0,doneBatches:{}};oppState={batch:0,doneBatches:{}};lamState={idx:0,solved:{}};saveLam();saveOpp();saveAbc();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
