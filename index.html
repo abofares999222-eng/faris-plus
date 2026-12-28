@@ -66,7 +66,6 @@
   .btn-main{background:#0369a1;color:#fff}
   .btn-gold{background:#b45309;color:#fff}
   .btn-dark{background:#334155;color:#fff}
-  .btn-shop{background:#f0fdf4;color:#14532d;border:2px solid #86efac}
   .card{
     background:#fff;border-radius:18px;padding:16px;margin-top:12px;
     border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(15,23,42,.04);
@@ -114,7 +113,6 @@
 
   .daily-quote{background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:7px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#334155}
   .faris-buddy{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid #0f766e;border-radius:999px;padding:5px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0f766e}
-  .gear-tag{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
 
   .done-banner{background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:3px solid #16a34a;border-radius:20px;padding:24px 20px;margin:6px auto;max-width:540px;box-shadow:0 12px 26px rgba(22,163,74,.16)}
   .done-icon{font-size:48px;line-height:1.1;margin-bottom:8px}
@@ -256,13 +254,6 @@
   .medal-card.locked .medal-badge{background:#64748b}
   .inp{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cbd5e1;font-size:16px;font-family:inherit;margin:8px 0}
 
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
-  .shop-item{border:2px solid #cbd5e1;border-radius:16px;padding:12px;background:#f8fafc;text-align:center;display:flex;flex-direction:column;gap:6px}
-  .shop-item.owned{border-color:#0284c7;background:#f0f9ff}
-  .shop-item.equipped{border-color:#16a34a;background:#f0fdf4}
-  .shop-icon{font-size:32px}
-  .shop-price{font-size:13px;font-weight:900;color:#b45309}
-
   @media print{
     @page{size:A4 portrait;margin:10mm}
     body *{visibility:hidden}
@@ -295,7 +286,6 @@
     </div>
     <div class="actions">
       <button class="btn btn-gold" id="btnCard" type="button">🏆 بطاقة الـ ٤ ريالات</button>
-      <button class="btn btn-shop" id="btnShop" type="button">🛍️ خزينة الفارس</button>
       <button class="btn" id="btnAdmin" type="button">🏢 إدارة الشركة</button>
     </div>
   </div>
@@ -324,17 +314,6 @@
     </div>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-main" onclick="window.print()" type="button">🖨️ طباعة الصفحة الكاملة</button>
-      <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
-    </div>
-  </div>
-</div>
-
-<!-- نافذة خزينة الفارس -->
-<div class="modal" id="realmModal">
-  <div class="modal-card">
-    <h3 id="realmTitle" style="margin:0 0 8px"></h3>
-    <div id="realmBody"></div>
-    <div class="actions" style="justify-content:center" id="realmActions">
       <button class="btn" onclick="closeModals()" type="button">إغلاق</button>
     </div>
   </div>
@@ -382,12 +361,6 @@
     "رسالة اليوم: هدوء التركيز يفتح أصعب الأبواب.",
     "رسالة اليوم: خطوة صغيرة في الحساب تصنع بطلاً كبيراً.",
     "رسالة اليوم: أتمّ التحدي واحتفل بإنجازك اليومي."
-  ];
-  var SHOP_ITEMS = [
-    {id:"helm_star",  cat:"خوذة",  name:"خوذة النجم الفضي",   icon:"🪖", price:6},
-    {id:"cloak_oasis",cat:"عباءة", name:"عباءة الواحة الخضراء",icon:"🧥", price:10},
-    {id:"wand_mult",  cat:"أداة",  name:"صولجان الضرب الذهبي",icon:"🪄", price:15},
-    {id:"aura_spark", cat:"هالة",  name:"شعلة التركيز الملكية",icon:"✨", price:22}
   ];
   var MEDALS = [
     {day:1, icon:"💛", title:"وسام حب الوالد", tip:"انطلاقة رائعة في اليوم الأول", cls:"m-1"},
@@ -438,17 +411,19 @@
     if(val===1) return "<svg width='82' height='82' viewBox='0 0 84 84'><circle cx='42' cy='42' r='39' fill='#d4af37' stroke='#78350f' stroke-width='2.5'/><circle cx='42' cy='42' r='25' fill='#f8fafc' stroke='#64748b' stroke-width='2'/><text x='42' y='50' text-anchor='middle' font-size='24' font-weight='900' fill='#334155'>"+txt+"</text></svg>";
     if(val===2) return "<svg width='88' height='88' viewBox='0 0 88 88'><circle cx='44' cy='44' r='41' fill='#cbd5e1' stroke='#334155' stroke-width='2.5'/><circle cx='44' cy='44' r='26' fill='#fef3c7' stroke='#b45309' stroke-width='2'/><text x='44' y='52' text-anchor='middle' font-size='24' font-weight='900' fill='#92400e'>"+txt+"</text></svg>";
     var cfg = {
-      5:{bg:"#ede9fe",bd:"#6d28d9",fg:"#3b0764",icon:"🏭",title:"خَمْسَةُ رِيَالَات"},
-      10:{bg:"#fef3c7",bd:"#92400e",fg:"#451a03",icon:"🏰",title:"عَشَرَةُ رِيَالَات"},
-      20:{bg:"#ecfccb",bd:"#4d7c0f",fg:"#1a2e05",icon:"🌐",title:"عِشْرُونَ رِيَالاً"},
-      50:{bg:"#dcfce7",bd:"#15803d",fg:"#14532d",icon:"🕌",title:"خَمْسُونَ رِيَالاً"}
+      5:  {bg:"#ede9fe",bd:"#6d28d9",fg:"#3b0764",icon:"🏭",title:"خَمْسَةُ رِيَالَات"},
+      10: {bg:"#fef3c7",bd:"#92400e",fg:"#451a03",icon:"🏰",title:"عَشَرَةُ رِيَالَات"},
+      20: {bg:"#ecfccb",bd:"#4d7c0f",fg:"#1a2e05",icon:"🌐",title:"عِشْرُونَ رِيَالاً"},
+      50: {bg:"#dcfce7",bd:"#15803d",fg:"#14532d",icon:"🕌",title:"خَمْسُونَ رِيَالاً"},
+      100:{bg:"#e0e7ff",bd:"#3730a3",fg:"#1e1b4b",icon:"🏛️",title:"مِئَةُ رِيَال"},
+      500:{bg:"#fce7f3",bd:"#9d174d",fg:"#500724",icon:"🕋",title:"خَمْسُمِئَةِ رِيَال"}
     }[val] || {bg:"#e2e8f0",bd:"#475569",fg:"#0f172a",icon:"💵",title:txt};
     return "<svg width='164' height='84' viewBox='0 0 164 84'>" +
       "<rect x='2' y='2' width='160' height='80' rx='10' fill='"+cfg.bg+"' stroke='"+cfg.bd+"' stroke-width='2.5'/>" +
-      "<circle cx='28' cy='25' r='14' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
-      "<text x='28' y='31' text-anchor='middle' font-size='15' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
-      "<circle cx='136' cy='59' r='14' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
-      "<text x='136' y='65' text-anchor='middle' font-size='15' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
+      "<circle cx='28' cy='25' r='15' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
+      "<text x='28' y='30' text-anchor='middle' font-size='"+(val>=100?11:15)+"' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
+      "<circle cx='136' cy='59' r='15' fill='#ffffff' stroke='"+cfg.bd+"' stroke-width='2'/>" +
+      "<text x='136' y='64' text-anchor='middle' font-size='"+(val>=100?11:15)+"' font-weight='900' fill='"+cfg.fg+"'>"+txt+"</text>" +
       "<text x='88' y='41' text-anchor='middle' font-size='21'>"+cfg.icon+"</text>" +
       "<text x='82' y='69' text-anchor='middle' font-size='12' font-weight='900' fill='"+cfg.fg+"'>"+cfg.title+"</text>" +
     "</svg>";
@@ -471,9 +446,8 @@
   var state = loadState();
 
   function loadRealm(){
-    var def = {rightCount:0,ownedItems:[],equipped:null,mood:"🙂",moodText:"فارس مستعد للتحدي"};
+    var def = {rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};
     try{ var r = JSON.parse(localStorage.getItem(REALM_KEY)); if(r && typeof r==="object") def = Object.assign(def,r); }catch(e){}
-    if(!Array.isArray(def.ownedItems)) def.ownedItems = [];
     return def;
   }
   var realm = loadRealm();
@@ -579,9 +553,7 @@
   }
 
   function buddyHtml(){
-    var eq = SHOP_ITEMS.find(function(x){return x.id===realm.equipped;});
-    var gearHtml = eq ? "<span class='gear-tag'>" + eq.icon + " " + eq.name + "</span>" : "";
-    return "<div class='daily-quote'>"+DAILY_QUOTES[state.days%DAILY_QUOTES.length]+"</div><div class='faris-buddy'><span>"+realm.mood+"</span><span>"+realm.moodText+"</span>"+gearHtml+"</div>";
+    return "<div class='daily-quote'>"+DAILY_QUOTES[state.days%DAILY_QUOTES.length]+"</div><div class='faris-buddy'><span>"+realm.mood+"</span><span>"+realm.moodText+"</span></div>";
   }
 
   function renderGame(){
@@ -617,7 +589,7 @@
     }else if(g==="tens"){
       renderTensLab(box,themeIdx);
     }else if(g==="money"){
-      var targetAmt=rand(6,85),denomList=[1,2,5,10,20,50],wallet=[],lockedMoney=false;
+      var targetAmt=rand(6,650),denomList=[1,2,5,10,20,50,100,500],wallet=[],lockedMoney=false;
       box.innerHTML = buddyHtml()+"<div class='q-badge'>النقود السعودية</div><div class='q-prompt'>كوّن المبلغ المطلوب من الفئات السعودية ثم اضغط «تحقق»:</div><div class='money-target'>💰 المطلوب: "+ar(targetAmt)+" ريالاً</div><div class='money-tray' id='moneyTray'></div><div class='money-wallet' id='moneyWallet'><div class='wallet-head'><span>المحفظة: <strong id='walletSum'>٠</strong> ريال</span><span class='sub-note'>انقر على أي فئة داخل المحفظة لإزالتها</span></div><div class='wallet-items' id='walletItems'></div></div><div class='money-actions'><button type='button' class='btn' id='btnClearWallet'>🔄 تفريغ المحفظة</button><button type='button' class='cnt-check' id='chkMoney'>✓ تحقق</button></div>";
       var tray=document.getElementById("moneyTray"),walletBox=document.getElementById("moneyWallet"),walletItems=document.getElementById("walletItems"),walletSum=document.getElementById("walletSum");
       function curSum(){return wallet.reduce(function(a,b){return a+b;},0);}
@@ -809,62 +781,14 @@
     };
   }
 
-  function openRealm(title,html,allowPrint){
-    document.getElementById("realmTitle").textContent = title;
-    document.getElementById("realmBody").innerHTML = allowPrint?("<div id='printArea'>"+html+"</div>"):html;
-    var act=document.getElementById("realmActions");act.innerHTML="";
-    if(allowPrint){var p=document.createElement("button");p.type="button";p.className="btn btn-main";p.textContent="🖨️ طباعة البطاقة";p.onclick=function(){window.print();};act.appendChild(p);}
-    var c=document.createElement("button");c.type="button";c.className="btn";c.textContent="إغلاق";c.onclick=closeModals;act.appendChild(c);
-    document.getElementById("realmModal").classList.add("show");
-  }
-
-  function renderShop(){
-    var html =
-      "<div style='font-weight:900;margin-bottom:8px'>رصيدك الحالي: ⭐ " + ar(state.stars) + "</div>" +
-      "<div class='shop-grid'>" + SHOP_ITEMS.map(function(it){
-        var owned = realm.ownedItems.indexOf(it.id) !== -1;
-        var eq = realm.equipped === it.id;
-        var cls = eq ? "equipped" : (owned ? "owned" : "");
-        var btnHtml = eq
-          ? "<button type='button' class='btn' disabled>✓ مجهّز حالياً</button>"
-          : (owned
-              ? "<button type='button' class='btn btn-main shop-eq' data-id='"+it.id+"'>تجهيز</button>"
-              : "<button type='button' class='btn btn-gold shop-buy' data-id='"+it.id+"' "+(state.stars<it.price?"disabled":"")+">شراء ("+ar(it.price)+" ⭐)</button>");
-        return "<div class='shop-item "+cls+"'><div class='shop-icon'>"+it.icon+"</div><strong>"+it.name+"</strong><span class='sub-note'>"+it.cat+"</span><div class='shop-price'>"+ar(it.price)+" نجوم</div>"+btnHtml+"</div>";
-      }).join("") + "</div><div class='msg' id='shopMsg'></div>";
-
-    openRealm("🛍️ خزينة الفارس الملكية", html, false);
-
-    document.querySelectorAll(".shop-buy").forEach(function(btn){
-      btn.onclick = function(){
-        var id = btn.getAttribute("data-id");
-        var item = SHOP_ITEMS.find(function(x){return x.id===id;});
-        if(!item || realm.ownedItems.indexOf(id)!==-1 || state.stars<item.price) return;
-        state.stars -= item.price;
-        realm.ownedItems.push(id);
-        realm.equipped = id;
-        saveState(); saveRealm(); renderTop(); renderGame(); soundGood();
-        renderShop();
-      };
-    });
-    document.querySelectorAll(".shop-eq").forEach(function(btn){
-      btn.onclick = function(){
-        realm.equipped = btn.getAttribute("data-id");
-        saveRealm(); renderGame(); renderShop();
-      };
-    });
-  }
-
-  document.getElementById("btnShop").onclick = renderShop;
-
-  window.closeModals = function(){ document.getElementById("certModal").classList.remove("show"); document.getElementById("realmModal").classList.remove("show"); document.getElementById("adminModal").classList.remove("show"); };
+  window.closeModals = function(){ document.getElementById("certModal").classList.remove("show"); document.getElementById("adminModal").classList.remove("show"); };
   document.getElementById("snd").onclick = function(){state.sound=!state.sound;saveState();renderTop();};
   document.getElementById("btnCard").onclick = function(){document.getElementById("certVal").textContent=ar(state.days)+" / "+ar(MAX_DAYS)+" ريالات";document.getElementById("certDate").textContent="التاريخ: "+new Date().toLocaleDateString("ar-SA");renderMedalsGrid();document.getElementById("certModal").classList.add("show");};
   document.getElementById("btnAdmin").onclick = function(){document.getElementById("adminLock").style.display="block";document.getElementById("adminPanel").style.display="none";document.getElementById("pinInp").value="";document.getElementById("pinMsg").textContent="";document.getElementById("adminModal").classList.add("show");};
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,ownedItems:[],equipped:null,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
