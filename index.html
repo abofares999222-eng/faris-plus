@@ -259,6 +259,19 @@
   .abc-tile.bad{border-color:#dc2626!important;background:#fee2e2!important;color:#991b1b!important}
   .school-a-svg{width:24px;height:28px;display:inline-block;vertical-align:middle}
 
+  .opp-col-headers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px;direction:rtl}
+  .opp-hdr{padding:8px;border-radius:12px;font-weight:900;font-size:14px;text-align:center}
+  .opp-hdr.word{background:#fef3c7;border:2px solid #d97706;color:#78350f}
+  .opp-hdr.ant{background:#dcfce7;border:2px solid #16a34a;color:#14532d}
+  .opp-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;direction:rtl}
+  .opp-tile{
+    min-height:60px;border-radius:16px;border:3px solid #cbd5e1;
+    background:#fff;color:#0f172a;font-size:21px;font-weight:900;
+    cursor:pointer;font-family:Tahoma,Arial,sans-serif;
+    display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+    padding:8px;box-shadow:0 4px 10px rgba(15,23,42,.06);
+  }
+
   .msg{font-size:18px;font-weight:900;min-height:28px;margin-top:10px}
   .msg.ok{color:#15803d}
   .msg.no{color:#b91c1c}
@@ -382,6 +395,7 @@
   var KEY = "faris_plus_state_v2";
   var REALM_KEY = "faris_kingdom_v1";
   var ABC_KEY = "faris_abc_v1";
+  var OPP_KEY = "faris_opp_v1";
   var MAX_DAYS = 4;
   var TOTAL_Q = 5;
   var THEME_COUNT = 5;
@@ -405,7 +419,30 @@
     {id:"col",   name:"العمودان"},
     {id:"tens",  name:"الآحاد والعشرات"},
     {id:"money", name:"النقود"},
-    {id:"abc",   name:"الأحرف الإنجليزية"}
+    {id:"abc",   name:"الأحرف الإنجليزية"},
+    {id:"opp",   name:"الكلمات وأضدادها"}
+  ];
+  var OPP_PAIRS = [
+    {w:"كَبِير",   a:"صَغِير"},
+    {w:"طَوِيل",   a:"قَصِير"},
+    {w:"سَرِيع",   a:"بَطِيء"},
+    {w:"فَتَحَ",    a:"أَغْلَقَ"},
+    {w:"نَهَار",    a:"لَيْل"},
+    {w:"فَرِحَ",    a:"حَزِنَ"},
+    {w:"سَاخِن",    a:"بَارِد"},
+    {w:"دَاخِل",    a:"خَارِج"},
+    {w:"فَوْقَ",     a:"تَحْتَ"},
+    {w:"نَظِيف",    a:"وَسِخ"},
+    {w:"قَوِيّ",    a:"ضَعِيف"},
+    {w:"غَنِيّ",     a:"فَقِير"},
+    {w:"يَسَار",    a:"يَمِين"},
+    {w:"صَعْب",     a:"سَهْل"},
+    {w:"مُبْكِر",   a:"مُتَأَخِّر"},
+    {w:"صَادِق",    a:"كَاذِب"},
+    {w:"خَفِيف",    a:"ثَقِيل"},
+    {w:"جَدِيد",    a:"قَدِيم"},
+    {w:"عَالٍ",     a:"مُنْخَفِض"},
+    {w:"شُجَاع",    a:"جَبَان"}
   ];
   var COL_PALETTE = ["#e0f2fe","#dcfce7","#fef3c7","#fce7f3","#ede9fe","#ffedd5","#e0e7ff","#cffafe"];
   var COL_BORDERS = ["#0284c7","#16a34a","#d97706","#db2777","#7c3aed","#ea580c","#4f46e5","#0891b2"];
@@ -500,6 +537,16 @@
   var abcState = loadAbc();
   function saveAbc(){ try{ localStorage.setItem(ABC_KEY,JSON.stringify(abcState)); }catch(e){} }
 
+  function loadOpp(){
+    var def = {batch:0, doneBatches:{}};
+    try{ var o = JSON.parse(localStorage.getItem(OPP_KEY)); if(o && typeof o==="object") def = Object.assign(def,o); }catch(e){}
+    if(!def.doneBatches || typeof def.doneBatches!=="object") def.doneBatches = {};
+    def.batch = Math.max(0, Math.min(3, Number(def.batch)||0));
+    return def;
+  }
+  var oppState = loadOpp();
+  function saveOpp(){ try{ localStorage.setItem(OPP_KEY,JSON.stringify(oppState)); }catch(e){} }
+
   var qToneStep = 0, lastTheme = -1, lastCompletion = null, audioCtx = null;
   function saveState(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
   function applyQuestionTheme(){
@@ -593,7 +640,7 @@
     var bannerText = "أحسنت، أكملت لعبة " + (found?found.name:"");
     var nextPending = findNextPendingGame(completedId);
     var extraSub = "تم حفظ إنجازك دون رجوع للسؤال الأول.";
-    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب الثماني وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
+    if(allDone){ if(state.days<MAX_DAYS) state.days+=1; state.doneToday={}; extraSub="اكتملت الألعاب التسع وحصلت على «"+MEDALS[Math.min(state.days,MAX_DAYS)-1].title+"»!"; }
     state.qIdx=1; state.lives=3; saveState(); renderTop();
     lastCompletion = {bannerText:bannerText,extraSub:extraSub,allDone:allDone,chips:snap,nextPending:nextPending};
     renderCompletionBanner(lastCompletion);
@@ -652,7 +699,194 @@
       renderWallet();
     }else if(g==="abc"){
       renderAbcColumnsGame(box);
+    }else if(g==="opp"){
+      renderOppositesGame(box);
     }
+  }
+
+  function renderOppositesGame(box){
+    var batches = [
+      OPP_PAIRS.slice(0, 5),
+      OPP_PAIRS.slice(5, 10),
+      OPP_PAIRS.slice(10, 15),
+      OPP_PAIRS.slice(15, 20)
+    ];
+    var bIdx = oppState.batch;
+    var items = batches[bIdx] || batches[0];
+    var doneCount = Object.keys(oppState.doneBatches).filter(function(k){ return !!oppState.doneBatches[k]; }).length;
+
+    var left = shuffle(items.map(function(p, i){ return {id:i, w:p.w, a:p.a}; }));
+    var right = shuffle(items.map(function(p, i){ return {id:i, a:p.a}; }));
+    var selW = null;
+    var pairings = {};
+    var locked = false;
+
+    var batchBtns = batches.map(function(_, i){
+      var cls = "abc-batch-btn" + (i === bIdx ? " active" : "") + (oppState.doneBatches[i] ? " done" : "");
+      return "<button type='button' class='" + cls + "' data-b='" + i + "'>" + (oppState.doneBatches[i] ? "✓ " : "") + "مجموعة " + ar(i + 1) + "</button>";
+    }).join("");
+
+    box.innerHTML =
+      buddyHtml() +
+      "<div class='q-badge'>الكلمات وأضدادها • مجموعات مكتملة: " + ar(doneCount) + " / ٤ (٢٠ كلمة)</div>" +
+      "<div class='q-prompt'>وصّل كل كلمة في العمود الأيمن بضدّها (عكسها) في العمود الأيسر:</div>" +
+      "<div class='abc-stage'>" +
+        "<div class='abc-batches' id='oppBatches'>" + batchBtns + "</div>" +
+        "<div class='opp-col-headers'>" +
+          "<div class='opp-hdr word'>الكلمة</div>" +
+          "<div class='opp-hdr ant'>الضدّ (العكس)</div>" +
+        "</div>" +
+        "<div class='opp-cols'>" +
+          "<div class='abc-col' id='oppWordCol'></div>" +
+          "<div class='abc-col' id='oppAntCol'></div>" +
+        "</div>" +
+        "<div class='col-footer'>" +
+          "<button type='button' class='btn btn-sort-col' id='oppCheckBtn' disabled>✓ تحقق من التوصيل (٠ / " + ar(items.length) + ")</button>" +
+          "<span class='sub-note'>لفك أي توصيل: اضغط على البطاقة الموصّلة في عمود الأضداد (↩ فك)</span>" +
+        "</div>" +
+      "</div>";
+
+    document.querySelectorAll("#oppBatches .abc-batch-btn").forEach(function(btn){
+      btn.onclick = function(){
+        oppState.batch = Number(btn.getAttribute("data-b"));
+        saveOpp(); setMsg("", ""); renderOppositesGame(box);
+      };
+    });
+
+    var wCol = document.getElementById("oppWordCol");
+    var aCol = document.getElementById("oppAntCol");
+    var chkBtn = document.getElementById("oppCheckBtn");
+    var wEls = {}, aEls = {};
+
+    function countPaired(){ return Object.keys(pairings).length; }
+    function syncCheckBtn(){
+      var n = countPaired();
+      chkBtn.textContent = "✓ تحقق من التوصيل (" + ar(n) + " / " + ar(items.length) + ")";
+      chkBtn.disabled = (n < items.length) || locked;
+    }
+
+    left.forEach(function(it, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opp-tile";
+      b.textContent = it.w;
+      b.style.background = COL_PALETTE[idx % 8];
+      b.style.borderColor = COL_BORDERS[idx % 8];
+      b.onclick = function(){
+        if(locked || b.classList.contains("empty")) return;
+        wCol.querySelectorAll(".opp-tile").forEach(function(x){ x.classList.remove("sel"); });
+        b.classList.add("sel");
+        selW = it.id;
+        setMsg("اختر ضدّ كلمة «" + it.w + "»", "");
+      };
+      wEls[it.id] = b;
+      wCol.appendChild(b);
+    });
+
+    right.forEach(function(it){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opp-tile";
+      b.textContent = it.a;
+      b.onclick = function(){
+        if(locked) return;
+
+        if(b.dataset.pairedId !== undefined){
+          var pId = Number(b.dataset.pairedId);
+          var wBtn = wEls[pId];
+          if(wBtn){
+            wBtn.classList.remove("empty", "sel");
+            wBtn.disabled = false;
+            wBtn.textContent = items[pId].w;
+          }
+          delete pairings[pId];
+          delete b.dataset.pairedId;
+          b.classList.remove("sel");
+          b.style.background = "#fff";
+          b.style.borderColor = "#cbd5e1";
+          b.textContent = it.a;
+          syncCheckBtn();
+          setMsg("تم فك الترابط — أعد التوصيل.", "");
+          return;
+        }
+
+        if(selW === null) return;
+        var wIdx = left.findIndex(function(x){ return x.id === selW; });
+        pairings[selW] = it.id;
+        b.dataset.pairedId = selW;
+        b.style.background = COL_PALETTE[wIdx % 8];
+        b.style.borderColor = COL_BORDERS[wIdx % 8];
+        b.innerHTML = "<span>" + items[selW].w + " ↔ " + it.a + "</span><span class='unpair-tag'>↩ فك</span>";
+
+        var wBtn = wEls[selW];
+        if(wBtn){
+          wBtn.classList.remove("sel");
+          wBtn.classList.add("empty");
+          wBtn.disabled = true;
+          wBtn.textContent = "";
+        }
+        selW = null;
+        syncCheckBtn();
+        if(countPaired() < items.length){
+          setMsg("تم التوصيل (" + ar(countPaired()) + " / " + ar(items.length) + ")", "");
+        }else{
+          setMsg("اكتمل التوصيل! اضغط «تحقق من التوصيل».", "ok");
+        }
+      };
+      aEls[it.id] = b;
+      aCol.appendChild(b);
+    });
+
+    chkBtn.onclick = function(){
+      if(locked || countPaired() < items.length) return;
+      locked = true;
+      chkBtn.disabled = true;
+      var rightCount = 0;
+      items.forEach(function(pair, idx){
+        var chosenAntId = pairings[idx];
+        var targetTile = aEls[idx];
+        if(chosenAntId === idx){
+          rightCount += 1;
+          if(targetTile){ targetTile.classList.add("ok"); targetTile.innerHTML = "<span>" + pair.w + " ↔ " + pair.a + " ✓</span>"; }
+        }else{
+          var chosenTxt = (chosenAntId !== undefined && items[chosenAntId]) ? items[chosenAntId].a : "؟";
+          if(targetTile){ targetTile.classList.add("bad"); targetTile.innerHTML = "<span>" + pair.w + " ↔ " + chosenTxt + " ✗</span>"; }
+        }
+      });
+
+      if(rightCount === items.length){
+        soundGood();
+        var firstTime = !oppState.doneBatches[bIdx];
+        oppState.doneBatches[bIdx] = true;
+        if(firstTime) state.stars += 2;
+        realm.rightCount += rightCount;
+        realm.mood = "🤩";
+        realm.moodText = "مبدع يا فارس! أتقنت مجموعة " + ar(bIdx + 1) + " في الأضداد";
+        saveOpp(); saveRealm(); saveState(); renderTop();
+
+        var allDone = batches.every(function(_, i){ return !!oppState.doneBatches[i]; });
+        if(allDone){
+          state.stars += 5;
+          state.doneToday.opp = true;
+          saveState(); renderTop();
+          setMsg("🏆 بطل اللغة العربية! أتممت جميع الكلمات العشرين وأضدادها (+٥ نجوم)!", "ok");
+        }else{
+          setMsg("✓ أحسنت! تم حفظ المجموعة (+٢ نجوم) — انتقل للمجموعة التالية.", "ok");
+          setTimeout(function(){
+            oppState.batch = (bIdx + 1) % batches.length;
+            saveOpp(); setMsg("", ""); renderOppositesGame(box);
+          }, 1100);
+        }
+      }else{
+        soundBad();
+        state.lives = Math.max(1, state.lives - 1);
+        realm.mood = "💪";
+        realm.moodText = "راجع الأضداد الخاطئة ثم جرّب مرة أخرى";
+        saveRealm(); saveState(); renderTop();
+        setMsg("✗ " + ar(rightCount) + " من " + ar(items.length) + " صحيحة — أعد المحاولة.", "no");
+        setTimeout(function(){ renderOppositesGame(box); }, 1200);
+      }
+    };
   }
 
   function getAbcBatches(){
@@ -1027,7 +1261,7 @@
   document.getElementById("btnPinOk").onclick = function(){if(document.getElementById("pinInp").value.trim()===PIN){document.getElementById("adminLock").style.display="none";document.getElementById("adminPanel").style.display="block";document.getElementById("archiveList").innerHTML=state.archive.length?state.archive.map(function(a){return"<div>• "+a.date+" — أيام: "+ar(a.days)+" | نجوم: "+ar(a.stars)+"</div>";}).join(""):"لا توجد سجلات بعد.";}else document.getElementById("pinMsg").textContent="الرمز غير صحيح";};
   document.getElementById("btnArchive").onclick = function(){state.archive.unshift({date:new Date().toLocaleDateString("ar-SA"),days:state.days,stars:state.stars});state.doneToday={};saveState();renderTop();};
   document.getElementById("btnAddDay").onclick = function(){if(state.days<MAX_DAYS)state.days+=1;saveState();renderTop();};
-  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={batch:0,doneBatches:{}};saveAbc();saveRealm();saveState();renderTop();renderGame();};
+  document.getElementById("btnResetAll").onclick = function(){state.days=0;state.stars=0;state.doneToday={};state.qIdx=1;state.lives=3;realm={rightCount:0,mood:"🙂",moodText:"فارس مستعد للتحدي"};abcState={batch:0,doneBatches:{}};oppState={batch:0,doneBatches:{}};saveOpp();saveAbc();saveRealm();saveState();renderTop();renderGame();};
 
   renderTop();
   renderGame();
